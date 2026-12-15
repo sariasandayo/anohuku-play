@@ -47,6 +47,11 @@
   .photo.dev svg{animation:dev 2.2s ease-out both}
   @keyframes dev{from{filter:blur(14px) brightness(.2);opacity:.2}to{filter:none;opacity:1}}
   .active{border:3px dashed var(--ink)!important;color:var(--ink)!important;background:#e9dfcf!important}
+  .blink{animation:blink 1.1s ease-in-out infinite}
+  @keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(162,74,40,0)}50%{box-shadow:0 0 0 7px rgba(162,74,40,.45)}}
+  .bar{height:4px;background:#e3d9c9;border-radius:2px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--accent);animation:bar var(--d,2.6s) linear both}
+  @keyframes bar{from{width:0}to{width:100%}}
   .go{background:var(--ink);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
   .cred{width:34%;font-size:10px;line-height:1.45;display:flex;flex-direction:column;gap:5px}
   .cred b{font-size:10px;letter-spacing:.2em;border-bottom:1px solid var(--ink)}
@@ -56,25 +61,15 @@
   .steps span{flex:1;text-align:center;font-size:12px;padding:5px 0;border-radius:999px;border:2px solid #cfc3b2;color:var(--muted)}
   .steps .now{border-color:var(--ink);color:var(--ink);font-weight:bold}
   .steps .ok{border-color:var(--ink);background:var(--ink);color:#fff}
-  /* アイキャッチ（試着室のカーテン） */
-  #curtain{padding:0;max-width:none}
-  .ctn{position:relative;height:100vh;display:flex;background:var(--paper)}
-  .ctn .cl{flex:1;background:repeating-linear-gradient(90deg,#d9d1c6 0 14px,#cfc6ba 14px 28px);border:2px solid var(--ink);animation:cl .6s ease-out both}
-  .ctn .cl.r{animation-name:cr}
-  @keyframes cl{from{transform:translateX(-100%)}to{transform:none}}
-  @keyframes cr{from{transform:translateX(100%)}to{transform:none}}
-  .ctn .msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--card);border:2.5px solid var(--ink);padding:18px 22px;text-align:center;animation:fi .5s .5s both}
-  .ctn .msg div{font-size:22px;line-height:1.5;font-weight:bold}
-  @keyframes fi{from{opacity:0}to{opacity:1}}
-  .tag{display:inline-block;border:2px solid var(--ink);background:var(--card);border-radius:3px 14px 14px 3px;padding:4px 12px;font-size:13px;margin:8px 3px 0}
   /* 衣装部屋 */
   .head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
   .closet{display:flex;gap:10px;align-items:flex-start}
   .map{width:92px;flex:none;position:sticky;top:8px;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:5px}
-  .map svg{width:54px;height:auto}
-  .part{width:100%;border:2px solid var(--ink);border-radius:999px;background:#fff;font-size:11px;padding:4px 2px;white-space:nowrap}
+  .map svg{width:76px;height:auto}
+  .part{width:100%;border:2px solid var(--ink);border-radius:999px;background:#fff;font-size:11px;padding:4px 2px;white-space:nowrap;background-size:150px;background-blend-mode:multiply}
+  .part .pl{background:rgba(255,250,242,.92);border-radius:999px;padding:1px 7px}
   .part.opt{border-style:dashed}
-  .part.ok{background:var(--ink);color:#fff}
+  .part.ok{border-width:2.5px}
   .part.off{opacity:.35}
   .part.cur{outline:3px solid var(--accent);outline-offset:1px}
   .list{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -162,19 +157,15 @@
   <div id="pageBox"></div>
   <div class="steps" id="steps"></div>
   <div id="pageBtns"></div>
+  <div id="pResp"></div>
   <button class="back" id="pageBack">← やめる</button>
 </section>
 
-<section class="scr" id="curtain">
-  <div class="ctn" id="ctn"><div class="cl"></div><div class="cl r"></div>
-    <div class="msg"><div class="serif">ここから先は<br>名前だけ。</div><span class="tag">ボレロ</span><span class="tag">ガウチョ</span><span class="tag">ジレ</span></div>
-  </div>
-</section>
 
 <section class="scr" id="style">
   <div class="head"><span>衣装部屋　<span id="sTheme"></span></span></div>
   <div class="closet"><div class="map" id="map"></div><div class="list" id="panel"></div></div>
-  <div class="dock"><button class="big main" id="toPage" disabled>ページに戻る</button></div>
+  <div class="dock"><button class="big main" id="toPage" disabled>この服で決める</button></div>
 </section>
 
 <section class="scr" id="headline">
@@ -185,11 +176,6 @@
   <div class="dock"><div class="pair" style="max-width:532px;margin:0 auto"><button class="big" id="hBack">服を選び直す</button><button class="big main" id="goReveal" disabled>入稿する</button></div></div>
 </section>
 
-<section class="scr" id="resp">
-  <div class="rtop"><div class="th" id="rThumb"></div><div><div style="font-size:12px">今号の評価</div><div class="sc"><span id="rScore"></span><small>点</small></div></div></div>
-  <div id="rBody"></div>
-  <div id="rBtns"></div>
-</section>
 
 <section class="scr" id="album">
   <button class="back" data-go="title">← タイトル</button>
@@ -1384,13 +1370,13 @@ const SIL=`<svg viewBox="0 0 150 300" fill="none" stroke="currentColor" stroke-w
 $("goShow").onclick=()=>{
   gen++; busy=false; S=newShow(); S.model=freshModel(); S.concept={era:null,sty:null,imp:null};
   S.sel={髪型:null,トップス:null,アウター:null,ボトムス:null,ワンピース:null,靴:null,小物:[],材質:{},髪色:null,色:{},色小物:{}};
-  S.seenCurtain=false; S.no=loadAlbum().length+1;
+  S.no=loadAlbum().length+1;
   $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; $("bSeasonNote").textContent=SEASON_NOTE[S.season]||""; $("bTheme").textContent=S.theme;
   checkReady(); go("brief");   // 前の号のボタンの状態を残さない
 };
 $("briefBack").onclick=()=>{gen++;go("title");};
 $("goPage").onclick=()=>{ $("pSeason").textContent=S.season+"号"; $("pTheme").textContent=S.theme; drawPage(); go("page"); };
-$("pageBack").onclick=()=>{ if(busy) return; gen++; go("title"); };
+$("pageBack").onclick=()=>{ if(busy) return; clearTimeout(autoT); gen++; go("title"); };
 
 // ---- 任されたページ ----
 // 状態：clothes（服がそろったか）、head（見出しがそろったか）、done（入稿して全身像が見えた）
@@ -1407,40 +1393,59 @@ function credits(sel){
 // ページの中身（編集中・完成・アルバムで共通）。mode：edit / done
 function pageHTML(o){
   const cr=o.cred.length?o.cred.map(t=>`<i>${t}</i>`).join(""):`<div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>`;
-  const hs=o.head?`<div class="hslot set serif">${o.head}</div>`:`<button class="hslot${o.headActive?" active":""}" id="hSlot"${o.headActive?"":" disabled"}><span class="serif">見出し</span>${o.headActive?`<span class="go">見出しをつける</span>`:""}</button>`;
+  const hs=o.head?`<div class="hslot set serif">${o.head}</div>`:`<button class="hslot${o.headActive?" active blink":""}" id="hSlot"${o.headActive?"":" disabled"}><span class="serif">見出し</span>${o.headActive?`<span class="go">見出しをつける</span>`:""}</button>`;
   let ph;
   if(o.svg) ph=`<div class="photo done${o.dev?" dev":""}">${o.svg}</div>`;
   else if(o.shot) ph=`<button class="photo shot" id="pSlot"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>撮影済み・まだ見えない</span><span style="font-size:11px;text-decoration:underline">服を選び直す</span></button>`;
-  else ph=`<button class="photo active" id="pSlot"><span style="width:40%;color:#a89a8a">${SIL}</span><span class="go">服を選ぶ</span></button>`;
+  else ph=`<button class="photo active blink" id="pSlot"><span style="width:40%;color:#a89a8a">${SIL}</span><span class="go">服を選ぶ</span></button>`;
   return `<div class="mpage">${hs}<div class="pbody">${ph}<div class="cred"><b>CREDIT</b>${cr}</div></div></div>`;
 }
+let autoT=null;
 function drawPage(){
-  const cOK=clothesReady(), hOK=headReady();
+  const cOK=clothesReady();
+  clearTimeout(autoT);
   $("pageBox").innerHTML=pageHTML({cred:cOK?credits(S.sel):[],shot:cOK,head:null,headActive:cOK});
   $("steps").innerHTML=[["1 服",cOK],["2 見出し",false],["3 入稿",false]].map(([t,ok],k)=>`<span class="${ok?"ok":(k===(cOK?1:0)?"now":"")}">${t}${ok?" ✓":""}</span>`).join("");
-  $("pageBtns").innerHTML="";
-  $("pHint").textContent=firstTime()?(cOK?"次は、このページの見出しをつけよう":"写真の枠を押して、服を選ぼう"):"";
+  $("pageBtns").innerHTML=""; $("pResp").innerHTML=""; $("pageBack").style.display="";
+  $("pHint").textContent=firstTime()?(cOK?"次は、このページの見出しをつけよう":"まずは写真の中身、服を選ぼう"):"";
   if($("pSlot")) $("pSlot").onclick=openCloset;
   if($("hSlot")) $("hSlot").onclick=openHeadline;
+  // 最初は服を選ぶ以外にすることがないので、少し待って衣装部屋へ進む（写真の枠を押せばすぐ進む。見出しは自動では進めない）
+  if(!cOK){ const d=firstTime()?3200:2000, cur=S; $("pageBtns").innerHTML=`<div class="bar" style="--d:${d}ms"><i></i></div>`;
+    autoT=setTimeout(()=>{ if(S===cur&&!clothesReady()&&$("page").classList.contains("on")) openCloset(); },d); }
   checkReady();
 }
 
-// ---- アイキャッチ → 衣装部屋 ----
-async function openCloset(){
-  if(!S.seenCurtain){ S.seenCurtain=true; const g=++gen; go("curtain");
-    const skip=new Promise(r=>$("ctn").onclick=r); await Promise.race([wait(firstTime()?2200:1300),skip]); if(g!==gen) return; }
-  $("sTheme").textContent=`${S.season}号・特集 ${S.theme}`; refresh(); go("style");
-}
+// ---- 衣装部屋 ----
+function openCloset(){ clearTimeout(autoT); $("sTheme").textContent=`${S.season}号・特集 ${S.theme}`; refresh(); go("style"); }
 $("toPage").onclick=()=>{ if(!clothesReady()) return; drawPage(); go("page"); };
 
-// 体の見本：決めた部位が黒く埋まる。押すとその部位の札を並べる（タブの代わり）
+// 体の見本：選んだ部位は実線で、選んだ色で塗る（小物は点）。部位の名前のボタンも、選んだ色と生地の質感で塗る。押すとその部位の札を並べる（タブの代わり）
+const ACC_DOT={頭:[75,10],顔:[75,58],耳:[40,52],首:[75,88],肩:[50,98],胸:[75,118],胴:[75,140],腰:[75,166],腕:[30,168],バッグ:[120,190],脚:[56,262]};
+function hexOf(n){const c=colorOf(n)||HAIRC.find(h=>h[0]===n); return c?c[1]:null;}
+function silSVG(s){
+  const on=c=>c==="アウター"?!!(s.アウター&&s.アウター!=="なし"):!!s[c];
+  const col=c=>c==="髪型"?hexOf(s.髪色):hexOf(s.色[c]);
+  const shp=(d,c)=>on(c)?`<path d="${d}" fill="${col(c)||"#ccc"}" stroke="#3a2e2c" stroke-width="3"/>`:"";
+  const base=`<g fill="none" stroke="#b8a998" stroke-width="3" stroke-dasharray="7 6"><circle cx="75" cy="48" r="34"/><path d="M50 92h50l14 90H36zM36 182h78l-6 60H42zM58 242v38M92 242v38"/><ellipse cx="56" cy="288" rx="10" ry="6"/><ellipse cx="94" cy="288" rx="10" ry="6"/></g>`;
+  let g="";
+  if(on("髪型")) g+=`<path d="M41 52a34 34 0 0 1 68 0q-10-14-34-16q-24 2-34 16z" fill="${col("髪型")||"#5a3a2a"}" stroke="#3a2e2c" stroke-width="3"/>`;
+  if(s.ワンピース) g+=shp("M50 92h50l14 90-6 60H42l-6-60z","ワンピース");
+  else { g+=shp("M50 92h50l12 76H38z","トップス"); g+=shp("M38 168h74l2 14-6 60H42l-6-60z","ボトムス"); }
+  if(on("アウター")) g+=`<g fill="${col("アウター")||"#ccc"}" stroke="#3a2e2c" stroke-width="3"><path d="M47 90h21v106H30z"/><path d="M103 90H82v106h38z"/></g>`;
+  if(on("靴")) g+=`<g fill="${col("靴")||"#333"}" stroke="#3a2e2c" stroke-width="3"><ellipse cx="56" cy="288" rx="11" ry="7"/><ellipse cx="94" cy="288" rx="11" ry="7"/></g>`;
+  for(const n of s.小物||[]){const p=ACC_DOT[(GD[n]||{}).loc]||[75,150]; g+=`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="${hexOf(s.色小物[n])||"#888"}" stroke="#3a2e2c" stroke-width="3"/>`;}
+  return `<svg viewBox="0 0 150 300" aria-hidden="true">${base}${g}</svg>`;
+}
 function drawMap(){
-  const s=S.sel, lab={髪型:"髪型",トップス:"トップス",ワンピース:"ワンピース",アウター:"羽織",ボトムス:"ボトムス",靴:"靴",小物:"小物"};
+  const s=S.sel, lab={髪型:"髪型",トップス:"トップス",ワンピース:"ワンピース",アウター:"アウター",ボトムス:"ボトムス",靴:"靴",小物:"小物"};
   const off=c=>(c==="ワンピース"&&(s.トップス||s.ボトムス))||((c==="トップス"||c==="ボトムス")&&s.ワンピース);
   const set=c=>c==="小物"?s.小物.length>0:c==="アウター"?!!(s.アウター&&s.アウター!=="なし"):!!s[c];
-  $("map").innerHTML=`<span style="color:#a89a8a">${SIL}</span>`+MAP_ORDER.map(c=>{
+  const paint=c=>{ if(!set(c)||c==="小物") return ""; const hx=c==="髪型"?hexOf(s.髪色):hexOf(s.色[c]); const mt=MAT_CATS.includes(c)?(s.材質||{})[c]:null; const tx=mt&&L.tex&&L.tex[mt];
+    return hx?` style="background-color:${hx};${tx?`background-image:url(${tx});`:""}"`:""; };
+  $("map").innerHTML=silSVG(s)+MAP_ORDER.map(c=>{
     const ok=set(c)&&catDone(c), opt=OPTIONAL.includes(c);
-    return `<button class="part${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${c===curTab?" cur":""}" data-t="${c}">${lab[c]} ${ok?"✓":opt?"任意":off(c)?"—":"？"}</button>`;}).join("");
+    return `<button class="part${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${c===curTab?" cur":""}" data-t="${c}"${paint(c)}><span class="pl">${lab[c]}${ok?" ✓":""}</span></button>`;}).join("");
   $("map").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{curTab=b.dataset.t;refresh();window.scrollTo(0,0);});
 }
 // 一度着たことのあるアイテムだけ、分かったこと（系統・年代）をメモで出す。絵は出さない
@@ -1532,26 +1537,23 @@ $("goReveal").onclick=async()=>{
   // 同じページの写真の枠に、全身像が浮かび上がる
   $("pageBox").innerHTML=pageHTML({cred:credits(sel),head:headText(S.concept),svg,dev:true});
   $("steps").innerHTML=["1 服","2 見出し","3 入稿"].map(t=>`<span class="ok">${t} ✓</span>`).join(""); $("pHint").textContent="";
-  $("pageBtns").innerHTML=`<button class="big main" id="seeResp">反響を見る</button>`;
-  $("pageBack").style.display="none";
+  $("pageBtns").innerHTML=""; $("pageBack").style.display="none";
   go("page"); release();
-  $("seeResp").onclick=()=>showResp();
+  const g2=gen; await wait(2600); if(g2!==gen) return; showResp();   // 全身像が浮かび上がったら、そのまま反響へ
 };
 async function showResp(){
-  const r=S.result, g=++gen, rx=reactions(S,S.concept,r);
-  $("rThumb").innerHTML=S.svg; $("rScore").textContent=r.score;
-  const p=r.parts;
-  $("rBody").innerHTML=`<div class="lbl">読者の声</div>`+rx.readers.map(v=>`<div class="voice">${v.t}<small>${v.who}</small></div>`).join("")+
+  const r=S.result, g=gen, rx=reactions(S,S.concept,r), p=r.parts;
+  $("pResp").innerHTML=`<div class="rtop"><div><div style="font-size:12px">今号の評価</div><div class="sc">${r.score}<small>点</small></div></div></div>`+
+    `<div class="lbl">読者の声</div>`+rx.readers.map(v=>`<div class="voice">${v.t}<small>${v.who}</small></div>`).join("")+
     `<div class="red"><div class="t">編集長の赤ペン</div>${rx.editor.map(t=>`<p class="serif">${t}</p>`).join("")}${rx.stamps.map(c=>`<span class="stamp">今季の${c}</span>`).join("")}</div>`+
     (S.saved?"":`<div class="voice on">アルバムに保存できませんでした（端末の保存領域がいっぱいかもしれません）</div>`)+
-    `<details><summary>採点の内訳</summary><div class="bk">印象 ${p.imp}／42　系統 ${p.sty}／26　年代 ${p.era}／26<br>特集に合う言葉 +${p.theme}　季節（暖かさ） ${p.pen?"−"+p.pen:"±0"}</div></details>`;
-  $("rBtns").innerHTML=`<button class="big main" id="again">次の号へ</button><div class="pair"><button class="big" id="reMag">誌面をもう一度</button><button class="big" id="toTitle">タイトルへ</button></div>`;
+    `<details><summary>採点の内訳</summary><div class="bk">印象 ${p.imp}／42　系統 ${p.sty}／26　年代 ${p.era}／26<br>特集に合う言葉 +${p.theme}　季節（暖かさ） ${p.pen?"−"+p.pen:"±0"}</div></details>`+
+    `<div id="rBtns" style="display:none"><button class="big main" id="again">次の号へ</button><div class="pair"><button class="big" id="reMag">誌面を大きく見る</button><button class="big" id="toTitle">タイトルへ</button></div></div>`;
   $("again").onclick=()=>$("goShow").onclick(); $("reMag").onclick=()=>openMag(S.entry); $("toTitle").onclick=()=>{gen++;go("title");};
-  $("pageBack").style.display="";
-  go("resp");
-  for(const el of document.querySelectorAll("#rBody .voice,#rBody .red")){ await wait(450); if(g!==gen) return; el.classList.add("on"); }
+  $("pResp").querySelector(".rtop").scrollIntoView({behavior:"smooth",block:"start"});
+  for(const el of document.querySelectorAll("#pResp .voice,#pResp .red")){ await wait(500); if(g!==gen) return; el.classList.add("on"); }
+  if(g!==gen) return; $("rBtns").style.display="";
 }
-
 // ---- 誌面（アルバムから開く） ----
 async function openMag(e){
   const svg=await drawModel(JSON.parse(JSON.stringify(e.model)),e.pose);
