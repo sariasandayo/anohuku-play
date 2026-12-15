@@ -92,10 +92,10 @@
   .item.none{border-style:dashed;color:var(--muted);font-size:13px}
   .memo{font-size:11px;color:var(--muted);margin-top:2px}
   .loc{font-size:11px;color:var(--muted)}
-  .ltool{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:2px}
+  .ltool{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:2px;position:sticky;top:0;z-index:3;background:var(--paper);padding:4px 0 6px;box-shadow:0 6px 6px -6px rgba(58,46,44,.35)}   /* 並びと目次はいつも上に残す（下に進んでも、目次から上へ戻れる） */
   .ltool .srt{border:2px solid var(--ink);background:#fff;border-radius:999px;font-size:12px;padding:4px 10px;margin-right:4px}
   .ltool .jp{border:none;background:none;font-size:13px;padding:4px 5px;text-decoration:underline;color:var(--ink)}
-  .lh{font-size:12px;font-weight:bold;letter-spacing:.1em;margin:8px 2px 0;border-bottom:1px solid #cfc3b2;scroll-margin-top:8px}
+  .lh{font-size:12px;font-weight:bold;letter-spacing:.1em;margin:8px 2px 0;border-bottom:1px solid #cfc3b2;scroll-margin-top:84px}
   .opts{border:2px solid var(--ink);border-top:none;margin-top:-8px;border-radius:0 0 10px 10px;background:#fff;padding:8px 10px 10px}
   .sub2{font-size:11px;opacity:.6;margin:6px 2px 4px;letter-spacing:.1em}
   .row{display:flex;flex-wrap:wrap;gap:5px}
@@ -6630,7 +6630,7 @@ function drawMap(){
 // ---- 並び方：基本は50音順。切り替えで「まだ着ていない順」。頭文字（行）の見出しと、見出しへ飛ぶ目次。小物は付ける場所を5つにまとめた見出し ----
 const READ={姫カット:"ひめかっと",ツインお団子:"ついんおだんご",夜会巻き:"やかいまき",着物:"きもの",中折れハット:"なかおれはっと",丸襟ブラウス:"まるえりぶらうす",ラウンド眼鏡:"らうんどめがね",ベレー帽:"べれーぼう",簪:"かんざし",カンカン帽:"かんかんぼう",触角:"しょっかく",姫袖ブラウス:"ひめそでぶらうす",外ハネ:"そとはね",編みおろし:"あみおろし",プロデューサー巻き:"ぷろでゅーさーまき",前下がりボブ:"まえさがりぼぶ",玉ねぎヘア:"たまねぎへあ",ロープ編み:"ろーぷあみ",オン眉:"おんまゆ"};   // 漢字を含む名前の読み（50音順に並べるため）
 const yomi=n=>(READ[n]||n).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
-const GYO=[["あ","あいうえおぁぃぅぇぉ"],["か","かきくけこがぎぐげご"],["さ","さしすせそざじずぜぞ"],["た","たちつてとだぢづでどっ"],["な","なにぬねの"],["は","はひふへほばびぶべぼぱぴぷぺぽ"],["ま","まみむめも"],["や","やゆよゃゅょ"],["ら","らりるれろ"],["わ","わをんゔ"]];
+const GYO=[["あ","あいうえおぁぃぅぇぉゔ"],["か","かきくけこがぎぐげご"],["さ","さしすせそざじずぜぞ"],["た","たちつてとだぢづでどっ"],["な","なにぬねの"],["は","はひふへほばびぶべぼぱぴぷぺぽ"],["ま","まみむめも"],["や","やゆよゃゅょ"],["ら","らりるれろ"],["わ","わをん"]];
 const gyoOf=n=>{const c=yomi(n)[0]; const g=GYO.find(x=>x[1].includes(c)); return g?g[0]:"他";};
 const ACC_GROUP=[["頭・顔",["頭","顔","耳"]],["首・胸",["首","肩","胸"]],["腰",["腰","胴"]],["腕・バッグ",["腕","バッグ"]],["脚",["脚"]]];
 let sortNew=!!store.get("fng_sortnew",false);
