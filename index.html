@@ -477,7 +477,7 @@ const DEF={
   "リネンジャケット":{cat:"アウター",afterBT:"linenj_body",armsl:"linenjsl_",osil:"sil_linenj"},
   "クロップドパンツ":{cat:"ボトムス",layer:"cropped_",sil:"sil_cropped",tr:150,th:740},
   "もんぺ":{cat:"ボトムス",layer:"monpe_",sil:"sil_monpe",tr:150,th:740},
-  "ニッカーボッカーズ":{cat:"ボトムス",layer:"knickers_",intoBoots:true,sil:"sil_knickers",tr:150,th:740},
+  "ニッカーボッカーズ":{cat:"ボトムス",layer:"knickers_",intoBoots:true,socks:1030,sil:"sil_knickers",tr:150,th:740},
   "ジョッパーズ":{cat:"ボトムス",layer:"jodhpurs_",intoBoots:true,sil:"sil_jodhpurs",tr:150,th:740},
   "プレーリードレス":{cat:"ワンピース",torso:"prairie_torso",sil:"sil_prairie",armsl:"prairiesl_",texR:210,texH:900},
   "浴衣":{cat:"ワンピース",torso:"yukata_torso",sil:"sil_yukata",armsl:"yukatasl_",texH:910},
@@ -702,9 +702,10 @@ function render(m,i){
   parts+=hm(hB);
   parts+=skinFill(L.body,sk);
   if(BT&&BT.belly) parts+=it(BT.belly,{});   // ローライズの腰より上のおなか：服より奥に肌を置く（2026-12-13）
+  let legsStr="";   // 脚の小物（描いたもの）。靴下つきのボトムス（ニッカーボッカーズ）では、ボトムスの上にもう一度描く
   { const lg=accDraw("legs"), sh=SH&&L.shoehull&&L.shoehull[SH.layer];
     // 靴の口より下では、脚の小物は靴の外形の中だけ（靴の横にはみ出さない）
-    parts+=(lg&&sh)?`<defs><mask id="lgm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect x="0" y="0" width="1086" height="${sh.top+2}" fill="#fff"/><path d="${sh.d}" fill="#fff"/></mask></defs><g mask="url(#lgm${i})">${lg}</g>`:lg; }   // 脚の小物（ニーソ）：体の上、靴・ボトムスの下（2026-12-11）
+    legsStr=(lg&&sh)?`<defs><mask id="lgm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect x="0" y="0" width="1086" height="${sh.top+2}" fill="#fff"/><path d="${sh.d}" fill="#fff"/></mask></defs><g mask="url(#lgm${i})">${lg}</g>`:lg; parts+=legsStr; }   // 脚の小物（ニーソ）：体の上、靴・ボトムスの下（2026-12-11）
   if(SH) parts+=it(SH.layer,shoeMap(m.shoe||"#2a2422"));
   const drawBT=()=>{ const mt=m.mat||"綿"; let parts="";
     // 裾が脚に落とす影は、肌の色ではなく半透明の暗さにする（ブーツの上にかかっても自然に見えるように）
@@ -722,6 +723,8 @@ function render(m,i){
     } else if(BT.sil){
       parts+=texTorso(i,L[BT.sil],L.tex[mt],543,Math.max(BT.tr||125,150),380,985,"bb",texOp(m.bot));   // 上は胸当て・身頃つきのボトムス（サロペットスカートなど）の胸まで（模様は画面の座標に固定なので、長方形を広げても見え方は変わらない）
     }
+    // 靴下つきのボトムス（DEF の socks：靴下の上端の高さ）に脚の小物を合わせたら、靴下より手前に脚の小物を描き直す（白い靴下が上に残っていた：2026-12-16 muse の検査）
+    if(BT.socks&&legsStr) parts+=`<defs><clipPath id="sk${i}"><rect x="0" y="${BT.socks}" width="1086" height="${1448-BT.socks}"/></clipPath></defs><g clip-path="url(#sk${i})">${legsStr.replace(/ id="/g,' id="k').replace(/url\(#/g,"url(#k")}</g>`;
     // 丈の長いブーツ（DEF の tall）に、裾をブーツに入れるパンツ（DEF の intoBoots）：パンツはブーツの口より下を描かず、ブーツをパンツの上に描き直す
     //（サルエルパンツの裾がムートンブーツの上に出ていた：2026-12-16）
     const hull=SH&&SH.tall&&BT.intoBoots&&L.shoehull&&L.shoehull[SH.layer];
@@ -837,13 +840,15 @@ function render(m,i){
     // 首の筒（タートルネックなど）はアウターの上に描くが、アウターの身頃に重なる所は描かない（切り出した下端がアウターの上に線なしで見えないように）
     if(TP.over&&(!OUT||TP.overNeck)) parts+=(OUT&&OUT.osil)?`<defs><mask id="on${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect x="0" y="0" width="1086" height="1448" fill="#fff"/><g class="mkb">${L[OUT.osil]}</g></mask></defs><g mask="url(#on${i})">${it(TP.over,tMap)}</g>`:it(TP.over,tMap);
     // 左右の腕の状態で形が変わる上着（ケープ）：左右の半分ずつ重ねる
+    //  袖のないアウター（ベスト・ジレ）のときも描く。ただしアウターの身頃に重なる所は描かない（ケープは身頃の下、腕の上：2026-12-16 muse の検査）
     if(TP.overLR&&!OUT) parts+=it(TP.overLR+"L_"+l,tMap)+it(TP.overLR+"R_"+r,tMap);
+    else if(TP.overLR&&OUT&&OUT.sleeveless&&OUT.osil) parts+=`<defs><mask id="olv${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect x="0" y="0" width="1086" height="1448" fill="#fff"/><g class="mkb">${L[OUT.osil]}</g></mask></defs><g mask="url(#olv${i})">${it(TP.overLR+"L_"+l,tMap)+it(TP.overLR+"R_"+r,tMap)}</g>`;
     // 肩ひもを腕・袖の上に出すボトムス（ジャンパースカート：DEF の overArm）。アウターを着たらその下
     if(BT&&BT.overArm&&tuck&&!OUT){ const mt=m.mat||"綿"; parts+=it(BT.overArm+(MATR[mt]||mt),botMap(m.bot,mt)); }
     parts+=capeO();
     parts+=accDraw("over");
     // ケープなど腕の手前に来る服の上に、手前の前腕・手をもう一度描く
-    if(TP.overFclip&&!OUT) [["L",l],["R",r]].forEach(([sd,st])=>{const c=L[TP.overFclip][sd+"_"+st]; if(c) parts+=`<defs><clipPath id="oc${sd}${i}">${c}</clipPath></defs><g clip-path="url(#oc${sd}${i})">${armDraw(sd,st)}</g>`;}); }
+    if(TP.overFclip&&(!OUT||OUT.sleeveless)) [["L",l],["R",r]].forEach(([sd,st])=>{const c=L[TP.overFclip][sd+"_"+st]; if(c) parts+=`<defs><clipPath id="oc${sd}${i}">${c}</clipPath></defs><g clip-path="url(#oc${sd}${i})">${armDraw(sd,st)}</g>`;}); }
     parts+=capeOF();
   // 胸の前に下がる長い髪（巻き髪など）：肩より下は、腕・袖・上着の手前にもう一度描く。上げた前腕と手はさらに手前（髪の上）
   if(H&&H.lowFront){ // 胸の前に下がる長い髪は、肩より下を袖・上着の手前にもう一度描く。腕を上げた・曲げた側は描き直さない（腕が髪の手前）
@@ -6374,7 +6379,9 @@ function combosOf(sel,items,sil){
     return true;}).map(c=>c.name);
 }
 // トップスをインしているか：中に入れて着るボトムス（袴・パニエなど）は必ずイン。ほかは選んだ着方（既定はアウト）
-function tuckedIn(sel){ const b=GD[sel.ボトムス]; return !!(b&&b.tuck)||sel.着方==="イン"; }
+// ローライズのボトムスにはインできない（トップスの裾と腰の間に肌の帯が出て、インに見えない：2026-12-16 muse の検査）
+const NO_TUCK=["ローライズジーンズ"];
+function tuckedIn(sel){ const b=GD[sel.ボトムス]; if(NO_TUCK.includes(sel.ボトムス)) return false; return !!(b&&b.tuck)||sel.着方==="イン"; }
 function impressionScore(imp,sel,items){
   const sil=silhouette(sel);
   const fw=items.reduce((a,b)=>a+b.w,0)||1, f=items.reduce((a,b)=>a+b.f*b.w,0)/fw;
@@ -6653,8 +6660,9 @@ function optsFor(c,n){
   else h+=`<div class="sub2">色</div><div class="row">`+S.palette.map(x=>colorChip(x,s.色[c]===x[0],`data-c="${x[0]}"`)).join("")+`</div>`;
   if(MAT_CATS.includes(c)) h+=`<div class="sub2">生地</div><div class="row">`+matsFor(S.season,n).map(m=>`<button class="chip${s.材質[c]===m?" on":""}" data-m="${m}">${m}</button>`).join("")+`</div>`;
   // 着方：トップスをボトムスにインするか、出すか（中に入れて着るボトムスは必ずイン）
-  if(c==="トップス"&&s.ボトムス){ const forced=!!(GD[s.ボトムス]||{}).tuck;
-    h+=`<div class="sub2">着方</div><div class="row">`+["アウト","イン"].map(w=>`<button class="chip${(forced?"イン":(s.着方||"アウト"))===w?" on":""}" data-tk="${w}"${forced&&w==="アウト"?" disabled":""}>${w}</button>`).join("")+`</div>`; }
+  if(c==="トップス"&&s.ボトムス){ const forced=!!(GD[s.ボトムス]||{}).tuck, noIn=NO_TUCK.includes(s.ボトムス);   // 中に入れて着るボトムスは必ずイン、ローライズは必ずアウト
+    const cur=forced?"イン":noIn?"アウト":(s.着方||"アウト");
+    h+=`<div class="sub2">着方</div><div class="row">`+["アウト","イン"].map(w=>`<button class="chip${cur===w?" on":""}" data-tk="${w}"${(forced&&w==="アウト")||(noIn&&w==="イン")?" disabled":""}>${w}</button>`).join("")+`</div>`; }
   return `<div class="opts">${h}</div>`;
 }
 function drawAccPanel(){
