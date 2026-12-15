@@ -2,6 +2,7 @@
 <html lang="ja"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>あの日見た服の名前を僕達はまだ知らない。</title>
 <style>
+.mkw *{fill:#fff!important;stroke:#fff!important;stroke-width:9px!important;opacity:1!important}.mkw image{display:none}.mkh *{fill:#000!important;stroke:none!important}.mkh image{display:none}.mkg *{fill:#fff!important;stroke:none!important;opacity:1!important}.mkg image{display:none}.hhl *{fill:none!important;stroke:#3c3332!important;stroke-width:14px!important;opacity:1!important}.hhl image{display:none}.mkb *{fill:#000!important;stroke:#000!important;stroke-width:16px!important}
   :root{--ink:#3a2e2c;--paper:#f4efe6;--card:#fffaf2;--line:#d9ccb8;--accent:#b0443a}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Rounded Mplus 1c","Yu Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
@@ -77,6 +78,7 @@
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .thumb{border:2px solid var(--ink);background:var(--card);border-radius:8px;padding:4px;text-align:center;font-size:10px;line-height:1.3}
   .thumb svg{width:100%;height:auto;display:block}
+  .thumb>div{aspect-ratio:1086/1448}
   .empty{text-align:center;opacity:.5;padding:40px 0}
   .back{border:none;background:none;font-size:15px;padding:6px 0;margin-bottom:6px}
   /* 誌面 */
@@ -165,7 +167,7 @@ const IDS={"it_aiguillette": "i000", "it_aloha_torso": "i001", "it_alohasl_L_dow
 const MISS=new Set();
 function getL(k){ if(k in L) return L[k]; if(k in IDS) MISS.add(k); return ""; }
 // アイテムの絵は、使うときに items/ から読み込む（容量対策）
-async function loadMissing(){ const ks=[...MISS]; MISS.clear(); await Promise.all(ks.map(k=>fetch("items/"+IDS[k]+".json").then(r=>r.json()).then(x=>{L[k]=x}).catch(()=>{L[k]=""}))); }
+async function loadMissing(){ const ks=[...MISS]; MISS.clear(); await Promise.all(ks.map(k=>fetch("items/"+IDS[k]+".json").then(r=>r.json()).then(x=>{L[k]=x}).catch(()=>{}))); }   // 読めなかったものは L に入れない（空で確定させると、回線が戻っても描かれなかった：2026-12-16）。次に使うときに読み直す
 const LINE="#3c3332";
 const SKINS=[[255,236,226],[254,228,214],[253,219,202],[249,209,188],[243,198,172],[233,184,152]];
 const IRIS=["#a8622e","#c8892a","#4f8a3a","#3f6fb0","#6b7380","#7a5aa8","#b0443a"];
@@ -466,18 +468,20 @@ function texTorso(i,silD,tex,cx,R,y0,h,id,op){
   return `<defs>${defs}</defs><g clip-path="url(#${id}c${i})" opacity="${op||1}">${rects}</g>`;
 }
 // 身頃に袖と同じ向き・同じ位置の質感をかぶせる（DEF の texFlat）。身頃と袖の質感の模様がそろい、肩で境目が見えない（2026-12-13：パファー）
+let TEXN=0;   // 質感の id に付ける通し番号（同じ腕・袖を2回描いても id が重ならないように：2026-12-16）
 function texFlat(i,silD,tex,id,op){
+  id=id+"n"+(++TEXN);
   return `<defs><clipPath id="${id}c${i}">${silD}</clipPath><pattern id="${id}p${i}" patternUnits="userSpaceOnUse" width="150" height="150"><image href="${tex}" width="150" height="150"/></pattern></defs><g clip-path="url(#${id}c${i})" opacity="${op||1}"><rect x="150" y="250" width="800" height="900" fill="url(#${id}p${i})"/></g>`;
 }
 // 腕に描く袖に生地の質感をかぶせる（袖の形で切り抜く）
 function texArm(i,key,tex,op){
   const sv=L["sil_"+key]; if(!sv) return "";
-  const id=`ta${i}${key}`;
+  const id=`ta${i}${key}n${++TEXN}`;
   return `<defs><clipPath id="${id}c">${sv}</clipPath><pattern id="${id}p" patternUnits="userSpaceOnUse" width="150" height="150"><image href="${tex}" width="150" height="150"/></pattern></defs><g clip-path="url(#${id}c)" opacity="${op||1}"><rect x="150" y="250" width="800" height="900" fill="url(#${id}p)"/></g>`;
 }
 function texSleeve(i,key,tex,op,ssil){
   const sv=L[ssil||"sil_sleeves"][key]; if(!sv) return "";
-  const id=`sv${i}${key}`;
+  const id=`sv${i}${key}n${++TEXN}`;
   return `<defs><clipPath id="${id}c">${sv.d}</clipPath><pattern id="${id}p" patternUnits="userSpaceOnUse" width="150" height="150" patternTransform="rotate(${(-sv.ang).toFixed(2)})"><image href="${tex}" width="150" height="150"/></pattern></defs><g clip-path="url(#${id}c)" opacity="${op||1}"><rect x="150" y="250" width="800" height="600" fill="url(#${id}p)"/></g>`;
 }
 const KEEP=new Set(["#3C3332","#FFFFFF","#E8E4DC","#2B2F3A","#6E7687","#FF7EB6","#6EC8F0","#FFD84A","#8EDB6A","#B08CF0"]);   // FF7EB6〜B08CF0：ヘアピン（デコラ）の色とりどりのピン（2026-12-14）   // 2B2F3A/6E7687：サングラスのレンズと映り込み   // E8E4DC：真珠の陰（色を選んでも変わらない）
@@ -709,7 +713,7 @@ function render(m,i){
     // トップスの襟やケープはアウターの下（首まわりの筒だけは頭より手前のまま）
     if(TP&&TP.over&&!TP.overNeck) parts+=it(TP.over,tMap);
     // ケープのように肩から広がる部分は、アウターの下に収まる（描かない）
-    parts+=it(OUT.afterBT,outMap)+(OUT.osil?((OUT.texFlat||OUT.armsl)?texFlat(i,L[OUT.osil],L.tex[omat],"bo",texOp(m.outer||m.top)):texTorso(i,L[OUT.osil],L.tex[omat],543,(OUT.texR||150),380,700,"bo",texOp(m.outer||m.top))):"");
+    parts+=(OUT.afterBT?it(OUT.afterBT,outMap):"")+(OUT.osil?((OUT.texFlat||OUT.armsl)?texFlat(i,L[OUT.osil],L.tex[omat],"bo",texOp(m.outer||m.top)):texTorso(i,L[OUT.osil],L.tex[omat],543,(OUT.texR||150),380,700,"bo",texOp(m.outer||m.top))):"");
   }
   parts+=accDraw("torso")+accDraw("neck");
   parts+=`<g transform="${T}">`+skinFill(L.head,sk)+(H?skinFill(getL("it_"+H.shadow),sk):"")+eyes(m.iris,i,m.eye,m)+mouth(m.mouth,m)+blush(m.blush)+accDraw("face")+accDraw("ear")+`</g>`;   // 顔の小物（サングラス）と耳の小物は、前髪・顔の横の髪より奥
@@ -733,7 +737,7 @@ function render(m,i){
   const armDraw=(sd,st)=>(HOLD&&sd==="L")?`<defs><mask id="hh${i}${sd}${st}${(armDraw.k=(armDraw.k||0)+1)}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect x="0" y="0" width="1086" height="1448" fill="#fff"/><g fill="#000">${L.hide_hold}</g></mask></defs><g mask="url(#hh${i}${sd}${st}${armDraw.k})">${armDraw0(sd,st)}</g>`:armDraw0(sd,st);
   // 胸の前に下がる長い髪の形（あとから描き直す身頃・ベストが、髪の上に横一直線の切り口で重ならないよう、この形を抜く）
   const hairOut=(H&&H.lowFront)?`<mask id="hm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect x="0" y="0" width="1086" height="1448" fill="#fff"/><g class="mkh">${hairTilt(it(H.front,hairMap(m.hair)),m.tilt||0,"hm"+i,H.split)}</g></mask>`:"";
-  const noHair=str=>hairOut?`<defs>${hairOut}</defs><g mask="url(#hm${i})">${str}</g>`:str;
+  let hmDef=false; const noHair=str=>hairOut?`${hmDef?"":(hmDef=true,`<defs>${hairOut}</defs>`)}<g mask="url(#hm${i})">${str}</g>`:str;   // 髪の形の mask は1回だけ定義する（id の重なり：2026-12-16）
   { // 袖口より上で身頃に重なる腕は、トップスの身頃の下に隠す（袖付けを身頃の外形線にするため）
     const armM=(side,st,id)=>{const a=armDraw(side,st); let h=TPS&&TPS.hide&&L[TPS.hide][side+"_"+st];
       // 長袖・ジャケットの袖：袖ぐりより内側の腕と袖は身頃の下に隠す（身頃の絵・襟・質感をそのまま見せる：2026-12-09）
@@ -808,9 +812,9 @@ const GD={
   "ワンレングス":{s:{エレガント:3,モード:2},e:{"80年代":3,"90年代":2,"いま":1},f:3,k:0},
 
   "ペプラムトップス":{mats:["綿","サテン","シルク","リネン"],h:1,s:{エレガント:3,ガーリー:1,クラシカル:1},e:{"50年代":2,"80年代":2,"いま":2},f:4,v:"腰",se:"春夏秋",k:1},
-  "ビスチェ":{mats:["サテン","ベロア","デニム","レザー","綿"],h:0,s:{モード:3,エレガント:2,ロマンティック:1},e:{"50年代":2,"90年代":2,"いま":2},f:4,v:"なし",se:"夏",k:1},
+  "ビスチェ":{mats:["サテン","デニム","綿"],h:0,s:{モード:3,エレガント:2,ロマンティック:1},e:{"50年代":2,"90年代":2,"いま":2},f:4,v:"なし",se:"夏",k:1},
   "オフショルダートップス":{mats:["綿","リネン","ニット","シルク"],h:0,s:{ロマンティック:3,ガーリー:2,ナチュラル:1},e:{"70年代":1,"2000年代":1,"いま":3},f:2,v:"上",se:"春夏",k:1},
-  "ホルターネック":{mats:["綿","サテン","ニット","リネン"],h:0,s:{モード:2,エレガント:2},e:{"70年代":3,"90年代":1},f:3,v:"なし",se:"夏",k:0},
+  "ホルターネック":{mats:["綿","サテン","リネン"],h:0,s:{モード:2,エレガント:2},e:{"70年代":3,"90年代":1},f:3,v:"なし",se:"夏",k:0},
   "着物":{mats:["綿","シルク","ウール","リネン"],h:2,s:{クラシカル:3,エレガント:2,ロマンティック:1},e:{"伝統":3},f:4,v:"上",se:"春夏秋冬",k:2},
   "ドルマンスリーブトップ":{mats:["ニット","綿"],h:2,s:{ナチュラル:2,モード:1,ストリート:1,ガーリー:1},e:{"80年代":3,"いま":1},f:2,v:"上",se:"春秋冬",k:1},
   "ペプラムジャケット":{mats:["ウール","サテン","ベロア","リネン"],h:2,s:{エレガント:3,クラシカル:2},e:{"50年代":3,"80年代":1},f:5,v:"腰",se:"春秋",k:2},
@@ -830,7 +834,7 @@ const GD={
   "キトゥンヒール":{h:1,s:{エレガント:3,クラシカル:2},e:{"50年代":3,"いま":1},f:4,se:"春夏秋",k:0},
   "キャットアイサングラス":{h:0,s:{アバンギャルド:2,エレガント:2,モード:1},e:{"50年代":3},f:2,se:"春夏",k:2,loc:"顔"},
   "フラッパードレス":{mats:["シルク","サテン","ベロア"],h:2,s:{エレガント:2,クラシカル:2,アバンギャルド:1},e:{"1920年代":3},f:4,sil:"I",se:"春夏秋",k:2},
-  "スリップドレス":{mats:["サテン","シルク","ベロア"],h:2,s:{エレガント:3,モード:2,ガーリー:1},e:{"90年代":3,"いま":2},f:3,sil:"I",se:"春夏",k:0},
+  "スリップドレス":{mats:["サテン","シルク"],h:2,s:{エレガント:3,モード:2,ガーリー:1},e:{"90年代":3,"いま":2},f:3,sil:"I",se:"春夏",k:0},
   "フィンガーウェーブ":{s:{クラシカル:3,エレガント:2,モード:1},e:{"1920年代":3,"いま":1},f:4,k:1},
   "クローシュ":{h:1,s:{クラシカル:3,エレガント:2,ガーリー:1},e:{"1920年代":3,"いま":1},f:3,se:"春秋冬",k:1,loc:"頭"},
   "サーキュラースカート":{mats:["綿","ウール","サテン","ベロア","リネン"],h:1,s:{エレガント:2,ガーリー:2,クラシカル:2,ロマンティック:1},e:{"50年代":3,"いま":1},f:4,v:"下",se:"春夏秋冬",k:2},
@@ -845,7 +849,7 @@ const GD={
   "ウェッジソールパンプス":{h:1,s:{ナチュラル:2,エレガント:1},e:{"70年代":3,"2000年代":2},f:3,se:"春夏",k:0},
 
   "ネルシャツ":{mats:["綿","ウール"],h:2,s:{ストリート:3,ナチュラル:2,マニッシュ:2},e:{"90年代":3,"70年代":1},f:1,v:"上",se:"春秋冬",k:0},
-  "クロップトップ":{mats:["ニット","綿"],h:0,s:{ストリート:3,ガーリー:2,モード:1},e:{"2000年代":3,"いま":2},f:1,v:"なし",se:"夏",k:1},
+  "クロップトップ":{mats:["綿"],h:0,s:{ストリート:3,ガーリー:2,モード:1},e:{"2000年代":3,"いま":2},f:1,v:"なし",se:"夏",k:1},
   "スリップスカート":{mats:["サテン","シルク"],h:0,s:{エレガント:2,モード:2,ロマンティック:1},e:{"90年代":3,"いま":2},f:3,v:"なし",se:"春夏秋",k:0},
   "カーゴパンツ":{mats:["綿","デニム"],h:1,s:{ストリート:3,マニッシュ:2,ナチュラル:1},e:{"2000年代":3,"90年代":2,"いま":1},f:1,v:"下",se:"春夏秋冬",k:1},
   "フープピアス":{h:0,s:{ストリート:2,ガーリー:2,モード:1},e:{"2000年代":3,"70年代":1,"いま":1},f:2,se:"春夏秋冬",k:1,loc:"耳"},
@@ -882,7 +886,7 @@ const GD={
   "シアーブラウス":{mats:["シルク","綿","サテン"],h:0,s:{エレガント:2,モード:2,ロマンティック:1},e:{"いま":3},f:3,v:"上",se:"春夏",k:1},
   "マウンテンパーカ":{mats:["綿","リネン"],h:2,s:{ストリート:2,ナチュラル:2,マニッシュ:1},e:{"いま":3,"70年代":1},f:1,v:"なし",se:"春秋",k:0},
   "リネンジャケット":{mats:["リネン","綿"],h:1,s:{ナチュラル:2,マニッシュ:2,エレガント:1},e:{"いま":3},f:3,v:"なし",se:"春夏",k:0},
-  "クロップドパンツ":{mats:["綿","リネン","デニム","ウール"],h:0,s:{ナチュラル:2,モード:2,マニッシュ:1},e:{"いま":3,"50年代":1},f:2,v:"なし",se:"春夏",k:0},
+  "クロップドパンツ":{mats:["綿","リネン","デニム"],h:0,s:{ナチュラル:2,モード:2,マニッシュ:1},e:{"いま":3,"50年代":1},f:2,v:"なし",se:"春夏",k:0},
   "プレーリードレス":{mats:["綿","リネン"],h:1,s:{ロマンティック:3,ナチュラル:2,クラシカル:1},e:{"70年代":2,"伝統":1,"いま":2},f:3,v:"下",se:"春夏",k:2},
   "スポーツサンダル":{h:0,s:{ストリート:2,ナチュラル:2},e:{"いま":3,"90年代":1},f:1,se:"夏",k:0},
   "ダッドスニーカー":{h:1,s:{ストリート:3,モード:1},e:{"いま":3,"90年代":2},f:1,se:"春夏秋冬",k:1},
@@ -924,8 +928,8 @@ const GD={
   "バゲットバッグ":{h:0,s:{モード:3,エレガント:2,ストリート:1},e:{"2000年代":3,"90年代":2},f:2,se:"春夏秋冬",k:2,loc:"バッグ"},
   "ルーズソックス":{h:2,s:{ガーリー:3,ストリート:2},e:{"90年代":3,"2000年代":2},f:1,se:"秋冬",k:1,loc:"脚"},
   "タッセルカット":{s:{モード:3,ストリート:2,アバンギャルド:1},e:{"いま":3},f:2,k:2},
-  "カットアウトトップ":{mats:["綿","ニット","レザー"],h:0,s:{モード:3,アバンギャルド:2,ストリート:1},e:{"いま":3,"90年代":1},f:2,v:"腰",se:"春夏",k:2},
-  "パファージャケット":{mats:["サテン","綿"],h:3,s:{ストリート:3,モード:2,アバンギャルド:1},e:{"いま":3,"90年代":2},f:1,v:"上",se:"冬",k:2},
+  "カットアウトトップ":{mats:["綿","ニット"],h:0,s:{モード:3,アバンギャルド:2,ストリート:1},e:{"いま":3,"90年代":1},f:2,v:"腰",se:"春夏",k:2},
+  "パファージャケット":{mats:["綿"],h:3,s:{ストリート:3,モード:2,アバンギャルド:1},e:{"いま":3,"90年代":2},f:1,v:"上",se:"冬",k:2},
   "フィッシュボーン":{s:{ナチュラル:2,エレガント:2,ガーリー:1},e:{"いま":3},f:2,k:1},
   "編みおろし":{s:{ナチュラル:3,ガーリー:2,ロマンティック:1},e:{"いま":3},f:1,k:1},
   "ロンT":{mats:["綿","ニット"],h:1,s:{ストリート:3,ナチュラル:1},e:{"90年代":3,"いま":2},f:1,v:"上",se:"春秋冬",k:1},
@@ -939,7 +943,7 @@ const GD={
   "フリンジバッグ":{h:0,s:{ナチュラル:3,アバンギャルド:1},e:{"70年代":3},f:2,se:"春夏秋",k:2,loc:"バッグ"},
   "ギブソンタック":{s:{エレガント:3,クラシカル:2,ナチュラル:1},e:{"いま":3,"伝統":1},f:4,k:1},
   "スキッパーシャツ":{mats:["綿","リネン","シルク"],h:1,s:{エレガント:2,マニッシュ:2,ナチュラル:1},e:{"70年代":3,"いま":2},f:3,v:"上",se:"春夏秋",k:0},
-  "ブラトップ":{mats:["綿","ニット"],h:0,s:{ストリート:2,モード:2,ナチュラル:1},e:{"いま":3},f:1,v:"なし",se:"夏",k:0},
+  "ブラトップ":{mats:["綿"],h:0,s:{ストリート:2,モード:2,ナチュラル:1},e:{"いま":3},f:1,v:"なし",se:"夏",k:0},
   "ニットベスト":{mats:["ニット","ウール"],h:2,s:{クラシカル:3,マニッシュ:2,エレガント:1},e:{"伝統":3,"いま":2},f:3,v:"上",se:"春秋冬",k:1},
   "チェスターコート":{mats:["ウール","綿"],h:3,s:{エレガント:3,マニッシュ:2,クラシカル:2},e:{"伝統":3,"いま":2},f:5,v:"全体",se:"秋冬",k:0},
   "ジョガーパンツ":{mats:["綿","ベロア"],h:2,s:{ストリート:3,ナチュラル:1},e:{"いま":3},f:1,v:"下",se:"春夏秋冬",k:0},
@@ -948,7 +952,7 @@ const GD={
   "ビーハイブ":{s:{エレガント:3,クラシカル:2,モード:1},e:{"60年代":3},f:4,k:2},
   "ピクシーカット":{s:{モード:3,マニッシュ:2,ガーリー:1},e:{"60年代":3,"いま":2},f:3,k:0},
   "マッシュルームカット":{s:{モード:3,ガーリー:2,ストリート:1},e:{"60年代":3,"いま":1},f:2,k:0},
-  "チューブトップ":{mats:["綿","ニット","サテン"],h:0,s:{ストリート:3,ガーリー:2,モード:1},e:{"2000年代":3,"90年代":2,"いま":1},f:1,v:"なし",se:"夏",k:1},
+  "チューブトップ":{mats:["綿","サテン"],h:0,s:{ストリート:3,ガーリー:2,モード:1},e:{"2000年代":3,"90年代":2,"いま":1},f:1,v:"なし",se:"夏",k:1},
   "ベビードールドレス":{mats:["綿","サテン","シルク"],h:1,s:{ガーリー:3,ロマンティック:2,モード:1},e:{"60年代":3,"90年代":1},f:3,sil:"A",se:"春夏",k:2},
   "ガウチョパンツ":{mats:["綿","リネン","ウール"],h:0,s:{ナチュラル:3,モード:2,マニッシュ:1},e:{"いま":3,"70年代":1},f:2,v:"下",se:"春夏秋",k:0},
   "ペグトップパンツ":{mats:["綿","ウール","リネン"],h:1,s:{マニッシュ:3,モード:2,クラシカル:1},e:{"80年代":2,"いま":2,"1920年代":1},f:3,v:"腰",se:"春秋冬",k:0},
@@ -1009,7 +1013,7 @@ const MATD={
   "サテン":{h:0,s:{エレガント:1,ロマンティック:1},e:{},f:1,se:"春夏秋",k:0},
   "ベロア":{h:1,s:{クラシカル:1},e:{"70年代":1,"90年代":1},f:1,se:"秋冬",k:0},
   "デニム":{h:0,s:{ストリート:1,ナチュラル:1,マニッシュ:1},e:{"70年代":1,"90年代":1},f:-1,se:"春夏秋冬",k:0},
-  "レザー":{h:1,s:{モード:1,ストリート:1,アバンギャルド:1},e:{"80年代":1},f:0,se:"秋冬",k:0}
+  "レザー":{h:1,s:{モード:1,ストリート:1,アバンギャルド:1},e:{"80年代":1},f:0,se:"春秋冬",k:0}
 };
 // 色：調子ごと6色。t=調子（淡/鮮/深/中）
 const COLORS=[
@@ -1266,14 +1270,25 @@ const SLOTS=[["imp","印象"],["era","年代"],["sty","系統"]];
 let S=null;   // 今回のショー
 let curTab="髪型", openSlot=null, uid=0;
 function go(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);}
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{gen++;go(b.dataset.go);});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let gen=0, busy=false;   // gen：画面を離れたら増やす（古い非同期の続きで画面を動かさない）。busy：公開の処理中
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
+// アルバム：読み込み時に形を確かめ、壊れたものは除く（古い形式・書きかけのデータで止まらないように：2026-12-16）
+const ALBUM_MAX=200;
+function getObj(k){const o=store.get(k,{}); return (o&&typeof o==="object"&&!Array.isArray(o))?o:{};}
+function okEntry(e){return !!e&&typeof e==="object"&&typeof e.t==="number"&&typeof e.theme==="string"&&e.concept&&typeof e.concept==="object"&&e.sel&&typeof e.sel==="object"&&e.model&&typeof e.model==="object"&&e.model.wear&&typeof e.score==="number"&&(!e.combos||Array.isArray(e.combos));}
+function loadAlbum(){const a=store.get("fng_album",[]); return Array.isArray(a)?a.filter(okEntry):[];}
+function saveAlbum(entry){let al=[entry].concat(loadAlbum()).slice(0,ALBUM_MAX);
+  while(al.length){ if(store.set("fng_album",al)) return true; if(al.length===1) break; al=al.slice(0,Math.max(1,Math.floor(al.length*0.8))); }   // 入りきらないときは古いものから減らして入れ直す
+  return false;}
 // モデルを描く（足りないアイテムの絵を読み込んでから）
 async function drawModel(m,poseName){
   const i=++uid; pose=poseName||"両手下ろす";
   render(m,i); if(MISS.size) await loadMissing();
-  pose=poseName||"両手下ろす"; return render(m,i);
+  if(MISS.size){ MISS.clear(); render(m,i); if(MISS.size){ await wait(800); await loadMissing(); } }   // 読めなかった絵は、少し待ってもう一度だけ読みに行く
+  pose=poseName||"両手下ろす"; const svg=render(m,i); MISS.clear(); return svg;
 }
 function freshModel(){const m=randModel(); m.tilt=0; return m;}
 function applySel(m,sel){
@@ -1288,16 +1303,19 @@ function applySel(m,sel){
 }
 
 // ---- タイトル ----
-(async()=>{const m=freshModel(); const w=randWear(); m.wear=w; $("titleModel").innerHTML=await drawModel(m,"片手パー");})();
+// タイトルの服は、ゲームに出るアイテム（GD にあるもの）だけから選ぶ（ゲームに出ないものは検査からも漏れやすい：2026-12-16）
+function titleWear(){const w=randWear(); for(const c of Object.keys(w)){ const v=w[c]; const ok=n=>n==="なし"||(GD[n]&&DEF[n]);
+  if(Array.isArray(v)) w[c]=v.filter(ok); else if(!ok(v)){ const opts=names(c); w[c]=(c==="髪型"||c==="トップス"||c==="ボトムス"||c==="靴")&&opts.length?rpick(opts):"なし"; } } return w;}
+(async()=>{const m=freshModel(); const w=titleWear(); m.wear=w; $("titleModel").innerHTML=await drawModel(m,"片手パー");})();
 $("goShow").onclick=()=>{
-  S=newShow(); S.model=freshModel(); S.concept={era:null,sty:null,imp:null};
+  gen++; busy=false; S=newShow(); S.model=freshModel(); S.concept={era:null,sty:null,imp:null};
   S.sel={髪型:null,トップス:null,アウター:null,ボトムス:null,ワンピース:null,靴:null,小物:[],材質:{},髪色:null,色:{},色小物:{}};
   $("bTheme").textContent=S.theme; $("bSeason").textContent=S.season;
   go("brief");
 };
-$("briefBack").onclick=()=>go("title");
-$("goStyle").onclick=()=>{curTab="髪型";openSlot=null;$("sTheme").textContent=S.theme;$("sSeason").textContent=S.season;drawConcept();drawTabs();drawPanel();go("style");};
-$("styleBack").onclick=()=>go("title");
+$("briefBack").onclick=()=>{gen++;go("title");};
+$("goStyle").onclick=()=>{curTab="髪型";openSlot=null;$("sTheme").textContent=S.theme;$("sSeason").textContent=S.season;drawConcept();drawTabs();drawPanel();checkReady();go("style");};   // 2回目以降、前の回のボタンの状態が残っていた：2026-12-16
+$("styleBack").onclick=()=>{ if(busy) return; gen++; go("title"); };
 
 // ---- コンセプト ----
 function drawConcept(){
@@ -1363,37 +1381,44 @@ function drawPanel(){
   P.querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{s.着方=b.dataset.tk;refresh();});
 }
 function refresh(){drawTabs();drawPanel();checkReady();}
-function checkReady(){$("goReveal").disabled=!(CATS5.every(catDone)&&(S.sel.ワンピース||(S.sel.トップス&&S.sel.ボトムス))&&SLOTS.every(([k])=>S.concept[k]));}
+function isReady(){return !!S&&CATS5.every(catDone)&&!!(S.sel.髪型&&S.sel.靴)&&!!(S.sel.ワンピース||(S.sel.トップス&&S.sel.ボトムス))&&SLOTS.every(([k])=>S.concept[k]);}
+function checkReady(){$("goReveal").disabled=busy||!isReady();}
 
 // ---- 公開と審査 ----
 $("goReveal").onclick=async()=>{
+  if(busy||!isReady()) return;   // 必須がそろっていない・処理中（二重押し）なら何もしない
+  busy=true; checkReady(); $("styleBack").disabled=true; const g=gen;
   const sel=S.sel, m=applySel(S.model,sel);
   const r=judge(S,sel,S.concept); S.result=r;
   $("rTheme").textContent=`${S.theme}・${S.season}`; $("rConcept").textContent=conceptText(S.concept);
   $("judge").innerHTML=""; $("stage").classList.remove("opened");
-  m.mouth="smile"; $("runway").innerHTML=await drawModel(m,"両手下ろす");
+  m.mouth="smile"; const svg0=await drawModel(m,"両手下ろす");
+  if(g!==gen){ busy=false; $("styleBack").disabled=false; return; }   // 読み込みの間に画面を離れていたら、公開へ進まない
+  $("runway").innerHTML=svg0;
   go("reveal");
   setTimeout(()=>$("stage").classList.add("opened"),500);
   // 審査：コメントを一つずつ → 表情とポーズ → 点数
   const cms=comments(S.concept,r);
   setTimeout(async()=>{
+    if(g!==gen) return;
     for(const [k,t] of cms.entries()){const d=document.createElement("div");d.className="cm";d.textContent=t;$("judge").appendChild(d);await wait(60);d.classList.add("on");await wait(700);}
     m.mouth=mouthFor(r.score); const P=poseFor(r.score); m.flip=Math.random()<.5;
     $("runway").innerHTML=await drawModel(m,P);
     const sc=document.createElement("div");sc.className="score";sc.innerHTML=`審査 <b>${r.score}</b> 点`;$("judge").appendChild(sc);await wait(60);sc.classList.add("on");
     // アルバムと図鑑に記録
     const entry={t:Date.now(),theme:S.theme,season:S.season,concept:{...S.concept},sel:JSON.parse(JSON.stringify(sel)),model:JSON.parse(JSON.stringify(m)),pose:P,score:r.score,combos:r.combos};
-    const al=store.get("fng_album",[]); al.unshift(entry); store.set("fng_album",al);
-    const z=store.get("fng_zukan",{}); for(const n of [sel.髪型,sel.トップス,sel.アウター,sel.ボトムス,sel.ワンピース,sel.靴,...sel.小物]){ if(n&&n!=="なし") z[n]=(z[n]||0)+1;} store.set("fng_zukan",z);
-    const ach=store.get("fng_combos",{}); for(const c of r.combos) ach[c]=(ach[c]||0)+1; store.set("fng_combos",ach);
-    const uc=store.get("fng_colors",{}); for(const c of selColors(sel)) uc[c[0]]=(uc[c[0]]||0)+1; store.set("fng_colors",uc);
+    const saved=saveAlbum(entry);
+    const z=getObj("fng_zukan"); for(const n of [sel.髪型,sel.トップス,sel.アウター,sel.ボトムス,sel.ワンピース,sel.靴,...sel.小物]){ if(n&&n!=="なし") z[n]=(z[n]||0)+1;} store.set("fng_zukan",z);
+    const ach=getObj("fng_combos"); for(const c of r.combos) ach[c]=(ach[c]||0)+1; store.set("fng_combos",ach);
+    const uc=getObj("fng_colors"); for(const c of selColors(sel)) uc[c[0]]=(uc[c[0]]||0)+1; store.set("fng_colors",uc);
+    busy=false; $("styleBack").disabled=false;
+    if(!saved){const w=document.createElement("div");w.className="cm on";w.textContent="アルバムに保存できませんでした（端末の保存領域がいっぱいかもしれません）";$("judge").appendChild(w);}
     const bar=document.createElement("div");
     bar.innerHTML=`<button class="big main" id="seeMag">誌面を見る</button><button class="big" id="again">次のショーへ</button><button class="big" id="toTitle">タイトルへ</button>`;
     $("judge").appendChild(bar);
     $("seeMag").onclick=()=>openMag(entry); $("again").onclick=()=>$("goShow").onclick(); $("toTitle").onclick=()=>go("title");
   },1900);
 };
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ---- 誌面 ----
 async function openMag(e){
@@ -1403,7 +1428,7 @@ async function openMag(e){
     return `${e.sel[c]}${tk}${mat}／${col}`;}).concat([].concat(e.sel.小物||[]).map(n=>`${n}／${(e.sel.色小物||{})[n]||""}`)).join("<br>");
   const svg=await drawModel(JSON.parse(JSON.stringify(e.model)),e.pose);
   $("page").innerHTML=`<div class="mast"><b>STYLE NOTE</b><span>${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}</span></div>
-    <div class="hl">${LBL.imp[e.concept.imp]}、<br>${LBL.era[e.concept.era]}<br>${LBL.sty[e.concept.sty]}。</div>
+    <div class="hl">${LBL.imp[e.concept.imp]||""}、<br>${LBL.era[e.concept.era]||""}<br>${LBL.sty[e.concept.sty]||""}。</div>
     <div class="tagl">${e.theme}　${e.season}のショー</div>
     ${(e.combos||[]).length?`<div class="cmb">${e.combos.map(c=>`今季の<b>${c}</b>`).join("<br>")}</div>`:""}
     <div class="fig">${svg}</div>
@@ -1415,22 +1440,26 @@ $("magClose").onclick=()=>$("mag").classList.remove("on");
 
 // ---- アルバム ----
 $("goAlbum").onclick=async()=>{
-  const al=store.get("fng_album",[]); go("album");
+  const al=loadAlbum(); go("album"); const ag=++gen;
   if(!al.length){$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1">まだありません</div>`;return;}
   $("grid").innerHTML=al.map((e,k)=>`<button class="thumb" data-k="${k}"><div id="th${k}"></div>${e.theme}</button>`).join("");
   $("grid").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>openMag(al[+b.dataset.k]));
-  for(const [k,e] of al.entries()){ $("th"+k).innerHTML=await drawModel(JSON.parse(JSON.stringify(e.model)),e.pose); }
+  // サムネイルは画面に入ったものから順に描く（全部を一度に描くと、件数が増えるほど重くなる：2026-12-16）
+  const queue=[]; let running=false;
+  const pump=async()=>{ if(running) return; running=true; while(queue.length&&ag===gen){ const k=queue.shift(); const el=$("th"+k); if(el&&!el.dataset.done){ el.dataset.done=1; try{ el.innerHTML=await drawModel(JSON.parse(JSON.stringify(al[k].model)),al[k].pose); }catch(err){} } } running=false; };
+  const io=new IntersectionObserver(es=>{ for(const x of es) if(x.isIntersecting){ io.unobserve(x.target); queue.push(+x.target.id.slice(2)); } pump(); },{rootMargin:"200px"});
+  al.forEach((e,k)=>io.observe($("th"+k)));
 };
 // ---- 図鑑：使ったアイテムだけ、わかったこと（系統・年代・格）を見せる ----
 $("goZukan").onclick=()=>{
-  const z=store.get("fng_zukan",{}); let h="";
+  const z=getObj("fng_zukan"); let h="";
   const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]).join("・");
   for(const c of CATS5){h+=`<div class="zc">${c}</div>`;
     for(const n of names(c)){const d=GD[n]; if(z[n]) h+=`<div class="zi"><span>${n}</span><small>${top(d.s,2)}<br>${top(d.e,2)}　<span class="dots">${"●".repeat(d.f)}${"○".repeat(5-d.f)}</span></small></div>`;
       else h+=`<div class="zi no"><span>${n}</span><small>？</small></div>`;}}
-  const uc=store.get("fng_colors",{});
+  const uc=getObj("fng_colors");
   h+=`<div class="zc">色</div><div class="zcol">`+COLORS.map(c=>uc[c[0]]?`<span><i style="background:${c[1]}"></i>${c[0]}</span>`:`<span class="no"><i></i>${c[0]}</span>`).join("")+`</div>`;
-  const ach=store.get("fng_combos",{});
+  const ach=getObj("fng_combos");
   h+=`<div class="zc">ネームドの組み合わせ</div>`+COMBOS.map(c=>ach[c.name]?`<div class="zi"><span>${c.name}</span><small>${ach[c.name]}回</small></div>`:`<div class="zi no"><span>？？？</span><small></small></div>`).join("");
   $("zlist").innerHTML=h; go("zukan");
 };
