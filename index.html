@@ -249,7 +249,7 @@ const DEF={
   "ペプラムトップス":{cat:"トップス",torso:"peplum_torso",hide:"hide_psleeve",fclip:"fclip_psleeve",sil:"sil_peplum",sleeve:"psleeve",ssil:"sil_psleeves"},
   "マーメイドスカート":{cat:"ボトムス",layer:"skirt_",skirtTex:true},
   "キュロット":{cat:"ボトムス",layer:"culotte_",sil:"sil_culotte"},
-  "サルエルパンツ":{cat:"ボトムス",layer:"sarouel_",sil:"sil_sarouel",tr:130,th:760},
+  "サルエルパンツ":{cat:"ボトムス",layer:"sarouel_",intoBoots:true,sil:"sil_sarouel",tr:130,th:760},
   "シフトドレス":{cat:"ワンピース",torso:"shiftd_torso",sil:"sil_shiftd",hideT:true},
   "台形ミニスカート":{cat:"ボトムス",layer:"trapezoid_",sil:"sil_trapezoid",tr:130,th:280},
   "サーキュラースカート":{cat:"ボトムス",layer:"circular_",sil:"sil_circular",tr:200,th:500},
@@ -261,10 +261,10 @@ const DEF={
   "メリージェーン":{cat:"靴",layer:"maryjane"},
   "サボ":{cat:"靴",layer:"sabot"},
   "グラディエーターサンダル":{cat:"靴",layer:"gladiator"},
-  "ジョッキーブーツ":{cat:"靴",layer:"jockey"},
+  "ジョッキーブーツ":{cat:"靴",layer:"jockey",tall:true},
   "ウェッジソールパンプス":{cat:"靴",layer:"wedge"},
-  "編み上げブーツ":{cat:"靴",layer:"laceup"},
-  "ロングブーツ":{cat:"靴",layer:"longboots"},
+  "編み上げブーツ":{cat:"靴",layer:"laceup",tall:true},
+  "ロングブーツ":{cat:"靴",layer:"longboots",tall:true},
   "パンプス":{cat:"靴",layer:"pumps"},
   "チョーカー":{cat:"小物",layer:"choker",slot:"neck"},
   "ファシネーター":{cat:"小物",layer:"fascinator",slot:"head"},
@@ -305,9 +305,9 @@ const DEF={
   "ブラトップ":{cat:"トップス",torso:"bratop_torso",sil:"sil_bratop",hideT:true},
   "ニットベスト":{cat:"アウター",afterBT:"knitvest_body",osil:"sil_knitvest",sleeveless:true,clipIn:1448,clipTop:500,clipV:540},
   "チェスターコート":{cat:"アウター",afterBT:"chester_body",armsl:"chestersl_",osil:"sil_chester",clipIn:998,texR:185},
-  "ジョガーパンツ":{cat:"ボトムス",layer:"jogger_",sil:"sil_jogger",tr:150,th:790},
+  "ジョガーパンツ":{cat:"ボトムス",layer:"jogger_",intoBoots:true,sil:"sil_jogger",tr:150,th:790},
   "ガウチョパンツ":{cat:"ボトムス",layer:"gaucho_",sil:"sil_gaucho",tr:210,th:640},
-  "ペグトップパンツ":{cat:"ボトムス",layer:"pegtop_",sil:"sil_pegtop",tr:160,th:760},
+  "ペグトップパンツ":{cat:"ボトムス",layer:"pegtop_",intoBoots:true,sil:"sil_pegtop",tr:160,th:760},
   "コクーンスカート":{cat:"ボトムス",layer:"cocoon_",sil:"sil_cocoon",tr:170,th:460},
   "ラップスカート":{cat:"ボトムス",layer:"wrapskirt_",sil:"sil_wrapskirt",tr:170,th:500},
   "サンドレス":{cat:"ワンピース",torso:"sundress_torso",sil:"sil_sundress",hideT:true,texR:220,texH:1060},
@@ -318,7 +318,7 @@ const DEF={
   "エスパドリーユ":{cat:"靴",layer:"espadrille"},
   "ミュール":{cat:"靴",layer:"mule"},
   "ストラップサンダル":{cat:"靴",layer:"strapsandal"},
-  "サイハイブーツ":{cat:"靴",layer:"thighhigh"},
+  "サイハイブーツ":{cat:"靴",layer:"thighhigh",tall:true},
   "モカシン":{cat:"靴",layer:"moccasin"},
   "ラバーソール":{cat:"靴",layer:"rubbersole"},
   "イヤーカフ":{cat:"小物",layer:"earcuff",slot:"ear"},
@@ -388,8 +388,8 @@ const DEF={
   "スリップスカート":{cat:"ボトムス",layer:"slip_",sil:"sil_slip",tr:150,th:520},
   "ワイドパンツ":{cat:"ボトムス",layer:"wide_",sil:"sil_wide",tr:200,th:780},
   "プリーツミニスカート":{cat:"ボトムス",layer:"pleatmini_",sil:"sil_pleatmini",tr:150,th:230},
-  "カーゴパンツ":{cat:"ボトムス",layer:"cargo_",sil:"sil_cargo",tr:150,th:760},
-  "厚底ブーツ":{cat:"靴",layer:"platform"},
+  "カーゴパンツ":{cat:"ボトムス",layer:"cargo_",intoBoots:true,sil:"sil_cargo",tr:150,th:760},
+  "厚底ブーツ":{cat:"靴",layer:"platform",tall:true},
   "センターパートロング":{cat:"髪型",back:"centerpart_back",front:"centerpart_front",shadow:"centerpart_shadow",split:215,lowFront:360},
   "ペザントブラウス":{cat:"トップス",torso:"peasant_torso",hide:"hide_peasl",fclip:"fclip_psleeve",sil:"sil_peasant",sleeve:"peasl",ssil:"sil_psleeves"},
   "ボーダーカットソー":{cat:"トップス",torso:"breton_torso",sil:"sil_breton",armsl:"bretonsl_"},
@@ -411,7 +411,7 @@ const DEF={
   "ダッフルコート":{cat:"アウター",afterBT:"duffle_body",armsl:"dufflesl_",osil:"sil_duffle",clipIn:868},
   "ダウンジャケット":{cat:"アウター",afterBT:"downj_body",armsl:"downjsl_",osil:"sil_downj"},
   "カーディガン":{cat:"アウター",afterBT:"cardigan_body",armsl:"cardigansl_",osil:"sil_cardigan"},
-  "ムートンブーツ":{cat:"靴",layer:"mouton"},
+  "ムートンブーツ":{cat:"靴",layer:"mouton",tall:true},
   "マフラー":{cat:"小物",layer:"muffler",slot:"neck"},
   "ニット帽":{cat:"小物",layer:"beanie",slot:"head",hairHide:"hairhide_beanie"},
   "ストール":{cat:"小物",layer:"stole",slot:"over"},
@@ -422,7 +422,7 @@ const DEF={
   "ライダースジャケット":{cat:"アウター",afterBT:"riders_body",armsl:"riderssl_",osil:"sil_riders"},
   "タータンスカート":{cat:"ボトムス",layer:"tartan_",sil:"sil_tartan",tr:150,th:290},
   "ローファー":{cat:"靴",layer:"loafer"},
-  "コンバットブーツ":{cat:"靴",layer:"combat"},
+  "コンバットブーツ":{cat:"靴",layer:"combat",tall:true},
   "ネクタイ":{cat:"小物",layer:"necktie",slot:"neck",underOut:true},
   "パールネックレス":{cat:"小物",layer:"pearls",slot:"neck"},
   "ボウタイ":{cat:"小物",layer:"bowtie",slot:"neck"},
@@ -454,7 +454,7 @@ const DEF={
   "ラップドレス":{cat:"ワンピース",torso:"wrapd_torso",sil:"sil_wrapd",armsl:"wrapdsl_"},
   "ストレートジーンズ":{cat:"ボトムス",layer:"jeans_",sil:"sil_jeans",tr:150,th:780},
   "フリンジベスト":{cat:"アウター",afterBT:"fringev_body",osil:"sil_fringev",sleeveless:true},
-  "ウエスタンブーツ":{cat:"靴",layer:"westernb"},
+  "ウエスタンブーツ":{cat:"靴",layer:"westernb",tall:true},
   "プラットフォームサンダル":{cat:"靴",layer:"platsandal"},
   "ウエスタンハット":{cat:"小物",layer:"westernhat",under:"westernhat_back",slot:"head",hairHide:"hairhide_westernhat"},
   "ベルト":{cat:"小物",layer:"belt",slot:"waist"},
@@ -473,8 +473,8 @@ const DEF={
   "リネンジャケット":{cat:"アウター",afterBT:"linenj_body",armsl:"linenjsl_",osil:"sil_linenj"},
   "クロップドパンツ":{cat:"ボトムス",layer:"cropped_",sil:"sil_cropped",tr:150,th:740},
   "もんぺ":{cat:"ボトムス",layer:"monpe_",sil:"sil_monpe",tr:150,th:740},
-  "ニッカーボッカーズ":{cat:"ボトムス",layer:"knickers_",sil:"sil_knickers",tr:150,th:740},
-  "ジョッパーズ":{cat:"ボトムス",layer:"jodhpurs_",sil:"sil_jodhpurs",tr:150,th:740},
+  "ニッカーボッカーズ":{cat:"ボトムス",layer:"knickers_",intoBoots:true,sil:"sil_knickers",tr:150,th:740},
+  "ジョッパーズ":{cat:"ボトムス",layer:"jodhpurs_",intoBoots:true,sil:"sil_jodhpurs",tr:150,th:740},
   "プレーリードレス":{cat:"ワンピース",torso:"prairie_torso",sil:"sil_prairie",armsl:"prairiesl_",texR:210,texH:900},
   "浴衣":{cat:"ワンピース",torso:"yukata_torso",sil:"sil_yukata",armsl:"yukatasl_",texH:910},
   "振袖":{cat:"ワンピース",torso:"furisode_torso",sil:"sil_furisode",armsl:"furisodesl_",texH:910},
@@ -651,6 +651,7 @@ const WAIST_CLIP="M0 0 H1086 V470 L700 470 L626 560 L626.0 562.6 L621.9 564.0 L6
 const WAIST_CLIP_W=WAIST_CLIP.replace("V470 L700 470 L626 560","V604 L626 604 L626 560").replace("L460 560 L386 470 L0 470 Z","L460 560 L460 604 L0 604 Z");   // 脇をすぼめない（ドルマン：身頃と袖が一続きなので、すぼめると腰の両端に背景のすき間が出る）
 const WAIST_CUT_W=WAIST_CLIP_W.replace(/^M0 0 H1086 V604/,"M1086 604").replace(/ Z$/,"");
 const WAIST_CUT=WAIST_CLIP.replace(/^M0 0 H1086 V470/,"M1086 470").replace(/ Z$/,"");   // その下端（切り口）
+const BOOT_IN=30;   // パンツをブーツの口からどこまで下に残すか（ブーツに隠れる）
 function render(m,i){
   const sk=SKINS[m.skin]; let [l,r]=POSES[pose]; if(m.flip && l!==r){[l,r]=[r,l];}
   const it=(k,mp)=>skinFill(paint(getL("it_"+k),mp),sk);
@@ -717,6 +718,11 @@ function render(m,i){
     } else if(BT.sil){
       parts+=texTorso(i,L[BT.sil],L.tex[mt],543,Math.max(BT.tr||125,150),380,985,"bb",texOp(m.bot));   // 上は胸当て・身頃つきのボトムス（サロペットスカートなど）の胸まで（模様は画面の座標に固定なので、長方形を広げても見え方は変わらない）
     }
+    // 丈の長いブーツ（DEF の tall）に、裾をブーツに入れるパンツ（DEF の intoBoots）：パンツはブーツの口より下を描かず、ブーツをパンツの上に描き直す
+    //（サルエルパンツの裾がムートンブーツの上に出ていた：2026-12-16）
+    const hull=SH&&SH.tall&&BT.intoBoots&&L.shoehull&&L.shoehull[SH.layer];
+    if(hull){ const y=hull.top+BOOT_IN;   // 切り口（ブーツより幅の広いパンツは、ブーツの横に切り口が見える）にも外形の線を引く
+      parts=`<defs><clipPath id="tb${i}"><rect x="0" y="0" width="1086" height="${y}"/></clipPath><mask id="tbm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkg">${parts.replace(/ id="/g,' id="u').replace(/url\(#/g,"url(#u")}</g></mask></defs><g clip-path="url(#tb${i})">${parts}</g><g mask="url(#tbm${i})"><path d="M0 ${y}H1086" stroke="${LINE}" stroke-width="7"/></g>`+it(SH.layer,shoeMap(m.shoe||"#2a2422")); }
     return parts;
   };
   // 着方：イン（トップスをボトムスの中に入れる）なら、ボトムスをトップスの上に描き、トップスは腰の線より下を描かない
