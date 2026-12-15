@@ -651,7 +651,7 @@ const WAIST_CLIP="M0 0 H1086 V470 L700 470 L626 560 L626.0 562.6 L621.9 564.0 L6
 const WAIST_CLIP_W=WAIST_CLIP.replace("V470 L700 470 L626 560","V604 L626 604 L626 560").replace("L460 560 L386 470 L0 470 Z","L460 560 L460 604 L0 604 Z");   // 脇をすぼめない（ドルマン：身頃と袖が一続きなので、すぼめると腰の両端に背景のすき間が出る）
 const WAIST_CUT_W=WAIST_CLIP_W.replace(/^M0 0 H1086 V604/,"M1086 604").replace(/ Z$/,"");
 const WAIST_CUT=WAIST_CLIP.replace(/^M0 0 H1086 V470/,"M1086 470").replace(/ Z$/,"");   // その下端（切り口）
-const BOOT_IN=30;   // パンツをブーツの口からどこまで下に残すか（ブーツに隠れる）
+const BOOT_IN=30, BOOT_TAPER=70;   // BOOT_TAPER：口のどれだけ上から裾をすぼめるか   // パンツをブーツの口からどこまで下に残すか（ブーツに隠れる）
 function render(m,i){
   const sk=SKINS[m.skin]; let [l,r]=POSES[pose]; if(m.flip && l!==r){[l,r]=[r,l];}
   const it=(k,mp)=>skinFill(paint(getL("it_"+k),mp),sk);
@@ -721,8 +721,16 @@ function render(m,i){
     // 丈の長いブーツ（DEF の tall）に、裾をブーツに入れるパンツ（DEF の intoBoots）：パンツはブーツの口より下を描かず、ブーツをパンツの上に描き直す
     //（サルエルパンツの裾がムートンブーツの上に出ていた：2026-12-16）
     const hull=SH&&SH.tall&&BT.intoBoots&&L.shoehull&&L.shoehull[SH.layer];
-    if(hull){ const y=hull.top+BOOT_IN;   // 切り口（ブーツより幅の広いパンツは、ブーツの横に切り口が見える）にも外形の線を引く
-      parts=`<defs><clipPath id="tb${i}"><rect x="0" y="0" width="1086" height="${y}"/></clipPath><mask id="tbm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkg">${parts.replace(/ id="/g,' id="u').replace(/url\(#/g,"url(#u")}</g></mask></defs><g clip-path="url(#tb${i})">${parts}</g><g mask="url(#tbm${i})"><path d="M0 ${y}H1086" stroke="${LINE}" stroke-width="7"/></g>`+it(SH.layer,shoeMap(m.shoe||"#2a2422")); }
+    if(hull){ const y1=hull.top+BOOT_IN, y0=hull.top-BOOT_TAPER;
+      // ブーツの口の幅（左右の脚ごと）。パンツの裾は、口の少し上から口の幅へすぼめて入れる（太いパンツが途中で切れて見えないように：2026-12-16）
+      const nums=(hull.d.match(/-?[\d.]+/g)||[]).map(Number), pts=[]; for(let k=0;k+1<nums.length;k+=2) pts.push([nums[k],nums[k+1]]);
+      const near=pts.filter(q=>q[1]<=hull.top+40);
+      const leg=side=>{const q=near.filter(p=>side<0?p[0]<543:p[0]>=543).map(p=>p[0]); return q.length?[Math.min(...q),Math.max(...q)]:null;};
+      let poly="", edge=""; for(const sd of [-1,1]){ const r=leg(sd); if(!r) continue; const w=BOOT_TAPER*1.1;
+        poly+=`M${r[0]-w} ${y0}L${r[1]+w} ${y0}L${r[1]+2} ${y1}L${r[0]-2} ${y1}Z`;
+        edge+=`M${r[0]-w} ${y0}L${r[0]-2} ${y1}L${r[1]+2} ${y1}L${r[1]+w} ${y0}`; }   // 線は両わきと下だけ（上の辺は切り口ではない）
+      const clip=`<rect x="0" y="0" width="1086" height="${y0+1}"/><path d="${poly}"/>`;
+      parts=`<defs><clipPath id="tb${i}">${clip}</clipPath><mask id="tbm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkg">${parts.replace(/ id="/g,' id="u').replace(/url\(#/g,"url(#u")}</g></mask></defs><g clip-path="url(#tb${i})">${parts}</g><g mask="url(#tbm${i})"><path d="${edge}" fill="none" stroke="${LINE}" stroke-width="7" stroke-linejoin="round"/></g>`+it(SH.layer,shoeMap(m.shoe||"#2a2422")); }
     return parts;
   };
   // 着方：イン（トップスをボトムスの中に入れる）なら、ボトムスをトップスの上に描き、トップスは腰の線より下を描かない
