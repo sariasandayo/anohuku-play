@@ -92,6 +92,10 @@
   .item.none{border-style:dashed;color:var(--muted);font-size:13px}
   .memo{font-size:11px;color:var(--muted);margin-top:2px}
   .loc{font-size:11px;color:var(--muted)}
+  .ltool{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:2px}
+  .ltool .srt{border:2px solid var(--ink);background:#fff;border-radius:999px;font-size:12px;padding:4px 10px;margin-right:4px}
+  .ltool .jp{border:none;background:none;font-size:13px;padding:4px 5px;text-decoration:underline;color:var(--ink)}
+  .lh{font-size:12px;font-weight:bold;letter-spacing:.1em;margin:8px 2px 0;border-bottom:1px solid #cfc3b2;scroll-margin-top:8px}
   .opts{border:2px solid var(--ink);border-top:none;margin-top:-8px;border-radius:0 0 10px 10px;background:#fff;padding:8px 10px 10px}
   .sub2{font-size:11px;opacity:.6;margin:6px 2px 4px;letter-spacing:.1em}
   .row{display:flex;flex-wrap:wrap;gap:5px}
@@ -6623,6 +6627,22 @@ function drawMap(){
     return `<button class="part${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${c===curTab?" cur":""}" data-t="${c}"${paint(c)}><span class="pl">${lab[c]}${ok?" ✓":""}</span></button>`;}).join("");
   $("map").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{curTab=b.dataset.t;refresh();window.scrollTo(0,0);});
 }
+// ---- 並び方：基本は50音順。切り替えで「まだ着ていない順」。頭文字（行）の見出しと、見出しへ飛ぶ目次。小物は付ける場所を5つにまとめた見出し ----
+const READ={姫カット:"ひめかっと",ツインお団子:"ついんおだんご",夜会巻き:"やかいまき",着物:"きもの",中折れハット:"なかおれはっと",丸襟ブラウス:"まるえりぶらうす",ラウンド眼鏡:"らうんどめがね",ベレー帽:"べれーぼう",簪:"かんざし",カンカン帽:"かんかんぼう",触角:"しょっかく",姫袖ブラウス:"ひめそでぶらうす",外ハネ:"そとはね",編みおろし:"あみおろし",プロデューサー巻き:"ぷろでゅーさーまき",前下がりボブ:"まえさがりぼぶ",玉ねぎヘア:"たまねぎへあ",ロープ編み:"ろーぷあみ",オン眉:"おんまゆ"};   // 漢字を含む名前の読み（50音順に並べるため）
+const yomi=n=>(READ[n]||n).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const GYO=[["あ","あいうえおぁぃぅぇぉ"],["か","かきくけこがぎぐげご"],["さ","さしすせそざじずぜぞ"],["た","たちつてとだぢづでどっ"],["な","なにぬねの"],["は","はひふへほばびぶべぼぱぴぷぺぽ"],["ま","まみむめも"],["や","やゆよゃゅょ"],["ら","らりるれろ"],["わ","わをんゔ"]];
+const gyoOf=n=>{const c=yomi(n)[0]; const g=GYO.find(x=>x[1].includes(c)); return g?g[0]:"他";};
+const ACC_GROUP=[["頭・顔",["頭","顔","耳"]],["首・胸",["首","肩","胸"]],["腰",["腰","胴"]],["腕・バッグ",["腕","バッグ"]],["脚",["脚"]]];
+let sortNew=!!store.get("fng_sortnew",false);
+const wornBefore=n=>!!getObj("fng_zukan")[n];
+function sortNames(list){ return list.slice().sort((a,b)=>(sortNew?(wornBefore(a)-wornBefore(b)):0)||yomi(a).localeCompare(yomi(b),"ja")); }
+// 見出しで区切った並びを作る。key(n) が見出し。戻り値は [見出し, [名前...]] の配列
+function groupNames(list,keyOf,order){ const m=new Map(); for(const n of sortNames(list)){const k=keyOf(n); if(!m.has(k)) m.set(k,[]); m.get(k).push(n);} return (order||[...m.keys()]).filter(k=>m.has(k)).map(k=>[k,m.get(k)]); }
+function listTool(groups){
+  return `<div class="ltool"><button class="srt" id="srt">${sortNew?"まだ着ていない順":"50音順"} ⇄</button>`+groups.map(([k],j)=>`<button class="jp" data-j="${j}">${k}</button>`).join("")+`</div>`;
+}
+function wireTool(){ const P=$("panel"); if($("srt")) $("srt").onclick=()=>{sortNew=!sortNew; store.set("fng_sortnew",sortNew); drawPanel();};
+  P.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const h=$("lh"+b.dataset.j); if(h) h.scrollIntoView({behavior:"smooth",block:"start"});}); }
 // 一度着たことのあるアイテムだけ、分かったこと（系統・年代）をメモで出す。絵は出さない
 function memoOf(n){const z=getObj("fng_zukan"); if(!z[n]||!GD[n]) return ""; const top=(o,k)=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).slice(0,k).map(x=>x[0]).join("・");
   const t=[top(GD[n].s,2),top(GD[n].e,1)].filter(Boolean).join("／"); return t?`<span class="memo">メモ：${t}</span>`:"";}
@@ -6639,8 +6659,12 @@ function optsFor(c,n){
 }
 function drawAccPanel(){
   const s=S.sel, list=catalog("小物",S.season,names("小物"));
-  $("panel").innerHTML=list.map(n=>{const on=s.小物.includes(n);
-    return `<button class="item${on?" on":""}" data-a="${n}">${n}<span class="loc">${GD[n].loc}</span>${memoOf(n)}</button>`+(on?`<div class="opts"><div class="sub2">色</div><div class="row">`+S.palette.map(x=>colorChip(x,s.色小物[n]===x[0],`data-an="${n}" data-ac="${x[0]}"`)).join("")+`</div></div>`:"");}).join("");
+  const gk=n=>{const g=ACC_GROUP.find(x=>x[1].includes(GD[n].loc)); return g?g[0]:"その他";};
+  const groups=groupNames(list,sortNew?(n=>gk(n)):gk,ACC_GROUP.map(x=>x[0]).concat(["その他"]));
+  const item=n=>{const on=s.小物.includes(n);
+    return `<button class="item${on?" on":""}" data-a="${n}">${n}<span class="loc">${GD[n].loc}</span>${memoOf(n)}</button>`+(on?`<div class="opts"><div class="sub2">色</div><div class="row">`+S.palette.map(x=>colorChip(x,s.色小物[n]===x[0],`data-an="${n}" data-ac="${x[0]}"`)).join("")+`</div></div>`:"");};
+  $("panel").innerHTML=listTool(groups)+groups.map(([k,ns],j)=>`<div class="lh" id="lh${j}">${k}<span style="font-weight:normal;opacity:.7">（1か所に1つ）</span></div>`+ns.map(item).join("")).join("");
+  wireTool();
   const P=$("panel");
   P.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const n=b.dataset.a;
     if(s.小物.includes(n)) s.小物=s.小物.filter(x=>x!==n);
@@ -6652,9 +6676,10 @@ function drawPanel(){
   if(curTab==="小物") return drawAccPanel();
   const c=curTab, s=S.sel;
   const list=catalog(c,S.season,names(c));
-  const opts=c==="アウター"?["なし"].concat(list):list;
-  $("panel").innerHTML=opts.map(n=>{const on=s[c]===n;
-    return `<button class="item${on?" on":""}${n==="なし"?" none":""}" data-n="${n}">${n==="なし"?"なし（羽織らない）":n}${n==="なし"?"":memoOf(n)}</button>`+(on&&n!=="なし"?optsFor(c,n):"");}).join("");
+  const groups=sortNew?groupNames(list,n=>wornBefore(n)?"着たことがある":"まだ着ていない",["まだ着ていない","着たことがある"]):groupNames(list,gyoOf,GYO.map(g=>g[0]).concat(["他"]));
+  const item=n=>{const on=s[c]===n; return `<button class="item${on?" on":""}${n==="なし"?" none":""}" data-n="${n}">${n==="なし"?"なし（羽織らない）":n}${n==="なし"?"":memoOf(n)}</button>`+(on&&n!=="なし"?optsFor(c,n):"");};
+  $("panel").innerHTML=listTool(groups)+(c==="アウター"?item("なし"):"")+groups.map(([k,ns],j)=>`<div class="lh" id="lh${j}">${k}</div>`+ns.map(item).join("")).join("");
+  wireTool();
   const P=$("panel");
   P.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{s[c]=b.dataset.n;
     // ワンピースとトップス・ボトムスは同時に着ない：選んだ方と逆を解除する
