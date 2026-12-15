@@ -318,7 +318,7 @@ const DEF={
   "エスパドリーユ":{cat:"靴",layer:"espadrille"},
   "ミュール":{cat:"靴",layer:"mule"},
   "ストラップサンダル":{cat:"靴",layer:"strapsandal"},
-  "サイハイブーツ":{cat:"靴",layer:"thighhigh",tall:true},
+  "サイハイブーツ":{cat:"靴",layer:"thighhigh"},
   "モカシン":{cat:"靴",layer:"moccasin"},
   "ラバーソール":{cat:"靴",layer:"rubbersole"},
   "イヤーカフ":{cat:"小物",layer:"earcuff",slot:"ear"},
@@ -651,7 +651,7 @@ const WAIST_CLIP="M0 0 H1086 V470 L700 470 L626 560 L626.0 562.6 L621.9 564.0 L6
 const WAIST_CLIP_W=WAIST_CLIP.replace("V470 L700 470 L626 560","V604 L626 604 L626 560").replace("L460 560 L386 470 L0 470 Z","L460 560 L460 604 L0 604 Z");   // 脇をすぼめない（ドルマン：身頃と袖が一続きなので、すぼめると腰の両端に背景のすき間が出る）
 const WAIST_CUT_W=WAIST_CLIP_W.replace(/^M0 0 H1086 V604/,"M1086 604").replace(/ Z$/,"");
 const WAIST_CUT=WAIST_CLIP.replace(/^M0 0 H1086 V470/,"M1086 470").replace(/ Z$/,"");   // その下端（切り口）
-const BOOT_IN=30, BOOT_TAPER=70;   // BOOT_TAPER：口のどれだけ上から裾をすぼめるか   // パンツをブーツの口からどこまで下に残すか（ブーツに隠れる）
+const BOOT_IN=40, BOOT_TAPER=70;   // BOOT_TAPER：口のどれだけ上から裾をすぼめるか   // パンツをブーツの口からどこまで下に残すか（ブーツに隠れる）
 function render(m,i){
   const sk=SKINS[m.skin]; let [l,r]=POSES[pose]; if(m.flip && l!==r){[l,r]=[r,l];}
   const it=(k,mp)=>skinFill(paint(getL("it_"+k),mp),sk);
@@ -726,9 +726,17 @@ function render(m,i){
       const nums=(hull.d.match(/-?[\d.]+/g)||[]).map(Number), pts=[]; for(let k=0;k+1<nums.length;k+=2) pts.push([nums[k],nums[k+1]]);
       const near=pts.filter(q=>q[1]<=hull.top+40);
       const leg=side=>{const q=near.filter(p=>side<0?p[0]<543:p[0]>=543).map(p=>p[0]); return q.length?[Math.min(...q),Math.max(...q)]:null;};
-      let poly="", edge=""; for(const sd of [-1,1]){ const r=leg(sd); if(!r) continue; const w=BOOT_TAPER*1.1;
-        poly+=`M${r[0]-w} ${y0}L${r[1]+w} ${y0}L${r[1]+2} ${y1}L${r[0]-2} ${y1}Z`;
-        edge+=`M${r[0]-w} ${y0}L${r[0]-2} ${y1}L${r[1]+2} ${y1}L${r[1]+w} ${y0}`; }   // 線は両わきと下だけ（上の辺は切り口ではない）
+      // 外側だけをすぼめる。内側（股の側）はブーツの内側の線までまっすぐ（左右のすぼめが重なったり、股の布を切ったりしないように）
+      // 外側は BOOT_TAPER ぶん、内側（股の側）は左右のブーツの間の半分までしかすぼめない（左右が重なったり、股の布を切ったりしないように）
+      let poly="", edge=""; const R={"-1":leg(-1),"1":leg(1)};
+      const gap=(R[-1]&&R[1])?(R[1][0]-R[-1][1]):999, wi=Math.max(0,Math.min(BOOT_TAPER*1.1,gap/2-3)), w=BOOT_TAPER*1.1;
+      for(const sd of [-1,1]){ const r=R[sd]; if(!r) continue;
+        // ブーツの口の線（上の縁）をなぞって閉じる：口が斜めでも、口より上だけにパンツが残る
+        const q=near.filter(p=>sd<0?p[0]<543:p[0]>=543), top=[];
+        for(let x=r[1]-4;x>=r[0]+3.9;x-=4){ const c=q.filter(p=>Math.abs(p[0]-x)<=3); if(c.length) top.push([x,Math.min(...c.map(p=>p[1]))+4]); }
+        const lo=sd<0?r[0]-w:r[0]-wi, hi=sd<0?r[1]+wi:r[1]+w;
+        poly+="M"+[[lo,y0],[hi,y0]].concat(top).map(p=>`${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L")+"Z";
+        edge+=`M${lo} ${y0}L${r[0]+4} ${hull.top+4}M${hi} ${y0}L${r[1]-4} ${hull.top+4}`; }
       const clip=`<rect x="0" y="0" width="1086" height="${y0+1}"/><path d="${poly}"/>`;
       parts=`<defs><clipPath id="tb${i}">${clip}</clipPath><mask id="tbm${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkg">${parts.replace(/ id="/g,' id="u').replace(/url\(#/g,"url(#u")}</g></mask></defs><g clip-path="url(#tb${i})">${parts}</g><g mask="url(#tbm${i})"><path d="${edge}" fill="none" stroke="${LINE}" stroke-width="7" stroke-linejoin="round"/></g>`+it(SH.layer,shoeMap(m.shoe||"#2a2422")); }
     return parts;
