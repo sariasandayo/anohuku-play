@@ -54,10 +54,11 @@
   @keyframes bar{from{width:0}to{width:100%}}
   .face{border-radius:50%;overflow:hidden;border:3px solid var(--ink);background:#fff;aspect-ratio:1}
   .face svg{width:100%;height:100%;display:block}
-  .intro{flex-direction:column;gap:10px;padding:10px}
-  .intro .face{width:62%}
+  .intro{display:flex;gap:12px;align-items:center;margin:4px 0 10px}
+  .intro .face{width:92px;flex:none}
+  .intro .r{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
   .say{position:relative;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.5;color:var(--ink);text-align:left}
-  .say::before{content:"";position:absolute;top:-9px;left:50%;margin-left:-8px;border:8px solid transparent;border-top:none;border-bottom-color:var(--ink)}
+  .say::before{content:"";position:absolute;left:-9px;top:14px;border:8px solid transparent;border-left:none;border-right-color:var(--ink)}
   .cm{font-size:12px;border:2px solid var(--ink);border-radius:999px;padding:1px 10px;background:#fff;color:var(--ink)}
   .mface{width:64px}
   #iris{position:fixed;z-index:20;border-radius:50%;box-shadow:0 0 0 300vmax #2b2321;pointer-events:none;transform:translate(-50%,-50%);transition:width .9s ease-in,height .9s ease-in,opacity .4s}
@@ -162,6 +163,7 @@
 
 <section class="scr" id="page">
   <div class="pbar"><span>STYLE NOTE　<span id="pSeason"></span></span><span>特集　<b id="pTheme"></b></span></div>
+  <div class="intro" id="pIntro"></div>
   <div class="hint" id="pHint"></div>
   <div id="pageBox"></div>
   <div class="steps" id="steps"></div>
@@ -1373,9 +1375,10 @@ function names(cat){return Object.keys(DEF).filter(k=>DEF[k].cat===cat&&GD[k]);}
 function titleWear(){const w=randWear(); for(const c of Object.keys(w)){ const v=w[c]; const ok=n=>n==="なし"||(GD[n]&&DEF[n]);
   if(Array.isArray(v)) w[c]=v.filter(ok); else if(!ok(v)){ const opts=names(c); w[c]=(c==="髪型"||c==="トップス"||c==="ボトムス"||c==="靴")&&opts.length?rpick(opts):"なし"; } } return w;}
 // モデルの顔（眉からあごまで）を丸く切り抜く。髪はまだ決めていないので、頭の上は見せない
-async function faceSVG(m0){const m=JSON.parse(JSON.stringify(m0)); m.wear={髪型:"なし",トップス:"なし",アウター:"なし",ボトムス:"なし",ワンピース:"なし",靴:"なし",小物:[]}; m.mouth="smile"; m.flip=false;
+const INTRO_HAIR=["ボブ","巻き髪","ツインテール"];   // 最初の顔の髪：ゲームに出ない髪型から（ゲームの髪型の見た目の手がかりにならないように）
+async function faceSVG(m0){const m=JSON.parse(JSON.stringify(m0)); m.wear={髪型:rpick(INTRO_HAIR.filter(n=>DEF[n])),トップス:"なし",アウター:"なし",ボトムス:"なし",ワンピース:"なし",靴:"なし",小物:[]}; m.mouth="smile"; m.flip=false;
   let sv=await drawModel(m,"両手下ろす"); const t=sv.match(/translate\(([-0-9.]+) ([-0-9.]+)\) scale\(([0-9.]+)\)/); if(!t) return sv;
-  const tx=+t[1],ty=+t[2],sc=+t[3]; return sv.replace(/viewBox="[^"]*"/,`viewBox="${tx+sc*408} ${ty+sc*150} ${sc*270} ${sc*270}"`);}
+  const tx=+t[1],ty=+t[2],sc=+t[3]; return sv.replace(/viewBox="[^"]*"/,`viewBox="${tx+sc*318} ${ty+sc*10} ${sc*450} ${sc*450}"`);}
 const SIL=`<svg viewBox="0 0 150 300" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="10 8" aria-hidden="true"><circle cx="75" cy="48" r="34"/><path d="M50 92h50l14 90H36zM36 182h78l-6 60H42zM55 242v40M95 242v40"/></svg>`;
 
 // ---- タイトル ----
@@ -1410,14 +1413,17 @@ function pageHTML(o){
   let ph;
   if(o.svg) ph=`<div class="photo done${o.dev?" dev":""}">${o.svg}</div>`;
   else if(o.shot) ph=`<button class="photo shot" id="pSlot"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>撮影済み・まだ見えない</span><span style="font-size:11px;text-decoration:underline">服を選び直す</span></button>`;
-  else ph=`<button class="photo active blink intro" id="pSlot"><div class="face" id="pFace">${o.face||""}</div><span class="cm">身長 ${o.cm}cm</span><div class="say">最高のコーディネートをお願いね。あなたの類いまれな知識で。</div></button>`;
+  else ph=`<button class="photo active blink" id="pSlot"><span style="width:40%;color:#a89a8a">${SIL}</span><span class="go">服を選ぶ</span></button>`;
   return `<div class="mpage">${hs}<div class="pbody">${ph}<div class="cred"><b>CREDIT</b>${cr}</div></div></div>`;
 }
 let autoT=null;
 function drawPage(){
   const cOK=clothesReady();
   clearTimeout(autoT);
-  $("pageBox").innerHTML=pageHTML({cred:cOK?credits(S.sel):[],shot:cOK,head:null,headActive:cOK,face:S.face,cm:S.model.cm});
+  $("pageBox").innerHTML=pageHTML({cred:cOK?credits(S.sel):[],shot:cOK,head:null,headActive:cOK});
+  // 服を選ぶ前は、ページの欄外にモデルの顔と身長を出して、ひと言（服を選んだあとは出さない）
+  $("pIntro").innerHTML=cOK?"":`<div class="face" id="pFace">${S.face||""}</div><div class="r"><span class="cm">身長 ${S.model.cm}cm</span><div class="say">最高のコーディネートをお願いね。あなたの類いまれな知識で。</div></div>`;
+  $("pIntro").style.display=cOK?"none":"";
   $("steps").innerHTML=[["1 服",cOK],["2 見出し",false],["3 入稿",false]].map(([t,ok],k)=>`<span class="${ok?"ok":(k===(cOK?1:0)?"now":"")}">${t}${ok?" ✓":""}</span>`).join("");
   $("pageBtns").innerHTML=""; $("pResp").innerHTML=""; $("pageBack").style.display="";
   $("pHint").textContent=firstTime()?(cOK?"次は、このページの見出しをつけよう":"まずは写真の中身、服を選ぼう"):"";
