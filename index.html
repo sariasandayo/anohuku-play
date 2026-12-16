@@ -173,7 +173,7 @@
 
 <section class="scr" id="brief">
   <div class="cover">
-    <div class="mast"><b>STYLE NOTE</b><span id="bNo"></span></div>
+    <div class="mast"><b id="bMag">STYLE NOTE</b><span id="bNo"></span></div>
     <div class="iss"><b id="bSeason"></b><span id="bSeasonNote"></span></div>
     <div class="feat serif"><small>特集</small><div id="bTheme"></div></div>
     <div class="note">編集長より：今号の1ページを任せます。</div>
@@ -183,7 +183,7 @@
 </section>
 
 <section class="scr" id="page">
-  <div class="pbar"><span>STYLE NOTE　<span id="pSeason"></span></span><span>特集　<b id="pTheme"></b></span></div>
+  <div class="pbar"><span><span id="pMag">STYLE NOTE</span>　<span id="pSeason"></span></span><span>特集　<b id="pTheme"></b></span></div>
   <div class="intro" id="pIntro"></div>
   <div class="hint" id="pHint"></div>
   <div id="pageBox"></div>
@@ -909,7 +909,18 @@ const THEMES={
   "記憶":{era:[["1920年代","50年代"],["伝統","60年代","70年代"]],sty:[["クラシカル","ロマンティック"],["ナチュラル","エレガント"]],imp:[["ふんわり","凛と"],["ラフに"]]},
   "都市の夜":{era:[["80年代","90年代"],["1920年代"]],sty:[["モード","ストリート"],["エレガント","アバンギャルド"]],imp:[["凛と","メリハリよく"],["すっきり"]]},
   "庭園":{era:[["70年代","1920年代"],["伝統","いま"]],sty:[["ロマンティック","ナチュラル"],["ガーリー","クラシカル"]],imp:[["ふんわり","華やかに"],["ラフに"]]},
-  "反逆":{era:[["80年代","90年代"],["70年代"]],sty:[["アバンギャルド","ストリート"],["モード","マニッシュ"]],imp:[["ラフに","メリハリよく"],["華やかに"]]}
+  "反逆":{era:[["80年代","90年代"],["70年代"]],sty:[["アバンギャルド","ストリート"],["モード","マニッシュ"]],imp:[["ラフに","メリハリよく"],["華やかに"]]},
+  // 2026-12-16 追加の10テーマ
+  "海辺":{era:[["70年代","いま"],["2000年代","90年代"]],sty:[["ナチュラル","ガーリー"],["ストリート","ロマンティック"]],imp:[["すっきり","ラフに"],["ふんわり"]]},
+  "雨音":{era:[["60年代","いま"],["1920年代","90年代"]],sty:[["クラシカル","モード"],["ナチュラル","エレガント"]],imp:[["凛と","すっきり"],["ふんわり"]]},
+  "晩餐":{era:[["伝統","1920年代"],["50年代","いま"]],sty:[["エレガント","クラシカル"],["ロマンティック","モード"]],imp:[["華やかに","凛と"],["メリハリよく"]]},
+  "迷宮":{era:[["伝統","80年代"],["1920年代","90年代"]],sty:[["アバンギャルド","ロマンティック"],["モード","クラシカル"]],imp:[["メリハリよく","華やかに"],["凛と"]]},
+  "図書館":{era:[["1920年代","50年代"],["伝統","90年代"]],sty:[["クラシカル","マニッシュ"],["ナチュラル","エレガント"]],imp:[["すっきり","凛と"],["ラフに"]]},
+  "遊園地":{era:[["50年代","2000年代"],["60年代","80年代"]],sty:[["ガーリー","ストリート"],["ロマンティック","アバンギャルド"]],imp:[["華やかに","ふんわり"],["メリハリよく"]]},
+  "再会":{era:[["70年代","いま"],["50年代","2000年代"]],sty:[["ロマンティック","ナチュラル"],["ガーリー","エレガント"]],imp:[["ふんわり","すっきり"],["凛と"]]},
+  "秘密":{era:[["1920年代","90年代"],["伝統","80年代"]],sty:[["モード","アバンギャルド"],["クラシカル","ロマンティック"]],imp:[["凛と","メリハリよく"],["すっきり"]]},
+  "舞台裏":{era:[["90年代","いま"],["70年代","80年代"]],sty:[["ストリート","マニッシュ"],["モード","ナチュラル"]],imp:[["ラフに","メリハリよく"],["すっきり"]]},
+  "月夜":{era:[["伝統","1920年代"],["60年代","いま"]],sty:[["エレガント","ロマンティック"],["クラシカル","モード"]],imp:[["凛と","ふんわり"],["華やかに"]]}
 };
 
 // アイテムの内部の点数。s=系統, e=年代（0〜3）, f=格（1〜5）, v=量感（上/腰/下/全体/なし）, se=季節, k=盛り（0〜3）, loc=小物の場所
@@ -6614,10 +6625,10 @@ const SIL=`<svg viewBox="0 0 150 300" fill="none" stroke="currentColor" stroke-w
 // ---- タイトル ----
 (async()=>{const m=freshModel(); const w=titleWear(); m.wear=w; $("titleModel").innerHTML=await drawModel(m,"片手パー");})();
 $("goShow").onclick=()=>{
-  gen++; busy=false; S=newShow(); S.model=freshModel(); S.model.name=nextModelName(); S.concept={era:null,sty:null,imp:null};
+  gen++; busy=false; S=newShow(); S.model=freshModel(); S.model.name=nextModelName(); S.mag=rpick(MAGS); S.concept={era:null,sty:null,imp:null};
   S.sel={髪型:null,トップス:null,アウター:null,ボトムス:null,ワンピース:null,靴:null,小物:[],材質:{},髪色:null,色:{},色小物:{}};
   S.no=loadAlbum().length+1;
-  $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; $("bSeasonNote").textContent=rpick(SEASON_NOTE[S.season]||[""]); $("bTheme").textContent=S.theme;
+  $("bMag").textContent=S.mag; $("pMag").textContent=S.mag; $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; $("bSeasonNote").textContent=rpick(SEASON_NOTE[S.season]||[""]); $("bTheme").textContent=S.theme;
   checkReady(); go("brief");   // 前の号のボタンの状態を残さない
 };
 $("briefBack").onclick=()=>{gen++;go("title");};
@@ -6629,6 +6640,8 @@ $("pageBack").onclick=()=>{ if(busy) return; clearTimeout(autoT); gen++; go("tit
 function clothesReady(){return !!S&&CATS5.every(catDone)&&!!(S.sel.髪型&&S.sel.靴)&&!!(S.sel.ワンピース||(S.sel.トップス&&S.sel.ボトムス));}
 function headReady(){return !!S&&SLOTS.every(([k])=>S.concept[k]);}
 function isReady(){return clothesReady()&&headReady();}
+// 誌名：号ごとに1つ選ぶ（2026-12-16 決定。英語3・仏語3）
+const MAGS=["STYLE NOTE","BUTTONHOLE","CUFFLINK","BOUTONNIÈRE","OURLET","COUTURIÈRE"];
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));   // 保存データから戻す文字列用
 function headText(c){return `${c.imp?LBL.imp[c.imp]:""}、<br>${c.era?LBL.era[c.era]:""}${c.sty?LBL.sty[c.sty]:""}。`;}
 function credits(sel){
@@ -6807,7 +6820,7 @@ $("goReveal").onclick=async()=>{
   const release=()=>{busy=false; $("hBack").disabled=false; $("pageBack").disabled=false; checkReady();};
   if(g!==gen){ release(); return; }   // 読み込みの間に画面を離れていたら、進まない
   // 記録（アルバムとカタログ）
-  const entry={t:Date.now(),no:S.no,theme:S.theme,season:S.season,concept:{...S.concept},sel:JSON.parse(JSON.stringify(sel)),model:JSON.parse(JSON.stringify(m)),pose:P,score:r.score,combos:r.combos,copy:makeCopy(S.concept)};
+  const entry={t:Date.now(),no:S.no,theme:S.theme,season:S.season,concept:{...S.concept},sel:JSON.parse(JSON.stringify(sel)),model:JSON.parse(JSON.stringify(m)),pose:P,score:r.score,combos:r.combos,copy:makeCopy(S.concept),mag:S.mag};
   const saved=saveAlbum(entry);
   const z=getObj("fng_zukan"); for(const n of [sel.髪型,sel.トップス,sel.アウター,sel.ボトムス,sel.ワンピース,sel.靴,...sel.小物]){ if(n&&n!=="なし") z[n]=(z[n]||0)+1;} store.set("fng_zukan",z);
   const ach=getObj("fng_combos"); for(const c of r.combos) ach[c]=(ach[c]||0)+1; store.set("fng_combos",ach);
@@ -6837,7 +6850,7 @@ async function showResp(){
 // ---- 誌面（アルバムから開く） ----
 async function openMag(e){
   const svg=await drawModel(JSON.parse(JSON.stringify(e.model)),e.pose);
-  $("magPage").innerHTML=`<div class="pbar" style="color:#f6eee2;max-width:440px;margin:0 auto 8px"><span>STYLE NOTE　${e.season}号${e.no?"　No."+e.no:""}</span><span>特集　<b>${e.theme}</b>　${e.score}点</span></div>`+
+  $("magPage").innerHTML=`<div class="pbar" style="color:#f6eee2;max-width:440px;margin:0 auto 8px"><span>${escH(e.mag||"STYLE NOTE")}　${e.season}号${e.no?"　No."+e.no:""}</span><span>特集　<b>${e.theme}</b>　${e.score}点</span></div>`+
     pageHTML({cred:credits(e.sel),head:headText(e.concept||{}),svg,copy:Array.isArray(e.copy)&&e.copy.length===2&&e.copy.every(x=>typeof x==="string")?e.copy:null,model:e.model&&e.model.name&&e.model.name.display});
   $("mag").classList.add("on");
 }
