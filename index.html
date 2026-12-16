@@ -52,6 +52,7 @@
   .tr.main .lat{font-size:21px;color:var(--accent)}
   .tr::after{content:"›";font-size:20px;line-height:1;color:var(--muted);margin-left:2px;align-self:center}
   .tr.main::after{color:var(--accent);font-size:24px}
+  .rtoc{border-top:1.5px solid var(--ink);margin-top:18px}
   .tr:active{background:var(--photo);box-shadow:inset 0 -2px 0 var(--accent)}
   /* 入稿の判子 */
   .hdock{display:flex;justify-content:space-between;align-items:flex-end;max-width:560px;margin:0 auto;padding-top:28px}
@@ -62,10 +63,14 @@
   .seal.press{animation:press .35s cubic-bezier(.2,0,0,1) both}
   @keyframes press{0%{transform:rotate(-8deg) scale(1.25);opacity:.4}60%{transform:rotate(-8deg) scale(.94);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
   .sdock{display:flex;align-items:center;gap:12px}
-  .sdock #sLeft{font-size:12px;color:var(--muted);flex:1;line-height:1.4}
-  .sdock .big{flex:none;width:auto;min-width:180px;margin:0}
+  .sdock{justify-content:center}
+  .done{min-height:52px;padding:10px 26px;border:2px solid var(--accent);background:var(--paper);color:var(--accent);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--accent);border-radius:3px;transform:rotate(-2deg);font-size:18px;font-weight:700;letter-spacing:.12em}
+  .done:disabled{border:1.5px dashed var(--faint);color:var(--faint);box-shadow:none;transform:none;font-weight:500}
+  .done:not(:disabled){animation:pressd .45s cubic-bezier(.2,0,0,1) both}
+  @keyframes pressd{0%{transform:rotate(-2deg) scale(1.18);opacity:.4}60%{transform:rotate(-2deg) scale(.96);opacity:1}100%{transform:rotate(-2deg) scale(1)}}
+  .done:not(:disabled):active{transform:rotate(-2deg) scale(.95)}
   /* 特集の発表（号の表紙） */
-  .cover{background:var(--card);border:1px solid var(--ink);box-shadow:0 6px 14px rgba(20,22,24,.12);padding:18px 18px 16px;margin:16px 0;min-height:60vh;display:flex;flex-direction:column}
+  .cover{position:relative;cursor:pointer;background:var(--card);border:1px solid var(--ink);box-shadow:0 6px 14px rgba(20,22,24,.12);padding:18px 18px 16px;margin:16px 0;min-height:60vh;display:flex;flex-direction:column}
   .cover .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
   .cover .mast b{font-size:28px;letter-spacing:.04em;font-weight:500;font-family:"Bodoni Moda",Georgia,serif}
   .cover .iss{margin-top:10px;font-size:14px}
@@ -73,9 +78,19 @@
   .cover .feat{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
   .cover .feat small{letter-spacing:.4em;font-size:13px}
   .cover .feat div{font-size:60px;line-height:1.1;letter-spacing:.06em;font-family:"Shippori Mincho B1",serif;font-weight:700}
-  .cover .note{border-top:1px solid var(--ink);padding-top:10px;font-size:13px}
+  .cover .note{border-top:1px solid var(--ink);padding-top:10px;font-size:13px;padding-right:96px}
+  /* 右下の角が折れていて、そこを押すとめくれる。角はときどき少し持ち上がる */
+  .turn{position:absolute;right:-1px;bottom:-1px;display:flex;align-items:flex-end;gap:8px;border:none;background:none;padding:0;min-height:64px;color:var(--accent)}
+  .turn span{font-size:14px;font-weight:700;letter-spacing:.1em;padding-bottom:12px;white-space:nowrap}
+  .turn i{width:58px;height:58px;display:block;background:linear-gradient(315deg,var(--paper) 0 49%,var(--rule) 50%,var(--card) 62%,#e2e5e3 100%);box-shadow:-3px -3px 6px rgba(20,22,24,.12);transform-origin:100% 100%;animation:peel 2.8s ease-in-out infinite}
+  @keyframes peel{0%,70%,100%{transform:scale(1)}82%{transform:scale(1.22)}}
+  .turn:active i{transform:scale(1.35)}
+  /* めくれる紙（表紙の写し）：左端を軸に奥へ回る */
+  .flip{position:fixed;z-index:50;transform-origin:0 50%;pointer-events:none;margin:0!important;animation:flip .9s cubic-bezier(.45,0,.2,1) forwards}
+  .flipwrap{position:fixed;inset:0;z-index:49;perspective:1400px;pointer-events:none}
+  @keyframes flip{0%{transform:rotateY(0);box-shadow:0 6px 14px rgba(20,22,24,.12)}50%{box-shadow:-30px 10px 40px rgba(20,22,24,.25)}100%{transform:rotateY(-110deg);opacity:.2;box-shadow:none}}
   /* 任されたページ（空欄 → 服 → 見出し → 完成） */
-  .pbar{display:flex;justify-content:space-between;font-size:13px;margin:4px 0 8px}
+  .pbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:4px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
   .mpage{background:var(--card);border:none;box-shadow:0 1px 0 var(--rule),0 6px 14px rgba(20,22,24,.12);padding:12px;display:flex;flex-direction:column;gap:10px}
   .hslot{min-height:60px;border:1px dashed var(--faint);border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:10px;background:none;width:100%;padding:8px;font-size:17px;color:var(--muted)}
   .hslot.set{border:none;justify-content:flex-start;color:var(--ink);font-size:23px;line-height:1.4;text-align:left;font-weight:700;padding:2px}
@@ -129,13 +144,23 @@
   .head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
   /* 衣装部屋：体の図から引き出し線で部位の名前を書き込む（校正の指示線）。図は上に残し、一覧は下に流れる */
   .closet{display:flex;flex-direction:column;gap:0}
-  #style .list{padding-bottom:max(0px,calc(100vh - 420px))}   /* 最後の見出しまで、目次の下に送れるように（図も上に残る） */
-  .map{position:sticky;top:0;z-index:4;height:250px;background:var(--paper);border-bottom:1px solid var(--ink);margin:0 -14px;padding:0}
-  .map .sil{position:absolute;left:50%;top:36px;width:96px;margin-left:-48px}
+  #style .list{padding-bottom:max(0px,calc(100vh - 440px))}   /* 最後の見出しまで、目次の下に送れるように（図も上に残る） */
+  .map{position:sticky;top:0;z-index:4;height:266px;background:var(--paper);border-bottom:1px solid var(--ink);margin:0 -14px;padding:0}
+  .map .sil{position:absolute;left:50%;top:52px;width:96px;margin-left:-48px}
   .map .sil svg{width:96px;height:auto;display:block}
-  .map .who{position:absolute;left:14px;top:4px;display:flex;align-items:center;gap:8px;font-size:12px}
-  .map .who .face{width:34px}
-  .map .who small{color:var(--muted);margin-left:4px}
+  /* 図の上の帯：季節・特集（目立たせる）とモデル。図と一緒に上に残る */
+  .mhead{position:absolute;left:14px;right:14px;top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mhead .iss{display:flex;align-items:center;gap:6px;min-width:0}
+  .mhead .iss b{border:1px solid var(--ink);padding:1px 7px;font-size:13px;flex:none}
+  .mhead .iss small{font-size:11px;color:var(--muted);letter-spacing:.2em;flex:none}
+  .mhead .iss em{font-style:normal;font-size:19px;font-weight:700;white-space:nowrap}
+  .mhead .who{display:flex;align-items:center;gap:6px;font-size:12px;text-align:right;line-height:1.25;flex:none}
+  .mhead .who small{display:block;color:var(--muted);font-size:10px}
+  .mhead .face{width:34px}
+  .brk{position:absolute;left:calc(50% + 31px);top:111px;height:96px;width:7px;border:1px dashed var(--muted);border-left:none;pointer-events:none}
+  .brk.on{border-style:solid;border-color:var(--ink)}
+  .brk.cur{border:1.5px solid var(--accent);border-left:none}
+  .ld.r.wp{left:calc(50% + 38px)}
   .ld{position:absolute;height:0;border-top:1px solid var(--ink);pointer-events:none}
   .ld.l{left:14px;right:calc(50% + 24px)} .ld.r{left:calc(50% + 24px);right:14px}
   .ld.opt{border-top-style:dashed;border-color:var(--muted)}
@@ -164,7 +189,7 @@
   .map .hit:active{background:rgba(200,50,42,.08)}
   .map .part:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   /* 背の低い画面（横向きなど）：図は上に流し、一覧の見出しだけ上に残す */
-  @media (max-height:600px){ .map{position:relative} #panel .ltool{top:0} #panel .lh{scroll-margin-top:60px} }
+  @media (max-height:600px){ .map,.hstick{position:relative} #panel .ltool{top:0} #panel .lh{scroll-margin-top:60px} }
   .list{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
   .item{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;border-radius:0;padding:11px 4px;font-size:15px;width:100%}
   .item.on{background:var(--card);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
@@ -173,7 +198,7 @@
   .item.none{color:var(--muted);font-size:13px}
   .memo{font-size:11px;color:var(--accent);margin-top:2px;font-weight:400}
   .loc{font-size:11px;color:var(--muted)}
-  .ltool{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:2px;position:sticky;top:250px;z-index:3;background:var(--paper);padding:4px 0 6px;box-shadow:0 1px 0 var(--line)}   /* 並びと目次はいつも上に残す（下に進んでも、目次から上へ戻れる） */
+  .ltool{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:2px;position:sticky;top:266px;z-index:3;background:var(--paper);padding:4px 0 6px;box-shadow:0 1px 0 var(--line)}   /* 並びと目次はいつも上に残す（下に進んでも、目次から上へ戻れる） */
   .ltool .srt{border:1px solid var(--ink);background:transparent;border-radius:var(--r);font-size:12px;padding:4px 10px;margin-right:4px}
   .ltool .jps{position:relative;display:flex;flex-wrap:wrap;gap:2px}
   .ltool .jp{border:none;background:none;font-size:14px;min-width:30px;min-height:34px;padding:4px 6px;color:var(--ink);position:relative}
@@ -183,7 +208,7 @@
   .ltool .jpbar{position:absolute;left:0;bottom:1px;height:2px;width:0;background:var(--accent);transition:transform .3s cubic-bezier(.2,0,0,1),width .3s cubic-bezier(.2,0,0,1);pointer-events:none}
   .lh.hl{animation:hl .9s ease-out}
   @keyframes hl{0%{box-shadow:inset 0 -2px 0 var(--accent);color:var(--accent)}100%{box-shadow:inset 0 0 0 transparent}}
-  .lh{scroll-margin-top:304px;font-family:"Shippori Mincho B1",serif;font-size:13px;font-weight:500;letter-spacing:.1em;margin:12px 0 0;padding-bottom:3px;border-bottom:1px solid var(--ink)}
+  .lh{scroll-margin-top:320px;font-family:"Shippori Mincho B1",serif;font-size:13px;font-weight:500;letter-spacing:.1em;margin:12px 0 0;padding-bottom:3px;border-bottom:1px solid var(--ink)}
   .opts{border:none;border-bottom:1px solid var(--line);margin-top:0;border-radius:0;background:var(--card);padding:4px 10px 10px;box-shadow:inset 3px 0 0 var(--accent)}
   .sub2{font-size:11px;opacity:.6;margin:6px 2px 4px;letter-spacing:.1em}
   .row{display:flex;flex-wrap:wrap;gap:5px}
@@ -195,6 +220,19 @@
   .dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
   .dock .big{max-width:532px;margin:0 auto}
   /* 見出しづけ */
+  .hstick{position:sticky;top:0;z-index:4;background:var(--paper);margin:0 -14px;padding:8px 14px 8px;border-bottom:1px solid var(--ink)}
+  #words .chip{scroll-margin-top:240px;scroll-margin-bottom:130px}   /* 上に残る帯と下の判子に隠れないように */
+  .hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .hhead .iss,.pbar .iss{display:flex;align-items:center;gap:6px}
+  .hhead .iss b,.pbar .iss b{border:1px solid var(--ink);padding:1px 7px;font-size:13px}
+  .hhead .iss small,.pbar .iss small{font-size:11px;color:var(--muted);letter-spacing:.2em}
+  .hhead .iss em,.pbar .iss em{font-style:normal;font-size:19px;font-weight:700}
+  .hhead .htt{font-size:12px;color:var(--muted)}
+  .hwear{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+  .hwear #hSil svg{width:40px;height:auto;display:block}
+  .hwear #hCred{font-size:11px;line-height:1.5;color:var(--ink);min-width:0}
+  .hwear #hCred div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #headline .hl-prev{font-size:19px;padding:10px;margin:0;box-shadow:0 1px 0 var(--rule)}
   .hl-prev{background:var(--card);border:none;box-shadow:0 1px 0 var(--rule),0 6px 14px rgba(20,22,24,.1);padding:16px;text-align:center;font-size:24px;line-height:1.45;font-weight:700;margin-bottom:6px}
   .hl-prev u{text-decoration:none;border-bottom:1.5px dashed var(--faint);color:var(--muted);font-weight:400;padding:0 4px}
   .wsec{margin:12px 0}
@@ -276,13 +314,13 @@
     <div class="iss"><b id="bSeason"></b><span id="bSeasonNote"></span></div>
     <div class="feat serif"><small>特集</small><div id="bTheme"></div></div>
     <div class="note">編集長より：今号の1ページを任せます。</div>
+    <button class="turn" id="goPage"><span class="serif">ページを開く</span><i aria-hidden="true"></i></button>
   </div>
-  <button class="big main" id="goPage">ページを開く</button>
   <button class="back" id="briefBack">タイトル</button>
 </section>
 
 <section class="scr" id="page">
-  <div class="pbar"><span><span id="pMag" class="lat" style="font-size:14px">STYLE NOTE</span>　<span id="pSeason"></span></span><span>特集　<b id="pTheme"></b></span></div>
+  <div class="pbar"><span class="lat" id="pMag" style="font-size:14px">STYLE NOTE</span><span class="iss"><b id="pSeason"></b><small>特集</small><em class="serif" id="pTheme"></em></span></div>
   <div class="intro" id="pIntro"></div>
   <div class="hint" id="pHint"></div>
   <div id="pageBox"></div>
@@ -294,16 +332,17 @@
 
 
 <section class="scr" id="style">
-  <div class="head"><span id="sTheme"></span></div>
   <div class="closet"><div class="map" id="map"></div><div class="list" id="panel"></div></div>
-  <div class="dock sdock"><span id="sLeft"></span><button class="big main" id="toPage" disabled>この服で決める</button></div>
+  <div class="dock sdock"><button class="done" id="toPage" disabled><span class="serif">コーディネート完了</span></button></div>
 </section>
 
 <section class="scr" id="headline">
-  <div class="head"><span>見出しをつける</span><span id="hTheme"></span></div>
-  <div class="hl-prev serif" id="hPrev"></div>
+  <div class="hstick">
+    <div class="hhead"><span class="iss"><b id="hSeason"></b><small>特集</small><em class="serif" id="hTheme"></em></span><span class="htt">見出しをつける</span></div>
+    <div class="hwear"><div id="hSil"></div><div id="hCred"></div></div>
+    <div class="hl-prev serif" id="hPrev"></div>
+  </div>
   <div id="words"></div>
-  <details><summary>選んだもの（クレジット）</summary><div id="hCred" class="bk"></div></details>
   <div class="dock hdock"><button class="back" id="hBack">服を選び直す</button><button class="seal" id="goReveal" disabled aria-label="入稿する"><span class="serif">入稿</span></button></div>
 </section>
 
@@ -6735,7 +6774,17 @@ $("goShow").onclick=()=>{
   checkReady(); go("brief");   // 前の号のボタンの状態を残さない
 };
 $("briefBack").onclick=()=>{gen++;go("title");};
-$("goPage").onclick=async()=>{ if(!S.face) S.face=await faceSVG(S.model); $("pSeason").textContent=S.season+"号"; $("pTheme").textContent=S.theme; drawPage(); go("page"); };
+let flipping=false;
+$("goPage").onclick=async(ev)=>{ if(ev) ev.stopPropagation(); if(flipping) return; flipping=true;
+  if(!S.face) S.face=await faceSVG(S.model); $("pSeason").textContent=S.season+"号"; $("pTheme").textContent=S.theme; drawPage();
+  const cv=document.querySelector("#brief .cover"), r=cv.getBoundingClientRect(), still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(still){ go("page"); flipping=false; return; }
+  // 表紙の写しを同じ場所に置き、下の画面を誌面に替えてから、写しをめくって見せる
+  const w=document.createElement("div"); w.className="flipwrap"; const c=cv.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
+  c.classList.add("flip"); Object.assign(c.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",minHeight:"0"}); w.appendChild(c); document.body.appendChild(w);
+  go("page"); $("page").classList.remove("in-f","in-b");
+  await wait(900); w.remove(); flipping=false; };
+document.querySelector("#brief .cover").onclick=()=>$("goPage").onclick();
 $("pageBack").onclick=()=>{ if(busy) return; clearTimeout(autoT); gen++; go("title"); };
 
 // ---- 任されたページ ----
@@ -6783,7 +6832,7 @@ function drawPage(){
   if($("pSlot")) $("pSlot").onclick=cOK?openCloset:irisOut;
   if($("hSlot")) $("hSlot").onclick=openHeadline;
   // 最初は服を選ぶ以外にすることがないので、少し待って衣装部屋へ進む（写真の枠を押せばすぐ進む。見出しは自動では進めない）
-  if(!cOK){ const d=firstTime()?3200:2000, cur=S; $("pageBtns").innerHTML=`<div class="bar" style="--d:${d}ms"><i></i></div>`;
+  if(!cOK){ const d=firstTime()?6000:4500, cur=S; $("pageBtns").innerHTML=`<div class="bar" style="--d:${d}ms"><i></i></div>`;
     autoT=setTimeout(()=>{ if(S===cur&&!clothesReady()&&$("page").classList.contains("on")) irisOut(); },d); }
   checkReady();
 }
@@ -6796,7 +6845,7 @@ async function irisOut(){ if(irising) return; irising=true; clearTimeout(autoT);
   Object.assign(ir.style,{left:(r.left+r.width/2)+"px",top:(r.top+r.height/2)+"px",width:D+"px",height:D+"px"}); document.body.appendChild(ir);
   await wait(30); ir.style.width=r.width+"px"; ir.style.height=r.height+"px"; await wait(1400); ir.style.width="0px"; ir.style.height="0px"; await wait(950);   // 顔の丸で一度止めてから閉じきる
   openCloset(); ir.style.opacity="0"; await wait(450); ir.remove(); irising=false; }
-function openCloset(){ clearTimeout(autoT); $("sTheme").textContent=`${S.season}号　特集 ${S.theme}`; refresh(); go("style"); }
+function openCloset(){ clearTimeout(autoT); refresh(); go("style"); }
 $("toPage").onclick=()=>{ if(!clothesReady()) return; drawPage(); go("page"); };
 
 // 体の見本：選んだ部位は実線で、選んだ色で塗る（小物は点）。部位の名前のボタンも、選んだ色と生地の質感で塗る。押すとその部位の札を並べる（タブの代わり）
@@ -6823,18 +6872,20 @@ function drawMap(){
   const paint=c=>{ if(!set(c)||c==="小物") return ""; const hx=c==="髪型"?hexOf(s.髪色):hexOf(s.色[c]); const mt=MAT_CATS.includes(c)?(s.材質||{})[c]:null; const tx=mt&&L.tex&&L.tex[mt];
     return hx?` style="background-color:${hx};${tx?`background-image:url(${tx});`:""}"`:""; };
   // 体の図（中央）と、そこから引き出した部位の名前。y は図の上の位置（頭・胴・腰から下・足）
-  const Y={髪型:67,トップス:119,ボトムス:167,靴:220,小物:67,アウター:119,ワンピース:167}, RT=["小物","アウター","ワンピース"];
+  const Y={髪型:83,トップス:135,ボトムス:183,靴:236,小物:83,アウター:135,ワンピース:183}, RT=["小物","アウター","ワンピース"];
   const pick=c=>c==="小物"?(s.小物.length?s.小物.length+"点":""):(c==="アウター"&&s.アウター==="なし")?"なし":(s[c]||"");
-  $("map").innerHTML=`<div class="who"><div class="face mface">${S.face||""}</div><span><b>${S.model.name.display}</b><small>${S.model.cm}cm</small></span></div><div class="sil">${silSVG(s)}</div>`+MAP_ORDER.map(c=>{
+  $("map").innerHTML=`<div class="mhead"><span class="iss"><b>${S.season}号</b><small>特集</small><em class="serif">${S.theme}</em></span><span class="who"><span><b>${S.model.name.display}</b><small>${S.model.cm}cm</small></span><span class="face mface">${S.face||""}</span></span></div><div class="sil">${silSVG(s)}</div>`+
+    // ワンピースは胴から裾までを括弧でまとめて指す
+    `<div class="brk${set("ワンピース")?" on":""}${curTab==="ワンピース"?" cur":""}"></div>`+MAP_ORDER.map(c=>{
     const ok=set(c)&&catDone(c), opt=OPTIONAL.includes(c)||c==="ワンピース", rt=RT.includes(c), cur=c===curTab;
     const need=!ok&&!opt&&!off(c);   // 先に進むのに要る、まだの部位
-    return `<div class="ld ${rt?"r":"l"}${opt&&!ok?" opt":""}${cur?" cur":""}${need?" need":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`+
+    // 小物は線を引かない（図の上の点で示す）
+    return (c==="小物"?"":`<div class="ld ${rt?"r":"l"}${c==="ワンピース"?" wp":""}${opt&&!ok?" opt":""}${cur?" cur":""}${need?" need":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`)+
       `<button class="part${rt?" rt":""}${need?" need":""}${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${cur?" cur":""}" data-t="${c}" style="top:${Y[c]-24}px;${rt?"right:14px":"left:14px"}"><span class="pl"><u>▸</u>${lab[c]}${ok?"<b>✓</b>":""}</span><span class="pi">${pick(c)}</span></button>`;}).join("")+
     // 体の図そのものも押せる（頭・胴・腰から下・足）。ワンピースを着ていれば胴と腰から下はワンピース
-    [["髪型",36,58],["トップス",94,50],["ボトムス",144,60],["靴",204,34]].map(([c,y,h])=>{const t=(c==="トップス"||c==="ボトムス")&&s.ワンピース?"ワンピース":c;
+    [["髪型",52,58],["トップス",110,50],["ボトムス",160,60],["靴",220,34]].map(([c,y,h])=>{const t=(c==="トップス"||c==="ボトムス")&&s.ワンピース?"ワンピース":c;
       return `<button class="hit" data-t="${t}" tabindex="-1" aria-hidden="true" style="top:${y}px;height:${h}px"></button>`;}).join("");
   const need=["髪型",...(s.ワンピース?["ワンピース"]:["トップス","ボトムス"]),"靴"].filter(c=>!(set(c)&&catDone(c)));
-  if($("sLeft")) $("sLeft").textContent=need.length?"あと："+need.join("・"):"そろいました";
   $("map").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{curTab=b.dataset.t;refresh();window.scrollTo(0,0);});
 }
 // ---- 並び方：基本は50音順。切り替えで「まだ着ていない順」。頭文字（行）の見出しと、見出しへ飛ぶ目次。小物は付ける場所を5つにまとめた見出し ----
@@ -6929,7 +6980,7 @@ function refresh(){drawMap();drawPanel();checkReady();}
 function checkReady(){ if($("toPage")) $("toPage").disabled=!clothesReady(); $("goReveal").disabled=busy||!isReady(); }
 
 // ---- 見出しづけ ----
-function openHeadline(){ if(!clothesReady()) return; $("hTheme").textContent=`特集 ${S.theme}`; $("hCred").innerHTML=credits(S.sel).join("<br>"); drawWords(); go("headline"); }
+function openHeadline(){ if(!clothesReady()) return; $("hSeason").textContent=S.season+"号"; $("hTheme").textContent=S.theme; $("hSil").innerHTML=silSVG(S.sel); $("hCred").innerHTML=credits(S.sel).map(t=>`<div>${t}</div>`).join(""); drawWords(); go("headline"); }
 function drawWords(){
   const c=S.concept;
   $("hPrev").innerHTML=`${c.imp?LBL.imp[c.imp]:"<u>印象</u>"}、<br>${c.era?LBL.era[c.era]:"<u>年代</u>"}${c.sty?LBL.sty[c.sty]:"<u>系統</u>"}。`;
@@ -6963,7 +7014,7 @@ $("goReveal").onclick=async()=>{
   S.entry=entry; S.saved=saved; S.svg=svg;
   // 同じページの写真の枠に、全身像が浮かび上がる
   $("pageBox").innerHTML=pageHTML({cred:credits(sel),head:headText(S.concept),svg,dev:true,copy:entry.copy,model:m.name&&m.name.display});
-  $("steps").innerHTML=stepsHTML(3); $("pHint").textContent="";
+  $("steps").innerHTML=""; $("pHint").textContent="";
   $("pageBtns").innerHTML=""; $("pageBack").style.display="none";
   go("page"); release();
   const g2=gen; await wait(2600); if(g2!==gen) return; showResp();   // 全身像が浮かび上がったら、そのまま反響へ
@@ -6974,8 +7025,8 @@ async function showResp(){
     `<div class="lbl">読者の声</div>`+rx.readers.map(v=>`<div class="voice"><span>${v.t}</span><small>${v.who}</small></div>`).join("")+
     `<div class="red"><div class="t">編集長コメント</div>${rx.editor.map(t=>`<p class="serif">${t}</p>`).join("")}${rx.stamps.map(c=>`<span class="stamp">今季の${c}</span>`).join("")}</div>`+
     (S.saved?"":`<div class="voice on">アルバムに保存できませんでした（端末の保存領域がいっぱいかもしれません）</div>`)+
-    `<details><summary>採点の内訳</summary><div class="bk">${[["印象",p.imp,SCORE_MAX.imp],["系統",p.sty,SCORE_MAX.sty],["年代",p.era,SCORE_MAX.era],["特集に合う言葉",p.theme,SCORE_MAX.theme*3]].map(([n,v,m])=>`<div class="bd"><span>${n}</span><i><b style="width:${Math.round(100*v/m)}%"></b></i><span>${v}／${m}</span></div>`).join("")}<div class="bd"><span>季節（暖かさ）</span><i></i><span>${p.pen?"−"+p.pen:"±0"}</span></div></div></details>`+
-    `<div id="rBtns" style="display:none"><button class="big main" id="again">次の号へ</button><div class="pair"><button class="big" id="reMag">誌面を見る</button><button class="big" id="toTitle">タイトルへ</button></div></div>`;
+    `<details><summary>採点の内訳</summary><div class="bk">${[["印象",p.imp,SCORE_MAX.imp],["系統",p.sty,SCORE_MAX.sty],["年代",p.era,SCORE_MAX.era],["特集に合う言葉",p.theme,SCORE_MAX.theme*3]].map(([n,v,m])=>`<div class="bd"><span>${n}</span><i><b style="width:${Math.round(100*v/m)}%"></b></i><span>${v}／${m}</span></div>`).join("")}<div class="bd"><span>季節（温度感）</span><i></i><span>${p.pen?"−"+p.pen:"±0"}</span></div></div></details>`+
+    `<nav id="rBtns" class="toc rtoc" style="display:none"><button class="tr main" id="again"><span class="serif">次の号へ</span><i></i></button><button class="tr" id="reMag"><span>誌面を見る</span><i></i></button><button class="tr" id="toTitle"><span>タイトルへ</span><i></i></button></nav>`;
   $("again").onclick=()=>$("goShow").onclick(); $("reMag").onclick=()=>openMag(S.entry); $("toTitle").onclick=()=>{gen++;go("title");};
   $("pResp").querySelector(".rtop").scrollIntoView({behavior:"smooth",block:"start"});
   for(const el of document.querySelectorAll("#pResp .voice,#pResp .red")){ await wait(500); if(g!==gen) return; el.classList.add("on"); }
