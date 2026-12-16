@@ -221,7 +221,7 @@
   .mz-p-ourlet .mz-headline .mz-l1{color:#33566b}
   .mz-p-ourlet .mz-copy1{font-weight:500;color:#43565f}
   .mz-p-ourlet .mz-photo{width:100%;margin-top:.85em}
-  .mz-p-ourlet .mz-photo .mz-frame{background:#dfe8ea;aspect-ratio:1.48;border-top:3px solid #33566b;border-bottom:2px dashed #33566b}
+  .mz-p-ourlet .mz-photo .mz-frame{background:#dfe8ea;aspect-ratio:1.15;border-top:3px solid #33566b;border-bottom:2px dashed #33566b}
   .mz-p-ourlet .mz-photo .mz-frame::before,.mz-p-ourlet .mz-photo .mz-frame::after{
     content:"";position:absolute;top:0;bottom:0;width:16%;z-index:1;
     background-image:repeating-linear-gradient(to bottom,transparent 0,transparent .55em,rgba(51,86,107,.35) .55em,rgba(51,86,107,.35) calc(.55em + 2px));
@@ -7157,10 +7157,14 @@ function pageHTML(o){
   // 写真
   const deco=cls==="p-note"?'<span class="mz-tape" aria-hidden="true"></span>':cls==="p-couture"?["top:-.35em;left:-.2em","top:-.35em;right:-.2em","bottom:-.55em;left:-.2em","bottom:-.55em;right:-.2em"].map(st=>`<span class="mz-chalk" style="${st}" aria-hidden="true">✕</span>`).join(""):"";
   let inner="", below="";
-  if(o.svg){ // 2文目は写真に縦書きで重ねる。縦長の枠では1列（14字まで）だけ：2列にすると全身像が半分隠れる。
+  // 誌面の写真は、モデルの頭（帽子）の上から足元までで切り取って、枠いっぱいに大きく写す（2026-12-17）。
+  //  全身像はモデルの身長で縮めて描いてある（背の低いモデルほど上が空く）ので、その空きを切る。身長はクレジットに書いてある
+  const fitSvg=svg=>svg.replace(/<svg viewBox="150 0 786 1448"([^>]*)><g transform="translate\(([-\d.]+) ([-\d.]+)\)/,(m0,rest,tx,ty)=>{
+    const y0=Math.max(0,Math.round(+ty-14)); return `<svg viewBox="150 ${y0} 786 ${1448-y0}"${rest}><g transform="translate(${tx} ${ty})`; });
+  if(o.svg){ o={...o,svg:fitSvg(o.svg)}; // 2文目は写真に縦書きで重ねる。縦長の枠では1列（14字まで）だけ：2列にすると全身像が半分隠れる。
     //  横長の枠（OURLET）は「、」の後で改行して2列まで。収まらないときは写真の下に横書き
     //  1列に入る字数は枠の高さで決まる（誌ごとに測った値）
-    const FIT={"p-note":14,"p-button":13,"p-cuff":12,"p-bouton":15,"p-ourlet":11,"p-couture":14}[cls]||10;
+    const FIT={"p-note":14,"p-button":13,"p-cuff":12,"p-bouton":15,"p-ourlet":15,"p-couture":14}[cls]||10;
     const cap=o.copy?o.copy[1]:"", segs=cap?cap.split(/(?<=、)/):[], wide=cls==="p-ourlet", one=cap&&cap.length<=FIT, v=one||(wide&&cap&&segs.length<=2&&segs.every(t=>t.length<=FIT));
     inner=o.svg+(v?`<p class="mz-copy2" style="margin:0">${(one?[cap]:segs).map(escH).join("<br>")}</p>`:"");
     if(cap&&!v) below=`<p class="mz-copy2h">${escH(cap)}</p>`; }
