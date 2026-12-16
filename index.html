@@ -5,20 +5,31 @@
 <style>
 .mkw *{fill:#fff!important;stroke:#fff!important;stroke-width:9px!important;opacity:1!important}.mkw image{display:none}.mkh *{fill:#000!important;stroke:none!important}.mkh image{display:none}.mkg *{fill:#fff!important;stroke:none!important;opacity:1!important}.mkg image{display:none}.hhl *{fill:none!important;stroke:#3c3332!important;stroke-width:14px!important;opacity:1!important}.hhl image{display:none}.mkb *{fill:#000!important;stroke:#000!important;stroke-width:16px!important}
   /* 見た目：案A「校正刷り」（2026-12-16 決定）。紙＝地、墨＝文字と主なボタン、赤ペン＝編集の手が入った所（いま選んでいる所・編集長・点数の針）だけ。
+     紙は校正紙らしい少し冷たい灰白（生成りの紙＋明朝＋赤茶は「AIがよく作る組み合わせ」に当たるため、紙の側を動かした：Hallmark の点検 65、2026-12-16）。
      書体：見出し＝Shippori Mincho B1、本文＝Zen Kaku Gothic New、誌名と数字＝Bodoni Moda、編集長の赤ペン＝Klee One。角はほぼ直角（2px） */
-  :root{--ink:#191714;--paper:#f3efe6;--card:#fbf9f4;--line:#d6cfc1;--accent:#c8322a;--muted:#5a554c;--faint:#b8b1a4;--r:2px}
+  :root{--ink:#191a1b;--paper:#eceeec;--card:#f8f9f8;--line:#d3d7d5;--rule:#c4c9c7;--photo:#e4e7e5;--accent:#c8322a;--muted:#53595a;--faint:#a9aeac;--r:2px}
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
   body{min-height:100vh}
   .scr{display:none;max-width:560px;margin:0 auto;padding:14px 14px 120px}
   .scr.on{display:block}
-  button{font:inherit;color:inherit;cursor:pointer}
+  button{font:inherit;color:inherit;cursor:pointer;transition:transform .15s ease-out,background-color .15s ease-out,color .15s ease-out,border-color .15s ease-out}
+  .big:not(:disabled):active,.chip:not(:disabled):active,.part:not(:disabled):active,.srt:not(:disabled):active,.back:active{transform:scale(.96)}
+  .item:not(:disabled):active{background:var(--photo)}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* 画面の切り替え：進むときは右から、戻るときは左から 12px 滑り込む（300ms・ease-out） */
+  /* 下の帯（.dock）は position:fixed なので、画面ごと動かすと帯がずれる：中身だけを動かす */
+  .scr.in-f>*:not(.dock){animation:inF .3s cubic-bezier(.2,0,0,1) both}
+  .scr.in-b>*:not(.dock){animation:inB .3s cubic-bezier(.2,0,0,1) both}
+  @keyframes inF{from{opacity:0;transform:translateX(12px)}}
+  @keyframes inB{from{opacity:0;transform:translateX(-12px)}}
   .big{display:block;width:100%;font-size:15px;padding:14px;border:1px solid var(--ink);background:transparent;border-radius:var(--r);margin:10px 0;letter-spacing:.06em}
   .big.main{background:var(--ink);color:var(--paper);font-family:"Shippori Mincho B1",serif;font-size:18px;letter-spacing:.25em}
   .big:disabled{opacity:.3}
   .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .pair .big{margin:0}
-  .back{border:none;background:none;font-size:15px;padding:6px 0;margin-bottom:6px}
+  .pair .big{margin:0;white-space:nowrap;padding-left:8px;padding-right:8px;letter-spacing:.02em}
+  .back{border:none;background:none;font-size:14px;padding:10px 0;margin-bottom:2px;display:inline-flex;align-items:center;gap:8px;min-height:44px}
+  .back::before{content:"";width:7px;height:7px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
   .serif{font-family:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
   .lat{font-family:"Bodoni Moda",Georgia,serif}
   .pen{font-family:"Klee One",serif;font-weight:600}
@@ -27,9 +38,9 @@
   /* 題字は縦書き4行（あの日見た／服の名前を／僕達はまだ／知らない。）。モデルを左、題字を右に並べる */
   #title .tv{display:flex;align-items:center;justify-content:center;gap:4%;margin:18px 0 12px}
   #title h1{writing-mode:vertical-rl;font-size:clamp(22px,7.2vw,34px);line-height:1.45;letter-spacing:.12em;margin:0;white-space:nowrap}
-  #titleModel{display:block;width:46%;margin:0}
+  #titleModel{display:block;width:min(46%,30vh);margin:0}   /* 横向きの背の低い画面では、モデルを高さに合わせて小さくし、ボタンを見えるところに残す */
   /* 特集の発表（号の表紙） */
-  .cover{background:var(--card);border:1px solid var(--ink);box-shadow:0 6px 14px rgba(25,23,20,.12);padding:18px 18px 16px;margin:16px 0;min-height:60vh;display:flex;flex-direction:column}
+  .cover{background:var(--card);border:1px solid var(--ink);box-shadow:0 6px 14px rgba(20,22,24,.12);padding:18px 18px 16px;margin:16px 0;min-height:60vh;display:flex;flex-direction:column}
   .cover .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
   .cover .mast b{font-size:28px;letter-spacing:.04em;font-weight:500;font-family:"Bodoni Moda",Georgia,serif}
   .cover .iss{margin-top:10px;font-size:14px}
@@ -40,7 +51,7 @@
   .cover .note{border-top:1px solid var(--ink);padding-top:10px;font-size:13px}
   /* 任されたページ（空欄 → 服 → 見出し → 完成） */
   .pbar{display:flex;justify-content:space-between;font-size:13px;margin:4px 0 8px}
-  .mpage{background:var(--card);border:none;box-shadow:0 1px 0 #c9c1b1,0 6px 14px rgba(25,23,20,.12);padding:12px;display:flex;flex-direction:column;gap:10px}
+  .mpage{background:var(--card);border:none;box-shadow:0 1px 0 var(--rule),0 6px 14px rgba(20,22,24,.12);padding:12px;display:flex;flex-direction:column;gap:10px}
   .hslot{min-height:60px;border:1px dashed var(--faint);border-radius:var(--r);display:flex;align-items:center;justify-content:center;gap:10px;background:none;width:100%;padding:8px;font-size:17px;color:var(--muted)}
   .hslot.set{border:none;justify-content:flex-start;color:var(--ink);font-size:23px;line-height:1.4;text-align:left;font-weight:700;padding:2px}
   .pbody{display:flex;gap:10px}
@@ -51,14 +62,14 @@
   .pcol{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
   .pcol .photo{flex:none;width:100%}
   .pcap.h{position:static;background:none;padding:0 2px;font-size:12px}
-  .photo{flex:1;aspect-ratio:1086/1448;border:1px dashed var(--faint);border-radius:var(--r);background:#eee8dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0;color:var(--muted);font-size:13px;position:relative;overflow:hidden}
+  .photo{flex:1;aspect-ratio:1086/1448;border:1px dashed var(--faint);border-radius:var(--r);background:var(--photo);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0;color:var(--muted);font-size:13px;position:relative;overflow:hidden}
   .photo.shot{border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
-  .photo.done{border:none;background:#eee8dc}
+  .photo.done{border:none;background:var(--photo)}
   .photo svg{width:100%;height:auto;display:block}
   .photo.shot svg{width:40px;height:40px}
   .photo.dev svg{animation:dev 2.2s ease-out both}
   @keyframes dev{from{filter:blur(14px) brightness(.2);opacity:.2}to{filter:none;opacity:1}}
-  .active{border:1.5px dashed var(--accent)!important;color:var(--ink)!important;background:#efe9de!important}
+  .active{border:1.5px dashed var(--accent)!important;color:var(--ink)!important;background:var(--photo)!important}
   .blink{animation:blink 1.1s ease-in-out infinite}
   @keyframes blink{0%,100%{box-shadow:0 0 0 0 rgba(200,50,42,0)}50%{box-shadow:0 0 0 6px rgba(200,50,42,.35)}}
   .bar{height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:6px}
@@ -77,9 +88,9 @@
   .mname{font-size:11px;font-weight:bold;text-align:center;line-height:1.3;word-break:break-all}
   .intro .nm{font-weight:bold;font-size:15px}
   .intro .nm small{font-weight:normal;font-size:11px;color:var(--muted);margin-left:6px}
-  #iris{position:fixed;z-index:20;border-radius:50%;box-shadow:0 0 0 300vmax #2b2321;pointer-events:none;transform:translate(-50%,-50%);transition:width .9s ease-in,height .9s ease-in,opacity .4s}
+  #iris{position:fixed;z-index:20;border-radius:50%;box-shadow:0 0 0 300vmax #191a1b;pointer-events:none;transform:translate(-50%,-50%);transition:width .9s ease-in,height .9s ease-in,opacity .4s}
   .go{background:var(--ink);color:var(--paper);border-radius:var(--r);padding:6px 14px;font-size:14px}
-  .cred{width:34%;font-size:10px;line-height:1.45;display:flex;flex-direction:column;gap:5px}
+  .cred{width:34%;font-size:11px;line-height:1.45;display:flex;flex-direction:column;gap:5px}
   .cred b{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:500;font-size:12px;letter-spacing:.04em;border-bottom:1px solid var(--ink)}
   .cred i{font-style:normal;border-bottom:1px solid var(--line);padding-bottom:3px}
   .cred .ln{height:2px;background:#d9ccb8;margin:6px 0}
@@ -93,7 +104,7 @@
   .map{width:92px;flex:none;position:sticky;top:8px;background:var(--card);border:1px solid var(--ink);border-radius:var(--r);padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:5px}
   .map svg{width:76px;height:auto}
   .part{width:100%;border:1px solid var(--ink);border-radius:var(--r);background:#fff;font-size:11px;padding:4px 2px;white-space:nowrap;background-size:150px;background-blend-mode:multiply}
-  .part .pl{background:rgba(251,249,244,.92);border-radius:var(--r);padding:1px 7px}
+  .part .pl{background:rgba(248,249,248,.92);border-radius:var(--r);padding:1px 7px}
   .part.opt{border-color:var(--faint)}
   .part.ok{border-color:var(--ink)}
   .part.off{opacity:.35}
@@ -117,8 +128,8 @@
   .dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
   .dock .big{max-width:532px;margin:0 auto}
   /* 見出しづけ */
-  .hl-prev{background:var(--card);border:none;box-shadow:0 1px 0 #c9c1b1,0 6px 14px rgba(25,23,20,.1);padding:16px;text-align:center;font-size:24px;line-height:1.45;font-weight:700;margin-bottom:6px}
-  .hl-prev u{text-decoration:none;border-bottom:1.5px dashed var(--faint);color:var(--faint);padding:0 4px}
+  .hl-prev{background:var(--card);border:none;box-shadow:0 1px 0 var(--rule),0 6px 14px rgba(20,22,24,.1);padding:16px;text-align:center;font-size:24px;line-height:1.45;font-weight:700;margin-bottom:6px}
+  .hl-prev u{text-decoration:none;border-bottom:1.5px dashed var(--faint);color:var(--muted);font-weight:400;padding:0 4px}
   .wsec{margin:12px 0}
   .wsec .lab{font-size:12px;font-weight:bold;margin-bottom:6px}
   .wsec .chip{font-size:14px;padding:7px 12px}
@@ -132,13 +143,17 @@
   .rtop .sc small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:16px;margin-left:4px}
   .gauge{width:100%;display:block;margin:2px 0 6px}
   .lbl{font-size:12px;letter-spacing:.1em;margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--ink)}
-  .voice{background:var(--card);border:none;border-radius:0;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-size:14px;line-height:1.5;margin:6px 0;opacity:0;transform:translateY(8px);transition:.4s}
+  .voice{background:var(--card);border:none;border-radius:0;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;font-size:14px;line-height:1.5;margin:6px 0;opacity:0;transform:translateY(8px);transition:opacity .3s ease-out,transform .3s ease-out}
   .voice small{font-size:11px;color:var(--muted);white-space:nowrap}
   .voice.on,.red.on{opacity:1;transform:none}
-  .red{background:transparent;border:1.5px solid var(--accent);border-radius:0;color:var(--accent);padding:10px 12px;margin:10px 0;opacity:0;transform:translateY(8px);transition:.4s}
+  .red{background:transparent;border:1.5px solid var(--accent);border-radius:0;color:var(--accent);padding:10px 12px;margin:10px 0;opacity:0;transform:translateY(8px);transition:opacity .3s ease-out,transform .3s ease-out}
   .red .t{font-size:12px;font-weight:bold;color:var(--accent);margin-bottom:4px}
   .red p{margin:4px 0;font-size:15px;line-height:1.7;font-family:"Klee One",serif;font-weight:600}
   .stamp{display:inline-block;border:2px solid var(--accent);color:var(--accent);font-weight:bold;font-size:13px;padding:3px 10px;transform:rotate(-5deg);margin:6px 6px 0 0}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+    .blink{animation:none!important;outline:1.5px dashed var(--accent);outline-offset:2px}
+  }
   .bk{font-size:13px;line-height:1.8}
   .bd{display:grid;grid-template-columns:7.5em 1fr 4em;gap:8px;align-items:center;font-size:12px}
   .bd i{height:4px;background:var(--line);display:block}
@@ -146,29 +161,30 @@
   .bd span:last-child{text-align:right;font-family:"Bodoni Moda",Georgia,serif}
   /* アルバム（バックナンバー） */
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .thumb{border:none;background:var(--card);border-radius:0;box-shadow:0 1px 0 #c9c1b1,0 3px 8px rgba(25,23,20,.1);padding:4px;text-align:center;font-size:10px;line-height:1.3}
+  .thumb{border:none;background:var(--card);border-radius:0;box-shadow:0 1px 0 var(--rule),0 3px 8px rgba(20,22,24,.1);padding:4px;text-align:center;font-size:10px;line-height:1.3}
   .thumb svg{width:100%;height:auto;display:block}
   .thumb>div{aspect-ratio:1086/1448}
   .empty{text-align:center;opacity:.5;padding:40px 0}
-  #title .howbtn{display:block;margin:10px auto 0;font-size:14px;text-decoration:underline;opacity:.75}
+  #title .howbtn{display:block;margin:10px auto 0;font-size:14px;text-decoration:underline;text-underline-offset:4px;color:var(--muted)}
+  #title .howbtn::before{display:none}
   #howto ol{list-style:none;padding:0;margin:8px 0 16px;counter-reset:h}
   #howto li{counter-increment:h;display:grid;grid-template-columns:30px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.7}
   #howto li::before{content:counter(h);font-family:"Bodoni Moda",Georgia,serif;font-size:22px;line-height:1.1;text-align:center}
   #howto li b{display:block;font-size:15px}
   #howto .last{font-size:13px;opacity:.75;line-height:1.7}
-  #mag{position:fixed;inset:0;background:rgba(25,23,20,.88);display:none;z-index:10;overflow:auto;padding:14px}
+  #mag{position:fixed;inset:0;background:rgba(20,22,24,.88);display:none;z-index:10;overflow:auto;padding:14px}
   #mag.on{display:block}
   #mag .mpage{max-width:440px;margin:0 auto}
   .magbar{max-width:440px;margin:10px auto 20px}
   /* カタログ（図鑑） */
   .zc{font-family:"Shippori Mincho B1",serif;font-size:15px;margin:20px 0 4px;padding-bottom:4px;letter-spacing:.1em;border-bottom:1px solid var(--ink)}
   .zi{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:9px 12px;margin:5px 0;font-size:15px}
-  .zi.no{color:var(--faint)}
+  .zi.no{color:var(--muted)}
   .zi small{font-size:11px;text-align:right;line-height:1.5;opacity:.8}
   .dots{letter-spacing:1px}
   .zcol{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
   .zcol span{display:flex;align-items:center;gap:8px;background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:7px 10px;font-size:14px}
-  .zcol span.no{color:var(--faint)}
+  .zcol span.no{color:var(--muted)}
   .zcol i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
   .zcol span.no i{border-style:dashed;border-color:#c8baa8}
 </style></head><body>
@@ -188,7 +204,7 @@
     <div class="note">編集長より：今号の1ページを任せます。</div>
   </div>
   <button class="big main" id="goPage">ページを開く</button>
-  <button class="back" id="briefBack">← タイトル</button>
+  <button class="back" id="briefBack">タイトル</button>
 </section>
 
 <section class="scr" id="page">
@@ -199,7 +215,7 @@
   <div class="steps" id="steps"></div>
   <div id="pageBtns"></div>
   <div id="pResp"></div>
-  <button class="back" id="pageBack">← やめる</button>
+  <button class="back" id="pageBack">やめる</button>
 </section>
 
 
@@ -219,7 +235,7 @@
 
 
 <section class="scr" id="howto">
-  <button class="back" data-go="title">← タイトル</button>
+  <button class="back" data-go="title">タイトル</button>
   <ol>
     <li><div><b>特集が届く</b>季節と特集のテーマが決まります。</div></li>
     <li><div><b>名前だけで服を選ぶ</b>服の見た目は分かりません。名前から思い浮かべて、モデルに着せる服を選びます。</div></li>
@@ -230,12 +246,12 @@
 </section>
 
 <section class="scr" id="album">
-  <button class="back" data-go="title">← タイトル</button>
+  <button class="back" data-go="title">タイトル</button>
   <div class="grid" id="grid"></div>
 </section>
 
 <section class="scr" id="zukan">
-  <button class="back" data-go="title">← タイトル</button>
+  <button class="back" data-go="title">タイトル</button>
   <div id="zlist"></div>
 </section>
 
@@ -6584,7 +6600,11 @@ const SLOTS=[["imp","印象"],["era","年代"],["sty","系統"]];
 const SEASON_NOTE={春:["花と芽ぶきの季節","風がほどける季節","新しい靴をおろす季節","桜を待つ季節"],夏:["陽ざしの季節","夕立と蝉の季節","素肌に風を通す季節","夜の短い季節"],秋:["実りと枯れ葉の季節","衣替えの季節","月のきれいな季節","重ね着のはじまる季節"],冬:["凍える季節","吐く息の白い季節","灯りの恋しい季節","コートの季節"]};
 let S=null;   // 今回の号
 let curTab="髪型", uid=0;
-function go(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);}
+const DEPTH={title:0,howto:1,album:1,zukan:1,brief:1,page:2,style:3,headline:3};
+function go(id){ const cur=document.querySelector(".scr.on"), back=cur&&(DEPTH[id]??1)<(DEPTH[cur.id]??1);
+  document.querySelectorAll(".scr").forEach(s=>{ s.classList.toggle("on",s.id===id); s.classList.remove("in-f","in-b"); });
+  const nx=$(id); if(nx&&cur&&cur.id!==id){ void nx.offsetWidth; nx.classList.add(back?"in-b":"in-f"); }
+  window.scrollTo(0,0); }
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{gen++;go(b.dataset.go);});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let gen=0, busy=false;   // gen：画面を離れたら増やす（古い非同期の続きで画面を動かさない）。busy：入稿の処理中
@@ -6743,7 +6763,7 @@ function sortNames(list){ return list.slice().sort((a,b)=>(sortNew?(wornBefore(a
 // 見出しで区切った並びを作る。key(n) が見出し。戻り値は [見出し, [名前...]] の配列
 function groupNames(list,keyOf,order){ const m=new Map(); for(const n of sortNames(list)){const k=keyOf(n); if(!m.has(k)) m.set(k,[]); m.get(k).push(n);} return (order||[...m.keys()]).filter(k=>m.has(k)).map(k=>[k,m.get(k)]); }
 function listTool(groups){
-  return `<div class="ltool"><button class="srt" id="srt">${sortNew?"未着用":"50音順"} ⇄</button>`+groups.map(([k],j)=>`<button class="jp" data-j="${j}">${k}</button>`).join("")+`</div>`;
+  return `<div class="ltool"><button class="srt" id="srt">${sortNew?"未着用":"50音順"}</button>`+groups.map(([k],j)=>`<button class="jp" data-j="${j}">${k}</button>`).join("")+`</div>`;
 }
 function wireTool(){ const P=$("panel"); if($("srt")) $("srt").onclick=()=>{sortNew=!sortNew; store.set("fng_sortnew",sortNew); drawPanel();};
   P.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const h=$("lh"+b.dataset.j); if(h) h.scrollIntoView({behavior:"smooth",block:"start"});}); }
