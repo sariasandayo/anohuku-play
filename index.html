@@ -86,9 +86,10 @@
   @keyframes peel{0%,70%,100%{transform:scale(1)}82%{transform:scale(1.22)}}
   .turn:active i{transform:scale(1.35)}
   /* めくれる紙（表紙の写し）：左端を軸に奥へ回る */
-  .flip{position:fixed;z-index:50;transform-origin:0 50%;pointer-events:none;margin:0!important;animation:flip .9s cubic-bezier(.45,0,.2,1) forwards}
+  .flip{position:fixed;z-index:50;transform-origin:0 50%;background:#f8f9f8!important;opacity:1;pointer-events:none;margin:0!important;transition:top .38s cubic-bezier(.2,0,0,1),height .38s cubic-bezier(.2,0,0,1)}
+  .flip.turning{animation:flip .9s cubic-bezier(.45,0,.2,1) forwards}
   .flipwrap{position:fixed;inset:0;z-index:49;perspective:1400px;pointer-events:none}
-  @keyframes flip{0%{transform:rotateY(0);box-shadow:0 6px 14px rgba(20,22,24,.12)}50%{box-shadow:-30px 10px 40px rgba(20,22,24,.25)}100%{transform:rotateY(-110deg);opacity:.2;box-shadow:none}}
+  @keyframes flip{0%{transform:rotateY(0);opacity:1;box-shadow:0 6px 14px rgba(20,22,24,.12)}50%{box-shadow:-30px 10px 40px rgba(20,22,24,.25)}70%{opacity:1}100%{transform:rotateY(-110deg);opacity:0;box-shadow:none}}
   /* 任されたページ（空欄 → 服 → 見出し → 完成） */
   .pbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:4px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
   .mpage{background:var(--card);border:none;box-shadow:0 1px 0 var(--rule),0 6px 14px rgba(20,22,24,.12);padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -280,8 +281,13 @@
   #howto li::before{content:counter(h);font-family:"Bodoni Moda",Georgia,serif;font-size:22px;line-height:1.1;text-align:center}
   #howto li b{display:block;font-size:15px}
   #howto .last{font-size:13px;opacity:.75;line-height:1.7}
-  #mag{position:fixed;inset:0;background:rgba(20,22,24,.88);display:none;z-index:10;overflow:auto;padding:14px}
+  #mag{position:fixed;inset:0;background:rgba(20,22,24,.88);display:none;z-index:10;overflow:auto;padding:62px 14px 14px}
   #mag.on{display:block}
+  #mag .pbar{border-bottom-color:rgba(246,238,226,.5)}
+  #mag .magbar .big{color:#f6eee2;border-color:#f6eee2}
+  .magx{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(246,238,226,.7);background:rgba(20,22,24,.6);z-index:11}
+  .magx::before,.magx::after{content:"";position:absolute;left:12px;right:12px;top:21px;height:1.5px;background:#f6eee2;transform:rotate(45deg)}
+  .magx::after{transform:rotate(-45deg)}
   #mag .mpage{max-width:440px;margin:0 auto}
   .magbar{max-width:440px;margin:10px auto 20px}
   /* カタログ（図鑑） */
@@ -368,7 +374,7 @@
   <div id="zlist"></div>
 </section>
 
-<div id="mag"><div id="magPage"></div><div class="magbar"><button class="big" id="magClose">閉じる</button></div></div>
+<div id="mag"><button class="magx" id="magX" aria-label="閉じる"></button><div id="magPage"></div><div class="magbar"><button class="big" id="magClose">閉じる</button></div></div>
 
 <script>
 
@@ -6783,7 +6789,10 @@ $("goPage").onclick=async(ev)=>{ if(ev) ev.stopPropagation(); if(flipping) retur
   const w=document.createElement("div"); w.className="flipwrap"; const c=cv.cloneNode(true); c.removeAttribute("id"); c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));
   c.classList.add("flip"); Object.assign(c.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",minHeight:"0"}); w.appendChild(c); document.body.appendChild(w);
   go("page"); $("page").classList.remove("in-f","in-b");
-  await wait(900); w.remove(); flipping=false; };
+  // 表紙をまず誌面の位置・大きさに重ねてから（左綴じの雑誌のように）左へめくる
+  const pb=$("pageBox").firstElementChild, r2=pb?pb.getBoundingClientRect():r; pb&&(pb.style.visibility="hidden");
+  await wait(20); Object.assign(c.style,{left:r2.left+"px",top:r2.top+"px",width:r2.width+"px",height:r2.height+"px"}); await wait(400);
+  pb&&(pb.style.visibility=""); c.classList.add("turning"); await wait(900); w.remove(); flipping=false; };
 document.querySelector("#brief .cover").onclick=()=>$("goPage").onclick();
 $("pageBack").onclick=()=>{ if(busy) return; clearTimeout(autoT); gen++; go("title"); };
 
@@ -6880,7 +6889,7 @@ function drawMap(){
     const ok=set(c)&&catDone(c), opt=OPTIONAL.includes(c)||c==="ワンピース", rt=RT.includes(c), cur=c===curTab;
     const need=!ok&&!opt&&!off(c);   // 先に進むのに要る、まだの部位
     // 小物は線を引かない（図の上の点で示す）
-    return (c==="小物"?"":`<div class="ld ${rt?"r":"l"}${c==="ワンピース"?" wp":""}${opt&&!ok?" opt":""}${cur?" cur":""}${need?" need":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`)+
+    return (`<div class="ld ${rt?"r":"l"}${c==="ワンピース"?" wp":""}${opt&&!ok?" opt":""}${cur?" cur":""}${need?" need":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`)+
       `<button class="part${rt?" rt":""}${need?" need":""}${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${cur?" cur":""}" data-t="${c}" style="top:${Y[c]-24}px;${rt?"right:14px":"left:14px"}"><span class="pl"><u>▸</u>${lab[c]}${ok?"<b>✓</b>":""}</span><span class="pi">${pick(c)}</span></button>`;}).join("")+
     // 体の図そのものも押せる（頭・胴・腰から下・足）。ワンピースを着ていれば胴と腰から下はワンピース
     [["髪型",52,58],["トップス",110,50],["ボトムス",160,60],["靴",220,34]].map(([c,y,h])=>{const t=(c==="トップス"||c==="ボトムス")&&s.ワンピース?"ワンピース":c;
@@ -7039,7 +7048,10 @@ async function openMag(e){
     pageHTML({cred:credits(e.sel),head:headText(e.concept||{}),svg,copy:Array.isArray(e.copy)&&e.copy.length===2&&e.copy.every(x=>typeof x==="string")?e.copy:null,model:e.model&&e.model.name&&e.model.name.display});
   $("mag").classList.add("on");
 }
-$("magClose").onclick=()=>$("mag").classList.remove("on");
+const closeMag=()=>$("mag").classList.remove("on");
+$("magClose").onclick=closeMag; $("magX").onclick=closeMag;
+$("mag").addEventListener("click",e=>{ if(e.target.id==="mag") closeMag(); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("mag").classList.contains("on")) closeMag(); });
 
 // ---- バックナンバー ----
 $("goHow").onclick=()=>{gen++;go("howto");};
