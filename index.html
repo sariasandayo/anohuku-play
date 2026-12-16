@@ -129,6 +129,7 @@
   .head{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px}
   /* 衣装部屋：体の図から引き出し線で部位の名前を書き込む（校正の指示線）。図は上に残し、一覧は下に流れる */
   .closet{display:flex;flex-direction:column;gap:0}
+  #style .list{padding-bottom:max(0px,calc(100vh - 420px))}   /* 最後の見出しまで、目次の下に送れるように（図も上に残る） */
   .map{position:sticky;top:0;z-index:4;height:250px;background:var(--paper);border-bottom:1px solid var(--ink);margin:0 -14px;padding:0}
   .map .sil{position:absolute;left:50%;top:36px;width:96px;margin-left:-48px}
   .map .sil svg{width:96px;height:auto;display:block}
@@ -152,12 +153,18 @@
   .map .part.off{opacity:.45}
   .map .part .pl u{text-decoration:none;font-size:9px;margin-right:3px;color:var(--muted);vertical-align:2px}
   .map .part.cur .pl u{color:var(--accent)}
-  .map .part .pl em{font-style:normal;color:var(--accent);font-weight:700;margin-left:3px}
+  /* まだの必須部位：名前は濃く、線は赤い点線、体に触れる点が脈打つ（ここを埋める） */
+  .map .part.need .pl{color:var(--ink)}
+  .map .part.need .pl u{color:var(--accent);display:inline-block;animation:nudge 1.6s ease-in-out infinite}
+  .ld.need{border-top:1.5px dashed var(--accent);color:var(--accent)!important}
+  .ld.need::after,.ld.need::before{animation:ping 1.6s cubic-bezier(.2,0,0,1) infinite}
+  @keyframes nudge{0%,60%,100%{transform:translateX(0)}30%{transform:translateX(3px)}}
+  @keyframes ping{0%{box-shadow:0 0 0 0 rgba(200,50,42,.55)}70%{box-shadow:0 0 0 9px rgba(200,50,42,0)}100%{box-shadow:0 0 0 0 rgba(200,50,42,0)}}
   .map .hit{position:absolute;left:50%;width:96px;margin-left:-48px;border:none;background:none;padding:0;z-index:2}
   .map .hit:active{background:rgba(200,50,42,.08)}
   .map .part:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   /* 背の低い画面（横向きなど）：図は上に流し、一覧の見出しだけ上に残す */
-  @media (max-height:600px){ .map{position:relative} .ltool{top:0} .lh{scroll-margin-top:60px} }
+  @media (max-height:600px){ .map{position:relative} #panel .ltool{top:0} #panel .lh{scroll-margin-top:60px} }
   .list{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
   .item{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;border-radius:0;padding:11px 4px;font-size:15px;width:100%}
   .item.on{background:var(--card);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
@@ -168,8 +175,15 @@
   .loc{font-size:11px;color:var(--muted)}
   .ltool{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:2px;position:sticky;top:250px;z-index:3;background:var(--paper);padding:4px 0 6px;box-shadow:0 1px 0 var(--line)}   /* 並びと目次はいつも上に残す（下に進んでも、目次から上へ戻れる） */
   .ltool .srt{border:1px solid var(--ink);background:transparent;border-radius:var(--r);font-size:12px;padding:4px 10px;margin-right:4px}
-  .ltool .jp{border:none;background:none;font-size:13px;padding:4px 5px;color:var(--muted)}
-  .lh{scroll-margin-top:310px;font-family:"Shippori Mincho B1",serif;font-size:13px;font-weight:500;letter-spacing:.1em;margin:12px 0 0;padding-bottom:3px;border-bottom:1px solid var(--ink);scroll-margin-top:84px}
+  .ltool .jps{position:relative;display:flex;flex-wrap:wrap;gap:2px}
+  .ltool .jp{border:none;background:none;font-size:14px;min-width:30px;min-height:34px;padding:4px 6px;color:var(--ink);position:relative}
+  .ltool .jp::before{content:"";position:absolute;left:50%;bottom:3px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--faint)}
+  .ltool .jp.on{color:var(--accent);font-weight:700}
+  .ltool .jp.on::before{opacity:0}
+  .ltool .jpbar{position:absolute;left:0;bottom:1px;height:2px;width:0;background:var(--accent);transition:transform .3s cubic-bezier(.2,0,0,1),width .3s cubic-bezier(.2,0,0,1);pointer-events:none}
+  .lh.hl{animation:hl .9s ease-out}
+  @keyframes hl{0%{box-shadow:inset 0 -2px 0 var(--accent);color:var(--accent)}100%{box-shadow:inset 0 0 0 transparent}}
+  .lh{scroll-margin-top:304px;font-family:"Shippori Mincho B1",serif;font-size:13px;font-weight:500;letter-spacing:.1em;margin:12px 0 0;padding-bottom:3px;border-bottom:1px solid var(--ink)}
   .opts{border:none;border-bottom:1px solid var(--line);margin-top:0;border-radius:0;background:var(--card);padding:4px 10px 10px;box-shadow:inset 3px 0 0 var(--accent)}
   .sub2{font-size:11px;opacity:.6;margin:6px 2px 4px;letter-spacing:.1em}
   .row{display:flex;flex-wrap:wrap;gap:5px}
@@ -208,6 +222,7 @@
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     .blink{animation:none!important;outline:1.5px dashed var(--accent);outline-offset:2px}
+    .ld.need::after,.ld.need::before{box-shadow:0 0 0 3px rgba(200,50,42,.3)!important}
   }
   .bk{font-size:13px;line-height:1.8}
   .bd{display:grid;grid-template-columns:7.5em 1fr 4em;gap:8px;align-items:center;font-size:12px}
@@ -6812,8 +6827,9 @@ function drawMap(){
   const pick=c=>c==="小物"?(s.小物.length?s.小物.length+"点":""):(c==="アウター"&&s.アウター==="なし")?"なし":(s[c]||"");
   $("map").innerHTML=`<div class="who"><div class="face mface">${S.face||""}</div><span><b>${S.model.name.display}</b><small>${S.model.cm}cm</small></span></div><div class="sil">${silSVG(s)}</div>`+MAP_ORDER.map(c=>{
     const ok=set(c)&&catDone(c), opt=OPTIONAL.includes(c)||c==="ワンピース", rt=RT.includes(c), cur=c===curTab;
-    return `<div class="ld ${rt?"r":"l"}${opt&&!ok?" opt":""}${cur?" cur":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`+
-      `<button class="part${rt?" rt":""}${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${cur?" cur":""}" data-t="${c}" style="top:${Y[c]-24}px;${rt?"right:14px":"left:14px"}"><span class="pl"><u>▸</u>${lab[c]}${ok?"<b>✓</b>":(!opt&&!off(c)?"<em>？</em>":"")}</span><span class="pi">${pick(c)}</span></button>`;}).join("")+
+    const need=!ok&&!opt&&!off(c);   // 先に進むのに要る、まだの部位
+    return `<div class="ld ${rt?"r":"l"}${opt&&!ok?" opt":""}${cur?" cur":""}${need?" need":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`+
+      `<button class="part${rt?" rt":""}${need?" need":""}${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${cur?" cur":""}" data-t="${c}" style="top:${Y[c]-24}px;${rt?"right:14px":"left:14px"}"><span class="pl"><u>▸</u>${lab[c]}${ok?"<b>✓</b>":""}</span><span class="pi">${pick(c)}</span></button>`;}).join("")+
     // 体の図そのものも押せる（頭・胴・腰から下・足）。ワンピースを着ていれば胴と腰から下はワンピース
     [["髪型",36,58],["トップス",94,50],["ボトムス",144,60],["靴",204,34]].map(([c,y,h])=>{const t=(c==="トップス"||c==="ボトムス")&&s.ワンピース?"ワンピース":c;
       return `<button class="hit" data-t="${t}" tabindex="-1" aria-hidden="true" style="top:${y}px;height:${h}px"></button>`;}).join("");
@@ -6833,10 +6849,22 @@ function sortNames(list){ return list.slice().sort((a,b)=>(sortNew?(wornBefore(a
 // 見出しで区切った並びを作る。key(n) が見出し。戻り値は [見出し, [名前...]] の配列
 function groupNames(list,keyOf,order){ const m=new Map(); for(const n of sortNames(list)){const k=keyOf(n); if(!m.has(k)) m.set(k,[]); m.get(k).push(n);} return (order||[...m.keys()]).filter(k=>m.has(k)).map(k=>[k,m.get(k)]); }
 function listTool(groups){
-  return `<div class="ltool"><button class="srt" id="srt">${sortNew?"未着用":"50音順"}</button>`+groups.map(([k],j)=>`<button class="jp" data-j="${j}">${k}</button>`).join("")+`</div>`;
+  return `<div class="ltool"><button class="srt" id="srt">${sortNew?"未着用":"50音順"}</button>`+`<div class="jps">`+groups.map(([k],j)=>`<button class="jp" data-j="${j}">${k}</button>`).join("")+`<i class="jpbar"></i></div></div>`;
 }
 function wireTool(){ const P=$("panel"); if($("srt")) $("srt").onclick=()=>{sortNew=!sortNew; store.set("fng_sortnew",sortNew); drawPanel();};
-  P.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const h=$("lh"+b.dataset.j); if(h) h.scrollIntoView({behavior:"smooth",block:"start"});}); }
+  P.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const h=$("lh"+b.dataset.j); if(!h) return; jpLock=+b.dataset.j; markJp(jpLock); h.scrollIntoView({behavior:"smooth",block:"start"});
+    h.classList.remove("hl"); void h.offsetWidth; h.classList.add("hl"); clearTimeout(jpT); jpT=setTimeout(()=>jpLock=-1,700);});
+  markJp(curJp()); }
+// いまどの見出しの所を見ているか（上に残る目次の下端より上に来た、最後の見出し）
+let jpLock=-1, jpT=0;
+function curJp(){ const t=document.querySelector("#panel .ltool"); if(!t) return 0; const y=t.getBoundingClientRect().bottom+4; let k=0;
+  document.querySelectorAll("#panel .lh").forEach((h,j)=>{ if(h.getBoundingClientRect().top<=y) k=j; }); return k; }
+function markJp(k){ const bs=document.querySelectorAll("#panel .jp"), bar=document.querySelector("#panel .jpbar"); if(!bs.length||!bar) return;
+  bs.forEach((b,j)=>b.classList.toggle("on",j===k)); const b=bs[Math.min(k,bs.length-1)]; bar.style.transform=`translateX(${b.offsetLeft}px)`; bar.style.width=b.offsetWidth+"px"; }
+let jpRaf=0, jpEnd=0;
+window.addEventListener("scroll",()=>{ if(!($("style")&&$("style").classList.contains("on"))) return;
+  if(!jpRaf) jpRaf=requestAnimationFrame(()=>{ jpRaf=0; if(jpLock<0) markJp(curJp()); });
+  clearTimeout(jpEnd); jpEnd=setTimeout(()=>{ jpLock=-1; markJp(curJp()); },150); },{passive:true});
 // 一度着たことのあるアイテムだけ、分かったこと（系統・年代）をメモで出す。絵は出さない
 function memoOf(n){const z=getObj("fng_zukan"); if(!z[n]||!GD[n]) return ""; const top=(o,k)=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).slice(0,k).map(x=>x[0]).join("・");
   const t=[top(GD[n].s,2),top(GD[n].e,1)].filter(Boolean).join("／"); return t?`<span class="memo">メモ：${t}</span>`:"";}
