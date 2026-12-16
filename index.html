@@ -272,7 +272,7 @@ const DEF={
   "パンプス":{cat:"靴",layer:"pumps"},
   "チョーカー":{cat:"小物",layer:"choker",slot:"neck"},
   "ファシネーター":{cat:"小物",layer:"fascinator",slot:"head"},
-  "ジャボ":{cat:"小物",layer:"jabot",slot:"neck"},
+  "ジャボ":{cat:"小物",layer:"jabot",slot:"neck",underOut:true},
   "オペラグローブ":{cat:"小物",layer:"glove_",slot:"arms"},
   "レースグローブ":{cat:"小物",layer:"laceglove_",slot:"arms"},
   "ツーサイドアップ":{cat:"髪型",back:"twoside_back",front:"twoside_front",shadow:"twoside_shadow",split:215},
@@ -288,7 +288,7 @@ const DEF={
   "ドリル":{cat:"髪型",back:"drill_back",front:"drill_front",shadow:"drill_shadow",split:215,lowFront:360},
   "ボンネット":{cat:"小物",layer:"bonnet",under:"bonnet_back",slot:"head"},
   "トップハット":{cat:"小物",layer:"tophat",slot:"head"},
-  "クラバット":{cat:"小物",layer:"cravat",slot:"neck"},
+  "クラバット":{cat:"小物",layer:"cravat",slot:"neck",underOut:true},
   "カフス":{cat:"小物",layer:"cuffs_",slot:"arms"},
   "コルセットベルト":{cat:"小物",layer:"corsetbelt",slot:"waist"},
   "エポレット":{cat:"小物",layer:"epaulette",slot:"over",ord:3},
@@ -341,16 +341,16 @@ const DEF={
   "チューブトップ":{cat:"トップス",torso:"tubetop_torso",sil:"sil_tubetop",hideT:true},
   "ベビードールドレス":{cat:"ワンピース",torso:"babydoll_torso",sil:"sil_babydoll",hideT:true,texR:210,texH:780},
   "チェルシーブーツ":{cat:"靴",layer:"chelsea"},
-  "ピルボックスハット":{cat:"小物",layer:"pillbox",slot:"head",hairHide:"hairhide_pillbox"},
-  "キャスケット":{cat:"小物",layer:"casquette",slot:"head",hairHide:"hairhide_casquette"},
+  "ピルボックスハット":{cat:"小物",layer:"pillbox",slot:"head",hairHide:"hairhide_pillbox",smallHat:true},
+  "キャスケット":{cat:"小物",layer:"casquette",slot:"head",hairHide:"hairhide_casquette",smallHat:true},
   "マッシュルームカット":{cat:"髪型",back:"mushroom_back",front:"mushroom_front",shadow:"mushroom_shadow",split:215},
   "ピクシーカット":{cat:"髪型",back:"pixie_back",front:"pixie_front",shadow:"pixie_shadow",split:215},
   "シャグ":{cat:"髪型",back:"shag_back",front:"shag_front",shadow:"shag_shadow",split:215},
-  "ビーハイブ":{cat:"髪型",updo:true,back:"beehive_back",front:"beehive_front",shadow:"beehive_shadow",split:9999},
+  "ビーハイブ":{cat:"髪型",updo:true,dome:40,back:"beehive_back",front:"beehive_front",shadow:"beehive_shadow",split:9999},
   "前下がりボブ":{cat:"髪型",back:"maesagari_back",front:"maesagari_front",shadow:"maesagari_shadow",split:215},
   "レイヤーカット":{cat:"髪型",back:"layercut_back",front:"layercut_front",shadow:"layercut_shadow",split:215,lowFront:360},
   "ビーチウェーブ":{cat:"髪型",back:"beachwave_back",front:"beachwave_front",shadow:"beachwave_shadow",split:215,lowFront:360},
-  "メッシーバン":{cat:"髪型",updo:true,back:"messybun_back",front:"messybun_front",shadow:"messybun_shadow",split:9999},
+  "メッシーバン":{cat:"髪型",updo:true,dome:40,back:"messybun_back",front:"messybun_front",shadow:"messybun_shadow",split:9999},
   "玉ねぎヘア":{cat:"髪型",back:"tamanegi_back",front:"tamanegi_front",shadow:"tamanegi_shadow",split:215,lowFront:290},
   "ロープ編み":{cat:"髪型",back:"ropebraid_back",front:"ropebraid_front",shadow:"ropebraid_shadow",split:215,lowFront:290},
   "ギブソンタック":{cat:"髪型",updo:true,back:"gibsontuck_back",front:"gibsontuck_front",shadow:"gibsontuck_shadow",split:9999},
@@ -373,10 +373,10 @@ const DEF={
   "ヘアピン":{cat:"小物",layer:"hairpins",slot:"head",bang:true},
   "アームウォーマー":{cat:"小物",layer:"armwarmer_",slot:"arms"},
   "スクエアトゥブーツ":{cat:"靴",layer:"squaretoe"},
-  "バラクラバ":{cat:"小物",layer:"balaclava",slot:"head",hairHide:"hairhide_balaclava",late:"balaclava"},
+  "バラクラバ":{cat:"小物",layer:"balaclava",slot:"head",hairHide:"hairhide_balaclava",late:"balaclava",hairIn:true},
   "シールドサングラス":{cat:"小物",layer:"shield",slot:"face"},
   "ボディチェーン":{cat:"小物",layer:"bodychain",slot:"body"},
-  "サスペンダー":{cat:"小物",layer:"suspenders",slot:"over"},
+  "サスペンダー":{cat:"小物",layer:"suspenders",slot:"over",underOut:true},
   "ポシェット":{cat:"小物",layer:"pochette",strap:"pochette_strap",slot:"over",ord:1},
   "ハンドバッグ":{cat:"小物",layer:"handbag",slot:"over",ord:1,hand:1},   // 手に持つ小さなバッグ：持つ側（向かって左）の腕はこぶしのポーズに固定
   "簪":{cat:"小物",layer:"kanzashi",slot:"head"},
@@ -493,7 +493,7 @@ const DEF={
   "カンカン帽":{cat:"小物",layer:"boater",under:"boater_back",slot:"head",hairHide:"hairhide_boater"},
   "ティアラ":{cat:"小物",layer:"tiara",slot:"head"},
   "バケットハット":{cat:"小物",layer:"buckethat",slot:"head",hairHide:"hairhide_buckethat"},
-  "ベレー帽":{cat:"小物",layer:"beret",slot:"head",hairHide:"hairhide_beret"}   // 小さく頭のてっぺんに載せる。髪は切らない（2026-12-09）
+  "ベレー帽":{cat:"小物",layer:"beret",slot:"head",hairHide:"hairhide_beret",smallHat:true}   // 小さく頭のてっぺんに載せる。髪は切らない（2026-12-09）
 };
 const CATS=["髪型","トップス","アウター","ボトムス","ワンピース","靴","小物"];
 const ITEMS={}; for(const c of CATS) ITEMS[c]=["なし"].concat(Object.keys(DEF).filter(k=>DEF[k].cat===c));
@@ -655,6 +655,7 @@ const WAIST_CLIP="M0 0 H1086 V470 L700 470 L626 560 L626.0 562.6 L621.9 564.0 L6
 const WAIST_CLIP_W=WAIST_CLIP.replace("V470 L700 470 L626 560","V604 L626 604 L626 560").replace("L460 560 L386 470 L0 470 Z","L460 560 L460 604 L0 604 Z");   // 脇をすぼめない（ドルマン：身頃と袖が一続きなので、すぼめると腰の両端に背景のすき間が出る）
 const WAIST_CUT_W=WAIST_CLIP_W.replace(/^M0 0 H1086 V604/,"M1086 604").replace(/ Z$/,"");
 const WAIST_CUT=WAIST_CLIP.replace(/^M0 0 H1086 V470/,"M1086 470").replace(/ Z$/,"");   // その下端（切り口）
+const HAIR_IN_Y=360, HEM_FLARE=0.45;   // HEM_FLARE：長いコートの裾の下で、中のスカートが広がる傾き   // バラクラバで前の髪を残す下の端（顔の開きの下）
 const BOOT_IN=40, BOOT_TAPER=70;   // BOOT_TAPER：口のどれだけ上から裾をすぼめるか   // パンツをブーツの口からどこまで下に残すか（ブーツに隠れる）
 function render(m,i){
   const sk=SKINS[m.skin]; let [l,r]=POSES[pose]; if(m.flip && l!==r){[l,r]=[r,l];}
@@ -676,7 +677,7 @@ function render(m,i){
   const accN=[].concat(W["小物"]||[]).filter(n=>DEF[n]);
   const accC=n=>(m.accs&&m.accs[n])||m.acc||"#2a2a30";
   const accs=slot=>accN.filter(n=>DEF[n].slot===slot).sort((a,b)=>(DEF[a].ord||0)-(DEF[b].ord||0));
-  // underOut の小物（ネクタイ）：アウターを着ていれば、アウターの身頃に重なる所は描かない（前のあきからだけ見える）
+  // underOut の小物（ネクタイ・ジャボ・クラバット・サスペンダー。閉じたコートの上に貼り付いて見えた：2026-12-16）：アウターを着ていれば、アウターの身頃に重なる所は描かない（前のあきからだけ見える）
   // カバンの肩ひも・持ち手（DEF の strap）：わきの下より下で腕・袖に重なる所は描かない（腕の奥を通る紐が見えないように。肩の上は紐が手前：2026-12-10）
   // strapBack：わきより下で体の向かって左へ回るひもは、体と服（トップス・アウター・ワンピース）の外形の内側だけ描く（その外は背中側：2026-12-15）
   const strapBackClip=n=>{ if(!DEF[n].strapBack) return [s=>s,""]; const sl=[L.sil_bodysil,TP&&TP.sil&&L[TP.sil],OUT&&OUT.osil&&L[OUT.osil],DR&&DR.sil&&L[DR.sil],BT&&BT.sil&&L[BT.sil]].filter(Boolean).join("");   // ボトムスの前を通るひもも描く（サコッシュ：2026-12-15）
@@ -693,13 +694,19 @@ function render(m,i){
   // 背負う小物の後ろの部分（ぬいリュックのぬいぐるみ）：後ろ髪と体より奥（2026-12-11）
   { const u=accs("over").filter(n=>DEF[n].under); if(u.length) parts+=u.map(n=>it(DEF[n].under,accMap(accC(n)))).join(""); }
   // 帽子をかぶったら、つばより上で帽子の外に出る髪（お団子・ロールなど）を隠す（帽子の中に収まる）。頭と一緒に傾ける
-  const HH=(h=>h&&H&&H.tail?h+"c":h)(accs("head").map(n=>DEF[n].hairHide).find(Boolean));   // 結んで下げる髪は帽子の列だけ隠す
+  const small=accs("head").some(n=>DEF[n].smallHat);
+  // 盛り上げたまとめ髪（DEF の dome）に小さい帽子：髪は隠さず、帽子をふくらみの上に載せる（2026-12-16）
+  const lift=(small&&H&&H.dome)?H.dome:0;
+  const HH=lift?null:(h=>h&&H&&H.tail?h+"c":h)(accs("head").map(n=>DEF[n].hairHide).find(Boolean));   // 結んで下げる髪は帽子の列だけ隠す
   const hairMask=HH&&L[HH]?`<defs><mask id="hh${i}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1500" height="2000"><rect x="-200" y="-200" width="1500" height="2000" fill="#fff"/><g transform="${`rotate(${m.tilt||0} 543 380)`}" class="mkh">${L[HH]}</g></mask></defs>`:"";
   const hm=s=>hairMask?`<g mask="url(#hh${i})">${s}</g>`:s;
   parts+=hairMask;
   // まとめ髪（お団子・ロール）は後ろの髪の絵にある。帽子をかぶったら帽子の中に収まるので描かない
-  const hB=H&&!(HH&&H.updo)?hairTilt(it(H.back,hairMap(m.hair)),m.tilt||0,"b"+i,H.split):"";
-  parts+=hm(hB);
+  // ただし小さい帽子（DEF の smallHat：ベレー・ピルボックス・キャスケット）には収まらないので、まとめ髪はそのまま描き、帽子を手前に載せる（2026-12-16 muse の検査：お団子が丸ごと消えた）
+  // 頭から首まで包む帽子（バラクラバ：DEF の hairIn）は、髪をすべて中にしまう：後ろの髪は描かず、前の髪は顔の開きより下を描かない（2026-12-16 muse の検査：長い髪の切れ端が浮いた）
+  const hairIn=accs("head").some(n=>DEF[n].hairIn);
+  const hB=H&&!hairIn&&!(HH&&H.updo&&!small)?hairTilt(it(H.back,hairMap(m.hair)),m.tilt||0,"b"+i,H.split):"";
+  parts+=(small&&H&&H.updo)?hB:hm(hB);
   parts+=skinFill(L.body,sk);
   if(BT&&BT.belly) parts+=it(BT.belly,{});   // ローライズの腰より上のおなか：服より奥に肌を置く（2026-12-13）
   let legsStr="";   // 脚の小物（描いたもの）。靴下つきのボトムス（ニッカーボッカーズ）では、ボトムスの上にもう一度描く
@@ -753,9 +760,15 @@ function render(m,i){
   const tuck=!!(BT&&(BT.overTop||m.tuck));
   // 前を閉じた長いコート（DEF の clipAll：ガウンコート）：ボトムスもコートの形の中と裾より下だけ描く（腰で広がるスカートが、コートの脇からのぞかないように：2026-12-14）
   //  裾より下も、コートの裾の幅（DEF の hemW）より外は描かず、切り口には服がある所だけ外形の線を引く（裾の下でコートより広いのはおかしい：2026-12-14）
-  let ccN=0; const coatClip=(str,topH)=>{ if(!(OUT&&OUT.clipAll&&OUT.osil)) return str; const k=`${i}_${++ccN}`, hw=OUT.hemW||160, x0=543-hw, x1=543+hw;
-    const cut=`M${x0} ${OUT.clipIn} V1448 M${x1} ${OUT.clipIn} V1448`;
-    return `<defs><clipPath id="cc${k}">${L[OUT.osil]}${topH?`<rect x="0" y="0" width="1086" height="${topH}"/>`:""}<rect x="${x0}" y="${OUT.clipIn}" width="${2*hw}" height="${1448-OUT.clipIn}"/></clipPath><mask id="ccm${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkw">${str.replace(/ id="/g,' id="q'+k).replace(/url\(#/g,"url(#q"+k)}</g></mask></defs><g clip-path="url(#cc${k})">${str}</g><g mask="url(#ccm${k})"><path d="${cut}" stroke="#3C3332" stroke-width="5" fill="none"/></g>`; };
+  // 前を閉じた丈の長いコート（DEF の clipAll：ガウンコート、または袖があって裾が膝より下の clipIn：チェスター・トレンチ・ダッフル）：
+  //  中の服はコートの形の中と、裾から下へ自然に広がる台形の中だけ描く（2026-12-16 muse の検査：裾の下でスカートが横長の四角・細い柱・脇からのぞく断片になった）。
+  //  台形の上の辺はコートの裾の幅（コートの外形から求める）、そこから下へ HEM_FLARE の傾きで広がる。切り口には服がある所だけ外形の線
+  const longCoat=!!(OUT&&OUT.osil&&(OUT.clipAll||(OUT.armsl&&OUT.clipIn>=860)));
+  const hemHW=()=>{ if(OUT.hemW) return OUT.hemW; const nums=(L[OUT.osil].match(/-?[\d.]+/g)||[]).map(Number); let hw=0;
+    for(let k=0;k+1<nums.length;k+=2){ const x=nums[k],y=nums[k+1]; if(y>OUT.clipIn-40&&y<OUT.clipIn+20) hw=Math.max(hw,Math.abs(x-543)); } return hw||170; };
+  let ccN=0; const coatClip=(str,topH)=>{ if(!longCoat) return str; const k=`${i}_${++ccN}`, hw=hemHW()-14, y0=OUT.clipIn-4, d=(1448-y0)*HEM_FLARE;
+    const trap=`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+d} 1448L${543-hw-d} 1448Z`, cut=`M${543-hw} ${y0}L${543-hw-d} 1448M${543+hw} ${y0}L${543+hw+d} 1448`;
+    return `<defs><clipPath id="cc${k}">${L[OUT.osil]}${topH?`<rect x="0" y="0" width="1086" height="${topH}"/>`:""}<path d="${trap}"/></clipPath><mask id="ccm${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkg">${str.replace(/ id="/g,' id="q'+k).replace(/url\(#/g,"url(#q"+k)}</g></mask></defs><g clip-path="url(#cc${k})">${str}</g><g mask="url(#ccm${k})"><path d="${cut}" stroke="${LINE}" stroke-width="7" fill="none"/></g>`; };
   // コルセットのように腰を絞るトップス（DEF の clipB）：下に穿いたボトムスは、トップスの下の端より上ではトップスの外へ出さない
   //  切り口（裾の脇から斜め下へ）には、ボトムスがある所だけ外形の線を引く
   if(BT&&!tuck){ if(TP&&TP.clipB&&L[TP.clipB]){ const bt=drawBT();
@@ -767,7 +780,7 @@ function render(m,i){
     if(tuck&&!DR) tp=`<defs><clipPath id="tk${i}"><path d="${TP&&TP.tuckWide?WAIST_CLIP_W:WAIST_CLIP}"/></clipPath><mask id="tks${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkw">${tp.replace(/ id="/g,' id="m').replace(/url\(#/g,"url(#m")}</g></mask></defs><g clip-path="url(#tk${i})">${tp}</g><g mask="url(#tks${i})"><path d="${TP&&TP.tuckWide?WAIST_CUT_W:WAIST_CUT}" fill="none" stroke="${LINE}" stroke-width="7" stroke-linejoin="round"/></g>`;
     // 前を閉じた丈の長いコート（DEF の clipIn）：中のトップスはコートの形の中（とわきの下より上）だけ描く。
     //  コートをまっすぐなAラインにしたので、腰で広がる中のトップスが脇からはみ出さないように（2026-12-08）。clipIn はコートの裾の高さ（その下はワンピースのスカートが見える）
-    if(OUT&&OUT.clipAll&&OUT.osil) tp=coatClip(tp,OUT.clipTop||470);
+    if(longCoat) tp=coatClip(tp,OUT.clipTop||470);
     else if(OUT&&OUT.clipIn&&OUT.osil&&!(OUT.clipTop&&DR)) tp=`<defs><clipPath id="ci${i}">${L[OUT.osil]}<rect x="0" y="0" width="1086" height="${OUT.clipTop||470}"/>${OUT.clipV?`<rect x="493" y="0" width="100" height="${OUT.clipV}"/>`:""}<rect x="0" y="${OUT.clipIn}" width="1086" height="${1448-OUT.clipIn}"/></clipPath></defs><g clip-path="url(#ci${i})">${tp}</g>`;
     parts+=tp; }
   // インのボトムス（袴などトップスの上に重ねるものを含む）。その上に羽織の身頃
@@ -791,11 +804,11 @@ function render(m,i){
   parts+=accDraw("torso")+accDraw("neck");
   parts+=`<g transform="${T}">`+skinFill(L.head,sk)+(H?skinFill(getL("it_"+H.shadow),sk):"")+eyes(m.iris,i,m.eye,m)+mouth(m.mouth,m)+blush(m.blush)+accDraw("face")+accDraw("ear")+`</g>`;   // 顔の小物（サングラス）と耳の小物は、前髪・顔の横の髪より奥
   const hF=H?hairTilt(it(H.front,hairMap(m.hair)),m.tilt||0,"f"+i,H.split):"";
-  parts+=hm(hF);
+  parts+=hairIn?`<defs><clipPath id="hin${i}"><rect x="-200" y="-200" width="1500" height="${HAIR_IN_Y+200}" transform="rotate(${m.tilt||0} 543 380)"/></clipPath></defs><g clip-path="url(#hin${i})">${hm(hF)}</g>`:hm(hF);
   // 帽子で髪を隠した切り口に輪郭線を引く（隠す形の縁の線を、隠したあとに残る髪の上だけに描く）
   if(hairMask&&H) parts+=`<defs><mask id="hcut${i}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1500" height="2000"><g class="mkg">${hB}${hF}</g><g transform="rotate(${m.tilt||0} 543 380)" class="mkh">${L[HH]}</g></mask></defs><g mask="url(#hcut${i})"><g transform="rotate(${m.tilt||0} 543 380)" class="hhl">${L[HH]}</g></g>`;
   parts+=`<g transform="${T}">`+brow(m.brow,shade(m.hair,.55),m)+`</g>`;   // 眉は髪より手前、帽子より奥
-  if(accs("head").length) parts+=`<g transform="${T}">`+accDraw("head")+`</g>`;
+  if(accs("head").length) parts+=`<g transform="${T}${lift?` translate(0 -${lift})`:""}">`+accDraw("head")+`</g>`;
   // 腕の小物（手袋）は長袖の下：袖口より先の手だけが見える（袖の上に描くと、ゆとりのある袖の縁と手袋の縁が二重の線になる）
   // 身頃と一続きの袖（ドルマン）の境目の線は、ふだんは描かない。間にベスト（袖のないアウター）や中に入れたボトムスが
   // はさまる所でだけ、その服の形の中に描く（袖の縁が線なしでその服に接しないように）
@@ -851,7 +864,7 @@ function render(m,i){
     if(TP.overFclip&&(!OUT||OUT.sleeveless)) [["L",l],["R",r]].forEach(([sd,st])=>{const c=L[TP.overFclip][sd+"_"+st]; if(c) parts+=`<defs><clipPath id="oc${sd}${i}">${c}</clipPath></defs><g clip-path="url(#oc${sd}${i})">${armDraw(sd,st)}</g>`;}); }
     parts+=capeOF();
   // 胸の前に下がる長い髪（巻き髪など）：肩より下は、腕・袖・上着の手前にもう一度描く。上げた前腕と手はさらに手前（髪の上）
-  if(H&&H.lowFront){ // 胸の前に下がる長い髪は、肩より下を袖・上着の手前にもう一度描く。腕を上げた・曲げた側は描き直さない（腕が髪の手前）
+  if(H&&H.lowFront&&!hairIn){ // 胸の前に下がる長い髪は、肩より下を袖・上着の手前にもう一度描く。腕を上げた・曲げた側は描き直さない（腕が髪の手前）
     const rs=(l==="down"?`<rect x="0" y="${H.lowFront}" width="543" height="${1448-H.lowFront}" fill="#fff"/>`:"")+(r==="down"?`<rect x="543" y="${H.lowFront}" width="543" height="${1448-H.lowFront}" fill="#fff"/>`:"");
     if(rs) parts+=`<defs><mask id="hl${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448">${rs}</mask></defs><g mask="url(#hl${i})">${hairTilt(it(H.front,hairMap(m.hair)),m.tilt||0,"g"+i,H.split)}</g>`; }
   const s=scaleOf(m.cm), tx=543*(1-s), ty=1420*(1-s);
