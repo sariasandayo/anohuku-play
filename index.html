@@ -40,6 +40,13 @@
   .hslot{min-height:60px;border:2px dashed #a89a8a;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:10px;background:none;width:100%;padding:8px;font-size:17px;color:var(--muted)}
   .hslot.set{border:none;justify-content:flex-start;color:var(--ink);font-size:21px;line-height:1.45;text-align:left;font-weight:bold;padding:2px}
   .pbody{display:flex;gap:10px}
+  /* キャッチコピー：1文目は見出しの下のリード、2文目は写真に添える（短ければ縦書きで右上、長ければ下に横書き） */
+  .lead{font-size:13px;line-height:1.7;margin:-4px 2px 0;color:var(--ink)}
+  .pcap{position:absolute;font-size:12px;line-height:1.5;color:var(--ink);background:rgba(251,248,242,.85);padding:6px 4px;letter-spacing:.06em}
+  .pcap.v{writing-mode:vertical-rl;top:8px;right:8px;max-height:calc(100% - 16px)}
+  .pcol{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+  .pcol .photo{flex:none;width:100%}
+  .pcap.h{position:static;background:none;padding:0 2px;font-size:12px}
   .photo{flex:1;aspect-ratio:1086/1448;border:2px dashed #a89a8a;border-radius:6px;background:#efe8dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0;color:var(--muted);font-size:13px;position:relative;overflow:hidden}
   .photo.shot{border:2px solid var(--ink);background:#3a2e2c;color:#f6eee2}
   .photo.done{border:2px solid var(--ink);background:#efe8dc}
@@ -6309,6 +6316,22 @@ function nextModelName(){
   return {display:r.display,reading:r.reading};
 }
 
+// キャッチコピー（誌面の2文）：見出しの3語から、言葉そのものは出さずに組む。2026-12-16
+// 部品と場面の印の元は copy_parts_draft.py / copy_tags_draft.py（表「文言の一覧」のコピーの部品・型）
+const COPY={"era": {"伝統": [["石畳の大広間", "場"], ["燭台のともる回廊", "場"], ["絹ずれの舞踏会", "場"], ["古い物語の挿絵のなか", "場"]], "1920年代": [["真夜中のダンスホール", "場"], ["煙るジャズクラブ", "場"], ["泡立つシャンパンの夜", "時"], ["大理石のホテルのロビー", "場"]], "50年代": [["日曜のドライブイン", "場"], ["水玉もようの午後", "時"], ["ジュークボックスの前", "場"], ["パステル色のダイナー", "場"]], "60年代": [["ミニ丈の街角", "場"], ["ポップアートの画廊", "場"], ["月面着陸の夜", "時"], ["原色の遊園地", "場"]], "70年代": [["ミラーボールの下", "場"], ["野花の咲く草原", "場"], ["夕焼けのフォーク集会", "場"], ["レコードの回る喫茶店", "場"]], "80年代": [["ネオンの摩天楼", "場"], ["肩で風切る大通り", "場"], ["真夜中のディスコ", "場"], ["眠らない街の夜", "時"]], "90年代": [["放課後の交差点", "場"], ["レコード屋の棚の前", "場"], ["灰色の古着屋街", "場"], ["スケートパークの片すみ", "場"]], "2000年代": [["プリクラ機の前", "場"], ["着メロの鳴る改札", "場"], ["日焼けした坂の街", "場"], ["メールを待つ放課後", "時"]], "いま": [["今朝のタイムライン", "時"], ["新しい駅ビル", "場"], ["まだ名前のない街", "場"], ["週末のポップアップストア", "場"]]}, "sty": {"クラシカル": [["背筋を正して紅茶を待つ", "止"], ["手紙は万年筆で書く", "止"], ["変わらないものを選ぶ", "止"], ["古い地図を広げる", "止"]], "エレガント": [["ゆっくりと階段を降りる", "止"], ["グラスの音に振り返る", "止"], ["足音さえも静かに", "止"], ["手袋をはずして会釈する", "止"]], "ガーリー": [["リボンを結び直す", "止"], ["スキップで角を曲がる", "移"], ["秘密をひとつポケットに", "止"], ["甘いものは別腹", "止"]], "ロマンティック": [["花びらを数えて待つ", "止"], ["手紙の封をそっと切る", "止"], ["夢の続きを探しにいく", "移"], ["遠い誰かを想う", "止"]], "モード": [["誰とも目を合わせない", "止"], ["影まで計算して立つ", "止"], ["線を引くように歩く", "移"], ["色は黒だけで足りる", "止"]], "アバンギャルド": [["ルールを裏返して着る", "止"], ["見たことのない形で現れる", "移"], ["常識を一枚脱ぎ捨てる", "止"], ["正解はあとから決める", "止"]], "ストリート": [["スニーカーで乗り込む", "移"], ["仲間の声に振り返る", "止"], ["地図は持たずに歩く", "移"], ["落書きの壁と並んで立つ", "景"]], "ナチュラル": [["風の向くほうへ歩く", "移"], ["木もれ日の下でひと休み", "景"], ["深呼吸をひとつ", "止"], ["素足で草を踏む", "景"]], "マニッシュ": [["ポケットに手を入れて立つ", "止"], ["ネクタイをゆるめる", "止"], ["名刺は持たない主義", "止"], ["借りたジャケットは返さない", "止"]]}, "imp": {"凛と": [["まっすぐな背すじ", "冷たい横顔", "揺るがない一本の線", "澄んだ視線"], ["背すじをのばして", "まっすぐ前を見て", "顎を少し上げて", "誰にも媚びずに"]], "ふんわり": [["やわらかな裾", "ほどけたリボン", "風をはらむ袖", "春の雲みたいな輪郭"], ["裾をふわりと揺らして", "風をまとって", "やわらかく微笑んで", "綿菓子みたいに軽やかに"]], "メリハリよく": [["くっきりした輪郭", "引き締まったウエスト", "光と影の境目", "強い色と静かな色"], ["ウエストをきゅっと締めて", "輪郭をくっきりさせて", "光と影を連れて", "強弱をつけて"]], "ラフに": [["ゆるめた襟元", "気まぐれなひと結び", "着くずした袖口", "寝ぐせまじりの髪"], ["襟元をゆるめて", "肩の力を抜いて", "寝ぐせもそのままに", "気分のままに"]], "華やかに": [["きらめく裾", "目を奪う色", "こぼれる光", "拍手の似合う立ち姿"], ["光をふりまいて", "視線をひとりじめして", "裾にきらめきを乗せて", "花束みたいに"]], "すっきり": [["余白の多い装い", "ひと筆書きのシルエット", "引き算のおしゃれ", "迷いのない線"], ["余計なものは置いてきて", "ひと筆書きのように", "身軽なまま", "足し算をやめて"]]}, "pat": [["〈舞台〉で、〈ふるまい〉。", "〈ようす名〉。", "場", "止"], ["〈舞台〉へ。", "〈ようす動〉、〈ふるまい〉。", "場", null], ["〈ようす名〉、〈舞台〉。", "〈ふるまい〉。", null, null], ["〈ふるまい〉。", "〈舞台〉に、〈ようす名〉。", null, null], ["〈ようす動〉。", "行き先は、〈舞台〉。", "場", null]], "tag": {"石畳の大広間": "内-都華", "燭台のともる回廊": "内夜都華", "絹ずれの舞踏会": "内夜都華", "古い物語の挿絵のなか": "----", "真夜中のダンスホール": "内夜都華", "煙るジャズクラブ": "内夜都-", "泡立つシャンパンの夜": "-夜都華", "大理石のホテルのロビー": "内-都華", "日曜のドライブイン": "外昼都素", "水玉もようの午後": "-昼--", "ジュークボックスの前": "内-都素", "パステル色のダイナー": "内-都素", "ミニ丈の街角": "外昼都-", "ポップアートの画廊": "内-都-", "月面着陸の夜": "-夜--", "原色の遊園地": "外昼都華", "ミラーボールの下": "内夜都華", "野花の咲く草原": "外昼野素", "夕焼けのフォーク集会": "外-野素", "レコードの回る喫茶店": "内-都素", "ネオンの摩天楼": "外夜都華", "肩で風切る大通り": "外昼都-", "真夜中のディスコ": "内夜都華", "眠らない街の夜": "外夜都華", "放課後の交差点": "外昼都素", "レコード屋の棚の前": "内-都素", "灰色の古着屋街": "外-都素", "スケートパークの片すみ": "外昼都素", "プリクラ機の前": "内-都-", "着メロの鳴る改札": "--都素", "日焼けした坂の街": "外昼都-", "メールを待つ放課後": "-昼-素", "今朝のタイムライン": "-昼--", "新しい駅ビル": "内-都-", "まだ名前のない街": "外-都-", "週末のポップアップストア": "内昼都-", "背筋を正して紅茶を待つ": "内---", "グラスの音に振り返る": "内--華", "スキップで角を曲がる": "外-都-", "誰とも目を合わせない": "--都-", "スニーカーで乗り込む": "--都-", "落書きの壁と並んで立つ": "外-都素", "風の向くほうへ歩く": "外---", "木もれ日の下でひと休み": "外昼野-", "素足で草を踏む": "外昼野素", "寝ぐせまじりの髪": "---素", "寝ぐせもそのままに": "---素", "拍手の似合う立ち姿": "---華", "足音さえも静かに": "内---"}};
+function copyConflicts(ts){let n=0;for(let d=0;d<4;d++){const v=new Set(ts.map(t=>(COPY.tag[t]||"----")[d]).filter(c=>c!=="-"));if(v.size>1)n++;}return n;}
+function makeCopy(c){
+  if(!c||!COPY.era[c.era]||!COPY.sty[c.sty]||!COPY.imp[c.imp]) return null;
+  const opts=[];
+  COPY.pat.forEach(([a,b,pc,sc])=>{const yn=(a+b).includes("ようす名");
+    for(const [p,pt] of COPY.era[c.era]){ if(pc&&pt!==pc) continue;
+      for(const [f,ft] of COPY.sty[c.sty]){ if(sc&&ft!==sc) continue;
+        for(const y of COPY.imp[c.imp][yn?0:1]){ if(copyConflicts([p,f,y])) continue;
+          const r=t=>t.replace("〈舞台〉",p).replace("〈ふるまい〉",f).replace("〈ようす名〉",y).replace("〈ようす動〉",y);
+          opts.push([r(a),r(b)]); }}}});
+  return opts.length?opts[Math.floor(Math.random()*opts.length)]:null;
+}
+
 // ===== ショーの準備・カタログ・採点（画面に依存しない部分） =====
 const rpick=a=>a[Math.floor(Math.random()*a.length)];
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -6606,6 +6629,7 @@ $("pageBack").onclick=()=>{ if(busy) return; clearTimeout(autoT); gen++; go("tit
 function clothesReady(){return !!S&&CATS5.every(catDone)&&!!(S.sel.髪型&&S.sel.靴)&&!!(S.sel.ワンピース||(S.sel.トップス&&S.sel.ボトムス));}
 function headReady(){return !!S&&SLOTS.every(([k])=>S.concept[k]);}
 function isReady(){return clothesReady()&&headReady();}
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));   // 保存データから戻す文字列用
 function headText(c){return `${c.imp?LBL.imp[c.imp]:""}、<br>${c.era?LBL.era[c.era]:""}${c.sty?LBL.sty[c.sty]:""}。`;}
 function credits(sel){
   return ["髪型","ワンピース","トップス","アウター","ボトムス","靴"].filter(c=>sel[c]&&sel[c]!=="なし").map(c=>{
@@ -6618,10 +6642,11 @@ function pageHTML(o){
   const cr=o.cred.length?(o.model?`<i>モデル：${o.model}</i>`:"")+o.cred.map(t=>`<i>${t}</i>`).join(""):`<div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>`;
   const hs=o.head?`<div class="hslot set serif">${o.head}</div>`:`<button class="hslot${o.headActive?" active blink":""}" id="hSlot"${o.headActive?"":" disabled"}><span class="serif">見出し</span>${o.headActive?`<span class="go">見出しをつける</span>`:""}</button>`;
   let ph;
-  if(o.svg) ph=`<div class="photo done${o.dev?" dev":""}">${o.svg}</div>`;
+  if(o.svg){ const cap=o.copy?o.copy[1]:"", v=cap&&cap.length<=16;   // 短い2文目は写真の右上に縦書きで重ね、長いものは写真の下に横書き（足元の靴を隠さない）
+    ph=`<div class="pcol"><div class="photo done${o.dev?" dev":""}">${o.svg}${v?`<div class="pcap serif v">${escH(cap)}</div>`:""}</div>${cap&&!v?`<div class="pcap serif h">${escH(cap)}</div>`:""}</div>`; }
   else if(o.shot) ph=`<button class="photo shot" id="pSlot"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>選択済み</span><span style="font-size:11px;text-decoration:underline">服を選び直す</span></button>`;
   else ph=`<button class="photo active blink" id="pSlot"><span style="width:40%;color:#a89a8a">${SIL}</span><span class="go">服を選ぶ</span></button>`;
-  return `<div class="mpage">${hs}<div class="pbody">${ph}<div class="cred"><b>CREDIT</b>${cr}</div></div></div>`;
+  return `<div class="mpage">${hs}${o.head&&o.copy?`<div class="lead serif">${escH(o.copy[0])}</div>`:""}<div class="pbody">${ph}<div class="cred"><b>CREDIT</b>${cr}</div></div></div>`;
 }
 let autoT=null;
 function drawPage(){
@@ -6782,7 +6807,7 @@ $("goReveal").onclick=async()=>{
   const release=()=>{busy=false; $("hBack").disabled=false; $("pageBack").disabled=false; checkReady();};
   if(g!==gen){ release(); return; }   // 読み込みの間に画面を離れていたら、進まない
   // 記録（アルバムとカタログ）
-  const entry={t:Date.now(),no:S.no,theme:S.theme,season:S.season,concept:{...S.concept},sel:JSON.parse(JSON.stringify(sel)),model:JSON.parse(JSON.stringify(m)),pose:P,score:r.score,combos:r.combos};
+  const entry={t:Date.now(),no:S.no,theme:S.theme,season:S.season,concept:{...S.concept},sel:JSON.parse(JSON.stringify(sel)),model:JSON.parse(JSON.stringify(m)),pose:P,score:r.score,combos:r.combos,copy:makeCopy(S.concept)};
   const saved=saveAlbum(entry);
   const z=getObj("fng_zukan"); for(const n of [sel.髪型,sel.トップス,sel.アウター,sel.ボトムス,sel.ワンピース,sel.靴,...sel.小物]){ if(n&&n!=="なし") z[n]=(z[n]||0)+1;} store.set("fng_zukan",z);
   const ach=getObj("fng_combos"); for(const c of r.combos) ach[c]=(ach[c]||0)+1; store.set("fng_combos",ach);
@@ -6790,7 +6815,7 @@ $("goReveal").onclick=async()=>{
   store.set("fng_tut",true);
   S.entry=entry; S.saved=saved; S.svg=svg;
   // 同じページの写真の枠に、全身像が浮かび上がる
-  $("pageBox").innerHTML=pageHTML({cred:credits(sel),head:headText(S.concept),svg,dev:true,model:m.name&&m.name.display});
+  $("pageBox").innerHTML=pageHTML({cred:credits(sel),head:headText(S.concept),svg,dev:true,copy:entry.copy,model:m.name&&m.name.display});
   $("steps").innerHTML=["1 服","2 見出し","3 入稿"].map(t=>`<span class="ok">${t} ✓</span>`).join(""); $("pHint").textContent="";
   $("pageBtns").innerHTML=""; $("pageBack").style.display="none";
   go("page"); release();
@@ -6813,7 +6838,7 @@ async function showResp(){
 async function openMag(e){
   const svg=await drawModel(JSON.parse(JSON.stringify(e.model)),e.pose);
   $("magPage").innerHTML=`<div class="pbar" style="color:#f6eee2;max-width:440px;margin:0 auto 8px"><span>STYLE NOTE　${e.season}号${e.no?"　No."+e.no:""}</span><span>特集　<b>${e.theme}</b>　${e.score}点</span></div>`+
-    pageHTML({cred:credits(e.sel),head:headText(e.concept||{}),svg,model:e.model&&e.model.name&&e.model.name.display});
+    pageHTML({cred:credits(e.sel),head:headText(e.concept||{}),svg,copy:Array.isArray(e.copy)&&e.copy.length===2&&e.copy.every(x=>typeof x==="string")?e.copy:null,model:e.model&&e.model.name&&e.model.name.display});
   $("mag").classList.add("on");
 }
 $("magClose").onclick=()=>$("mag").classList.remove("on");
