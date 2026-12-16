@@ -20,9 +20,10 @@
   .serif{font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
   .hint{font-size:13px;text-align:center;color:var(--accent);margin:6px 0 2px;min-height:1em}
   /* タイトル */
-  #title h1{font-size:22px;line-height:1.6;text-align:center;margin:26px 0 6px;letter-spacing:.04em}
-  #title .sub{text-align:center;font-size:12px;opacity:.6;margin-bottom:8px}
-  #titleModel{display:block;width:52%;margin:0 auto 6px}
+  /* 題字は縦書き4行（あの日見た／服の名前を／僕達はまだ／知らない。）。モデルを左、題字を右に並べる */
+  #title .tv{display:flex;align-items:center;justify-content:center;gap:4%;margin:18px 0 12px}
+  #title h1{writing-mode:vertical-rl;font-size:clamp(22px,7.2vw,34px);line-height:1.45;letter-spacing:.12em;margin:0;white-space:nowrap}
+  #titleModel{display:block;width:46%;margin:0}
   /* 特集の発表（号の表紙） */
   .cover{background:var(--card);border:2.5px solid var(--ink);padding:18px 18px 16px;margin:16px 0;min-height:60vh;display:flex;flex-direction:column}
   .cover .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
@@ -157,8 +158,7 @@
 </style></head><body>
 
 <section class="scr on" id="title">
-  <h1 class="serif">あの日見た服の名前を<br>僕達はまだ知らない。</h1>
-  <div id="titleModel"></div>
+  <div class="tv"><div id="titleModel"></div><h1 class="serif">あの日見た<br>服の名前を<br>僕達はまだ<br>知らない。</h1></div>
   <button class="big main" id="goShow">はじめる</button>
   <div class="pair"><button class="big" id="goAlbum">バックナンバー</button><button class="big" id="goZukan">カタログ</button></div>
   <button class="back howbtn" id="goHow">あそび方</button>
