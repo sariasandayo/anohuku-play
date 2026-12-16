@@ -39,6 +39,246 @@
   #title .tv{display:flex;align-items:center;justify-content:center;gap:4%;margin:18px 0 12px}
   #title h1{writing-mode:vertical-rl;font-size:clamp(22px,7.2vw,34px);line-height:1.45;letter-spacing:.12em;margin:0;white-space:nowrap}
   #titleModel{display:block;width:min(46%,30vh);margin:0}   /* 横向きの背の低い画面では、モデルを高さに合わせて小さくし、ボタンを見えるところに残す */
+  /* ===== 誌面（6誌。Muse の案「6誌の誌面デザイン案」から：2026-12-16） ===== */
+  /* ---------- 誌面共通 ---------- */
+  .mzw{container-type:inline-size;width:100%}
+  .mz-page{
+    width:100%;font-size:4cqi;text-align:left;
+    position:relative;overflow:hidden;
+    box-shadow:0 1px 2px rgba(25,26,27,.18),0 10px 28px rgba(25,26,27,.14);
+    display:flex;flex-direction:column;
+    min-height:152cqi;
+  }
+  .mz-page .mz-inner{position:relative;z-index:2;display:flex;flex-direction:column;flex:1;padding:1.05em 1.05em 1.1em}
+  .mz-mast{display:flex;align-items:center;gap:.55em}
+  .mz-mast .mz-name{font-family:"Bodoni Moda",serif;font-weight:800;letter-spacing:.14em;font-size:1.02em;line-height:1}
+  .mz-mast .mz-season{
+    font-size:.72em;font-weight:700;border:1px solid currentColor;padding:.18em .5em;line-height:1.2;white-space:nowrap;
+  }
+  .mz-mast .mz-issue{font-size:.68em;letter-spacing:.12em;white-space:nowrap}
+  .mz-mast .mz-theme{margin-left:auto;text-align:right;line-height:1.15}
+  .mz-mast .mz-theme small{display:block;font-size:.58em;letter-spacing:.34em;opacity:.65}
+  .mz-mast .mz-theme b{font-family:"Shippori Mincho B1",serif;font-size:1.18em;font-weight:800;letter-spacing:.14em;white-space:nowrap}
+  .mz-headline{margin:.85em 0 0;line-height:1.42}
+  .mz-headline .mz-l1,.mz-headline .mz-l2{display:block}
+  .mz-copy1{margin:.55em 0 0;font-size:.92em;line-height:1.75}
+  .mz-row{display:flex;gap:1em;margin-top:.9em;flex:1;align-items:flex-start}
+  .mz-photo{position:relative;flex:none;width:55%}
+  .mz-photo .mz-frame{position:relative;width:100%;aspect-ratio:1086/1448;overflow:hidden}
+  .mz-photo svg.mz-figure{position:absolute;inset:0;width:100%;height:100%}
+  .mz-copy2{
+    position:absolute;top:.7em;right:.55em;z-index:3;
+    writing-mode:vertical-rl;font-family:"Shippori Mincho B1",serif;font-weight:700;
+    font-size:.88em;letter-spacing:.14em;line-height:1.9;
+    padding:.75em .34em;max-height:88%;
+  }
+  .mz-credit{flex:1;min-width:0}
+  .mz-credit h3{margin:0 0 .35em;font-family:"Bodoni Moda",serif;font-style:italic;font-weight:700;font-size:.95em;letter-spacing:.22em}
+  .mz-credit ul{list-style:none;margin:0;padding:0}
+  .mz-credit li{font-size:.76em;line-height:1.5;padding:.42em 0;overflow-wrap:anywhere}
+  .mz-credit li .mz-sep{opacity:.45;padding:0 .18em}
+  .mz-credit li.mz-model{font-weight:700}
+  .mz-credit li.mz-model .mz-h{font-size:.92em;margin-left:.5em;font-weight:400;opacity:.7}
+  .mz-folio{margin-top:auto;padding-top:.9em;display:flex;justify-content:space-between;align-items:baseline;font-size:.64em;letter-spacing:.22em}
+  .mz-folio .mz-season-word{letter-spacing:.3em}
+
+  /* 編集中（共通の編集の手＝赤） */
+  .mz-slot{
+    display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;
+    background:rgba(200,50,42,.045);border:1.5px dashed rgba(200,50,42,.75);
+    color:var(--red);font-weight:700;text-align:center;
+  }
+  .mz-slot:hover{background:rgba(200,50,42,.1)}
+  .mz-slot .mz-plus{font-family:"Bodoni Moda",serif;font-size:1.25em;line-height:1}
+  .mz-slot-headline{min-height:4.6em;font-size:.92em;flex-direction:column;gap:.25em;margin-top:.85em}
+  .mz-slot-headline small{font-weight:400;font-size:.78em;color:#a8564f;letter-spacing:.06em}
+  .mz-blank-line{height:1.55em;border-bottom:1px solid rgba(120,125,122,.45);margin-top:.5em}
+  .mz-photo .mz-slot{position:absolute;inset:0;flex-direction:column;font-size:.92em;z-index:4}
+  .mz-photo .mz-slot small{font-weight:400;font-size:.78em;color:#a8564f}
+  .mz-credit .mz-empty li{height:2.55em}
+  .mz-copy2-empty{
+    position:absolute;top:.7em;right:.55em;z-index:3;width:1.9em;height:9em;
+    border:1.5px dashed rgba(200,50,42,.55);background:rgba(255,255,255,.35);
+  }
+
+  /* ============ 1. STYLE NOTE ============ */
+  .mz-p-note{background:#f7f5ee;color:#2e3a4a;
+    background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.9em - 1px),rgba(90,120,160,.28) calc(1.9em - 1px),rgba(90,120,160,.28) 1.9em);
+    background-position:0 3.4em;
+  }
+  .mz-p-note::before{content:"";position:absolute;top:0;bottom:0;left:2.5em;width:1.5px;background:rgba(200,50,42,.55);z-index:1}
+  .mz-p-note .mz-holes{position:absolute;left:.85em;top:0;bottom:0;width:1.15em;z-index:1;
+    background-image:radial-gradient(circle at 50% 50%,#eceeec 0 .34em,rgba(46,58,74,.35) .36em,transparent .42em);
+    background-size:100% 6.2em;background-repeat:repeat-y;background-position:0 2.6em}
+  .mz-p-note .mz-inner{padding-left:3.3em}
+  .mz-p-note .mz-mast .mz-name{font-family:"Klee One",cursive;font-weight:600;letter-spacing:.1em;font-size:1.18em}
+  .mz-p-note .mz-mast .mz-season{border-radius:999px;border-color:#2e3a4a;transform:rotate(-3deg)}
+  .mz-p-note .mz-mast .mz-theme b{font-family:"Klee One",cursive;font-weight:600;letter-spacing:.1em}
+  .mz-p-note .mz-headline{font-family:"Klee One",cursive;font-weight:600;font-size:1.62em;line-height:1.5}
+  .mz-p-note .mz-headline .mz-l2{color:#b03a30}
+  .mz-p-note .mz-copy1{font-family:"Klee One",cursive;font-size:.98em}
+  .mz-p-note .mz-photo{transform:rotate(-1.4deg);margin-top:.4em;width:52%}
+  .mz-p-note .mz-photo .mz-frame{background:#e9eef2;border:.45em solid #fff;box-shadow:0 3px 10px rgba(46,58,74,.25)}
+  .mz-p-note .mz-tape{position:absolute;z-index:5;width:5.2em;height:1.5em;background:rgba(238,220,150,.75);
+    top:-.75em;left:50%;transform:translateX(-50%) rotate(2deg);
+    border-left:1px dashed rgba(120,100,40,.4);border-right:1px dashed rgba(120,100,40,.4)}
+  .mz-p-note .mz-copy2{background:rgba(255,253,244,.92);font-family:"Klee One",cursive;color:#2e3a4a;box-shadow:0 1px 4px rgba(46,58,74,.2)}
+  .mz-p-note .mz-credit h3{font-family:"Klee One",cursive;font-style:normal;letter-spacing:.14em}
+  .mz-p-note .mz-credit li{font-family:"Klee One",cursive;font-size:.84em;border-bottom:1px solid rgba(90,120,160,.3);padding-left:1.35em;position:relative}
+  .mz-p-note .mz-credit li::before{content:"";position:absolute;left:.1em;top:.62em;width:.72em;height:.72em;border:1.5px solid #7d8ea3;border-radius:2px}
+  .mz-p-note .mz-credit li.mz-model::before{background:#b03a30;border-color:#b03a30}
+  .mz-p-note .mz-folio{font-family:"Klee One",cursive;color:#6b7a8d}
+  .mz-p-note .mz-memo-tag{position:absolute;right:1em;bottom:2.6em;transform:rotate(-4deg);z-index:3;
+    font-family:"Klee One",cursive;font-size:.8em;color:#b03a30;border:1.5px solid rgba(176,58,48,.7);
+    border-radius:999px;padding:.15em .8em;background:rgba(255,253,244,.85)}
+
+  /* ============ 2. BUTTONHOLE ============ */
+  .mz-p-button{background:#efe7d8;color:#4a3b2a;text-align:center}
+  .mz-p-button .mz-inner{padding:1.15em 1.25em 1.1em}
+  .mz-p-button .mz-mast{flex-direction:column;gap:.45em}
+  .mz-p-button .mz-mast .mz-name{font-family:"Shippori Mincho B1",serif;font-weight:800;letter-spacing:.34em;font-size:1.22em;padding-left:.34em}
+  .mz-p-button .mz-mast .mz-sub{display:flex;align-items:center;gap:.9em;font-size:.7em;letter-spacing:.2em}
+  .mz-p-button .mz-mast .mz-season{border-style:dashed}
+  .mz-p-button .mz-mast .mz-theme{margin:0;text-align:center}
+  .mz-p-button .mz-mast .mz-theme small{display:inline;letter-spacing:.3em;margin-right:.8em}
+  .mz-p-button .mz-mast .mz-theme b{font-size:1.05em}
+  .mz-p-button .mz-btn-motif{display:flex;align-items:center;justify-content:center;gap:1em;margin:.85em auto 0;width:72%}
+  .mz-p-button .mz-btn-motif .mz-stitch{flex:1;border-top:2px dashed #a98d64}
+  .mz-p-button .mz-headline{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:1.58em;margin-top:.6em}
+  .mz-p-button .mz-copy1{font-family:"Shippori Mincho B1",serif}
+  .mz-p-button .mz-row{flex-direction:column;align-items:center;gap:.95em}
+  .mz-p-button .mz-photo{width:43%}
+  .mz-p-button .mz-photo .mz-frame{background:#e6dcc6;border:2px dashed #a98d64;outline:1px solid #c9b48c;outline-offset:.32em}
+  .mz-p-button .mz-copy2{background:#f7f1e2;color:#4a3b2a;border:1.5px dashed #a98d64}
+  .mz-p-button .mz-credit{width:100%}
+  .mz-p-button .mz-credit h3{letter-spacing:.4em;padding-left:.4em}
+  .mz-p-button .mz-credit ul{display:grid;grid-template-columns:1fr 1fr;column-gap:1.6em;text-align:left}
+  .mz-p-button .mz-credit li{border-bottom:1.5px dashed #c3ab80;padding:.34em 0}
+  .mz-p-button .mz-credit .mz-empty li,.mz-p-ourlet .mz-credit .mz-empty li{height:3.1em}
+  .mz-p-button .mz-credit li.mz-model{grid-column:1/-1;text-align:center}
+  .mz-p-button .mz-folio{color:#8a7350}
+
+  /* ============ 3. CUFFLINK ============ */
+  .mz-p-cuff{background:#17181c;color:#e8e9eb}
+  .mz-p-cuff .mz-inner{padding:1.1em 1.05em 1em}
+  .mz-p-cuff .mz-mast{border-bottom:1px solid #9aa0a8;padding-bottom:.7em}
+  .mz-p-cuff .mz-mast .mz-name{font-weight:800;letter-spacing:.2em;font-size:1.16em;color:#f2f3f5}
+  .mz-p-cuff .mz-mast .mz-season{border-color:#c7ccd4;color:#c7ccd4}
+  .mz-p-cuff .mz-mast .mz-issue{color:#9aa0a8}
+  .mz-p-cuff .mz-mast .mz-theme b{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;letter-spacing:.3em;color:#f2f3f5}
+  .mz-p-cuff .mz-mast .mz-theme small{color:#9aa0a8}
+  .mz-p-cuff .mz-row{flex-direction:row-reverse;gap:1.1em;margin-top:1em}
+  .mz-p-cuff .mz-photo{width:52%}
+  .mz-p-cuff .mz-photo .mz-frame{background:#26282f;border:1px solid #565b64;box-shadow:inset 0 0 0 .35em #17181c,inset 0 0 0 calc(.35em + 1px) #9aa0a8}
+  .mz-p-cuff .mz-copy2{background:#e8e9eb;color:#17181c;right:auto;left:.55em;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700}
+  .mz-p-cuff .mz-leftcol{flex:1;min-width:0;display:flex;flex-direction:column}
+  .mz-p-cuff .mz-headline{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:1.46em;margin-top:0;line-height:1.48}
+  .mz-p-cuff .mz-headline .mz-l1{color:#c7ccd4;font-size:.7em;letter-spacing:.1em;margin-bottom:.25em}
+  .mz-p-cuff .mz-copy1{color:#b9bec7;font-family:"Shippori Mincho B1",serif;border-top:1px solid #3c4048;padding-top:.6em}
+  .mz-p-cuff .mz-credit{margin-top:1.1em}
+  .mz-p-cuff .mz-credit h3{color:#c7ccd4}
+  .mz-p-cuff .mz-credit li{border-bottom:1px solid #33363e;color:#d7dae0;padding:.6em 0}
+  .mz-p-cuff .mz-folio{color:#9aa0a8;border-top:1px solid #3c4048}
+  .mz-p-cuff .mz-slot{background:rgba(200,50,42,.14)}
+  .mz-p-cuff .mz-slot-headline{margin-top:0;min-height:7.2em}
+  .mz-p-cuff .mz-blank-line{border-bottom-color:rgba(199,204,212,.4)}
+
+  /* ============ 4. BOUTONNIÈRE ============ */
+  .mz-p-bouton{background:#faf6ec;color:#44543e;text-align:center}
+  .mz-p-bouton .mz-inner{padding:1.15em 1.2em 1.05em}
+  .mz-p-bouton .mz-mast{flex-direction:column;gap:.4em}
+  .mz-p-bouton .mz-mast .mz-name{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:1.72em;letter-spacing:.16em;padding-left:.16em;line-height:1}
+  .mz-p-bouton .mz-mast .mz-sub{display:flex;align-items:center;gap:1em;font-size:.7em;letter-spacing:.24em;color:#6d7d63}
+  .mz-p-bouton .mz-mast .mz-season{border-radius:999px}
+  .mz-p-bouton .mz-mast .mz-theme{margin:0;text-align:center}
+  .mz-p-bouton .mz-mast .mz-theme small{display:inline;margin-right:.8em}
+  .mz-p-bouton .mz-mast .mz-theme b{font-size:1.02em;color:#44543e}
+  .mz-p-bouton .mz-sprig{width:7.5em;margin:.55em auto 0;display:block}
+  .mz-p-bouton .mz-headline{font-family:"Shippori Mincho B1",serif;font-weight:700;font-size:1.52em;margin-top:.5em;color:#37452f}
+  .mz-p-bouton .mz-copy1{font-family:"Shippori Mincho B1",serif;color:#5c6d53}
+  .mz-p-bouton .mz-row{text-align:left;gap:1.15em}
+  .mz-p-bouton .mz-photo{width:55%}
+  .mz-p-bouton .mz-photo .mz-frame{background:#eef0e2;border:1px solid #b9c4a6;border-radius:999px 999px .3em .3em;
+    box-shadow:0 0 0 .32em #faf6ec,0 0 0 calc(.32em + 1px) #ccd6b8}
+  .mz-p-bouton .mz-copy2{background:rgba(250,246,236,.94);color:#44543e;border:1px solid #b9c4a6;border-radius:999px}
+  .mz-p-bouton .mz-credit h3{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.15em;letter-spacing:.3em}
+  .mz-p-bouton .mz-credit li{border-bottom:1px solid #d8dfc6;color:#44543e}
+  .mz-p-bouton .mz-credit li::before{content:"❀";font-size:.7em;color:#a3b18a;margin-right:.55em}
+  .mz-p-bouton .mz-folio{color:#8a9a7c}
+  .mz-p-bouton .mz-photo .mz-slot{border-radius:999px 999px .3em .3em}
+
+  /* ============ 5. OURLET ============ */
+  .mz-p-ourlet{background:#f4f6f5;color:#22303a}
+  .mz-p-ourlet .mz-inner{padding:0 0 1em}
+  .mz-p-ourlet .mz-band{background:#33566b;color:#f2f5f6;padding:1em 1.1em .85em;position:relative}
+  .mz-p-ourlet .mz-band::after{content:"";position:absolute;left:0;right:0;bottom:.38em;border-top:2px dashed rgba(242,245,246,.75)}
+  .mz-p-ourlet .mz-mast .mz-name{font-family:"Archivo",sans-serif;font-weight:900;letter-spacing:.42em;font-size:1.35em}
+  .mz-p-ourlet .mz-mast .mz-season{background:#f2f5f6;color:#33566b;border-color:#f2f5f6;font-weight:900}
+  .mz-p-ourlet .mz-mast .mz-issue{color:#b9cdd8}
+  .mz-p-ourlet .mz-mast .mz-theme b{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;letter-spacing:.26em}
+  .mz-p-ourlet .mz-body{padding:.95em 1.1em 0;display:flex;flex-direction:column;flex:1}
+  .mz-p-ourlet .mz-headline{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:1.56em;margin-top:0;line-height:1.45}
+  .mz-p-ourlet .mz-headline .mz-l1{color:#33566b}
+  .mz-p-ourlet .mz-copy1{font-weight:500;color:#43565f}
+  .mz-p-ourlet .mz-photo{width:100%;margin-top:.85em}
+  .mz-p-ourlet .mz-photo .mz-frame{background:#dfe8ea;aspect-ratio:1.48;border-top:3px solid #33566b;border-bottom:2px dashed #33566b}
+  .mz-p-ourlet .mz-photo .mz-frame::before,.mz-p-ourlet .mz-photo .mz-frame::after{
+    content:"";position:absolute;top:0;bottom:0;width:16%;z-index:1;
+    background-image:repeating-linear-gradient(to bottom,transparent 0,transparent .55em,rgba(51,86,107,.35) .55em,rgba(51,86,107,.35) calc(.55em + 2px));
+  }
+  .mz-p-ourlet .mz-photo .mz-frame::before{left:0;border-right:2px dashed rgba(51,86,107,.5)}
+  .mz-p-ourlet .mz-photo .mz-frame::after{right:0;border-left:2px dashed rgba(51,86,107,.5)}
+  .mz-p-ourlet .mz-copy2{background:#33566b;color:#f2f5f6;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;right:1em}
+  .mz-p-ourlet .mz-credit{margin-top:.9em}
+  .mz-p-ourlet .mz-credit h3{font-family:"Archivo",sans-serif;font-style:normal;font-weight:900;letter-spacing:.34em;color:#33566b;font-size:.85em}
+  .mz-p-ourlet .mz-credit ul{display:grid;grid-template-columns:1fr 1fr;column-gap:1.5em}
+  .mz-p-ourlet .mz-credit li{border-bottom:1px solid #ccd6da}
+  .mz-p-ourlet .mz-credit li.mz-model{grid-column:1/-1}
+  .mz-p-ourlet .mz-folio{color:#7d929e;padding:0 1.1em}
+
+  /* ============ 6. COUTURIÈRE ============ */
+  .mz-p-couture{background:#f3ead9;color:#5a4632;
+    background-image:radial-gradient(rgba(122,96,64,.34) 1px,transparent 1.4px);
+    background-size:1.15em 1.15em;background-position:.4em .4em}
+  .mz-p-couture .mz-tape-measure{
+    position:absolute;left:0;top:0;bottom:0;width:1.7em;z-index:2;
+    background:#e8d9a8;border-right:1px solid #b39b5e;color:#7a5f2e;
+    background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.15em - 1px),rgba(122,95,46,.75) calc(1.15em - 1px),rgba(122,95,46,.75) 1.15em);
+    background-size:.62em 100%;background-repeat:no-repeat;
+  }
+  .mz-p-couture .mz-tape-measure span{
+    position:absolute;left:.78em;font-family:"Archivo",sans-serif;font-size:.62em;font-weight:700;transform:translateY(-50%);
+  }
+  .mz-p-couture .mz-inner{padding-left:2.7em}
+  .mz-p-couture .mz-mast .mz-name{font-family:"Italiana",serif;font-weight:400;letter-spacing:.17em;font-size:1.3em;white-space:nowrap}
+  .mz-p-couture .mz-mast .mz-season{border-style:dashed;border-color:#8a6f47}
+  .mz-p-couture .mz-mast .mz-theme b{color:#5a4632}
+  .mz-p-couture .mz-headline{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:1.54em}
+  .mz-p-couture .mz-headline .mz-l2{display:inline-block;box-shadow:inset 0 -.42em 0 rgba(216,164,65,.4)}
+  .mz-p-couture .mz-copy1{font-family:"Shippori Mincho B1",serif;color:#6d563d}
+  .mz-p-couture .mz-photo{transform:rotate(.9deg);margin-top:.3em}
+  .mz-p-couture .mz-photo .mz-frame{background:#ece1cb;border:2px dashed #8a6f47;outline:1px solid rgba(138,111,71,.45);outline-offset:.3em}
+  .mz-p-couture .mz-chalk{position:absolute;z-index:5;font-family:"Klee One",cursive;font-weight:600;color:#b3543f;font-size:1.15em;line-height:1}
+  .mz-p-couture .mz-copy2{background:#fbf6ea;color:#5a4632;border:1.5px dashed #8a6f47;font-family:"Shippori Mincho B1",serif}
+  .mz-p-couture .mz-credit h3{letter-spacing:.3em}
+  .mz-p-couture .mz-credit li{border-bottom:1px dotted #b39b7d;display:flex;align-items:baseline;gap:.4em}
+  .mz-p-couture .mz-credit li .mz-dots{flex:1;border-bottom:2px dotted #c4ab84;transform:translateY(-.22em)}
+  .mz-p-couture .mz-folio{color:#9a7f5c}
+  /* ---- ゲームで足した分（2026-12-16） ---- */
+  .mz-page .mz-frame>svg{position:absolute;inset:0;width:100%;height:100%}
+  .mz-photo.dev .mz-frame>svg{animation:dev 2.2s ease-out both}
+  .mz-slot{min-height:44px}
+  .mz-slot:disabled{border-color:rgba(120,125,122,.55);color:rgba(110,115,112,.9);background:transparent;cursor:default}
+  .mz-p-cuff .mz-slot:disabled{border-color:rgba(199,204,212,.45);color:#9aa0a8}
+  .mz-slot.picked{background:rgba(25,26,27,.06);border-style:solid;border-color:currentColor;color:inherit}
+  .mz-slot.picked small{font-weight:400;font-size:.78em;text-decoration:underline}
+  .mz-credit.mz-more{margin-top:.2em} .mz-credit.mz-more ul{display:grid;grid-template-columns:1fr 1fr;column-gap:1.4em}
+  .mz-row{flex:none}
+  .mz-credit li .mz-sep{padding:0}
+  .mz-p-bouton .mz-copy2{top:2.8em}
+  .mz-fw{position:relative}
+  .mz-copy2h{font-family:"Shippori Mincho B1",serif;font-size:.86em;line-height:1.7;margin:.5em 0 0}
+  .mz-credit li.mz-model .mz-h{white-space:nowrap}
   /* タイトルの目次：点線と頁番号。行全体が押せる */
   .toc{display:flex;flex-direction:column;margin-top:8px}
   .toch{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:6px;font-size:15px;font-weight:700}
@@ -73,13 +313,27 @@
   #brief{position:relative}
   .cover{position:relative;cursor:pointer;background:var(--card);border:1px solid var(--ink);box-shadow:0 6px 14px rgba(20,22,24,.12);padding:18px 18px 16px;margin:16px 0;min-height:60vh;display:flex;flex-direction:column}
   .cover .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+  /* 表紙も誌ごとの地と色・誌名の書体（めくると同じ色の誌面が出る） */
+  .cover.cv-p-note{background:#f7f5ee;color:#2e3a4a;border-color:#2e3a4a}
+  .cover.cv-p-note .mast b{font-family:"Klee One",cursive;font-weight:600}
+  .cover.cv-p-button{background:#efe7d8;color:#4a3b2a;border-color:#a98d64;text-align:center}
+  .cover.cv-p-button .mast b{font-family:"Shippori Mincho B1",serif;font-weight:700;letter-spacing:.14em}
+  .cover.cv-p-cuff{background:#17181c;color:#e8e9eb;border-color:#17181c}
+  .cover.cv-p-cuff .mast b{font-weight:800;letter-spacing:.2em}
+  .cover.cv-p-bouton{background:#faf6ec;color:#44543e;border-color:#b9c4a6}
+  .cover.cv-p-bouton .mast b{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;letter-spacing:.12em}
+  .cover.cv-p-ourlet{background:#f4f6f5;color:#22303a;border-color:#33566b;border-top:2.6em solid #33566b}
+  .cover.cv-p-ourlet .mast b{font-family:"Archivo",sans-serif;font-weight:900;letter-spacing:.3em}
+  .cover.cv-p-couture{background:#f3ead9;color:#5a4632;border-color:#8a6f47;background-image:radial-gradient(rgba(122,96,64,.3) 1px,transparent 1.4px);background-size:16px 16px}
+  .cover.cv-p-couture .mast b{font-family:"Italiana",serif;font-weight:400;letter-spacing:.15em}
+  .cover[class*="cv-"] .mast{border-bottom-color:currentColor}
   .cover .mast b{font-size:min(28px,7.4vw);letter-spacing:.04em;font-weight:500;font-family:"Bodoni Moda",Georgia,serif}
   .cover .iss{margin-top:10px;font-size:14px}
-  .cover .iss b{border:1px solid var(--ink);border-radius:var(--r);padding:2px 12px;margin-right:8px}
+  .cover .iss b{border:1px solid currentColor;border-radius:var(--r);padding:2px 12px;margin-right:8px}
   .cover .feat{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
   .cover .feat small{letter-spacing:.4em;font-size:13px}
   .cover .feat div{font-size:min(60px,calc((100vw - 80px) / 4.4));white-space:nowrap;line-height:1.1;letter-spacing:.06em;font-family:"Shippori Mincho B1",serif;font-weight:700}
-  .cover .note{border-top:1px solid var(--ink);padding-top:10px;font-size:13px;padding-right:96px}
+  .cover .note{border-top:1px solid currentColor;padding-top:10px;font-size:13px;padding-right:96px}
   /* 右下の角が折れていて、そこを押すとめくれる。角はときどき少し持ち上がる */
   .turn{position:absolute;right:-1px;bottom:-1px;display:flex;align-items:flex-end;gap:8px;border:none;background:none;padding:0;min-height:64px;color:var(--accent)}
   .turn span{font-size:14px;font-weight:700;letter-spacing:.1em;padding-bottom:12px;white-space:nowrap}
@@ -275,6 +529,20 @@
   .thumb{border:none;background:var(--card);border-radius:0;box-shadow:0 1px 0 var(--rule),0 3px 8px rgba(20,22,24,.1);padding:4px;text-align:center;font-size:10px;line-height:1.3}
   .thumb svg{width:100%;height:auto;display:block}
   .thumb>div{aspect-ratio:1086/1448}
+  .thumb{position:relative;display:flex;flex-direction:column;gap:3px;padding:6px 5px 5px}
+  .thumb .tm-name{font-family:"Bodoni Moda",serif;font-weight:800;font-size:8.5px;letter-spacing:.14em;white-space:nowrap;overflow:hidden}
+  .thumb>div{background:var(--tp,#e4e7e5)}
+  .thumb .tm-meta{font-size:9.5px}
+  .thumb .tm-sc{position:absolute;right:5px;bottom:20px;font-family:"Bodoni Moda",serif;font-style:italic;font-weight:700;font-size:17px;color:var(--accent);line-height:1}
+  .tm-p-note{background:#f7f5ee;color:#2e3a4a;--tp:#e9eef2}
+  .tm-p-button{background:#efe7d8;color:#4a3b2a;--tp:#e6dcc6}
+  .tm-p-cuff{background:#17181c;color:#e8e9eb;--tp:#26282f}
+  .tm-p-bouton{background:#faf6ec;color:#44543e;--tp:#eef0e2}
+  .tm-p-bouton>div{border-radius:999px 999px 2px 2px}
+  .tm-p-ourlet{background:#f4f6f5;color:#22303a;--tp:#dfe8ea}
+  .tm-p-ourlet .tm-name{background:#33566b;color:#f2f5f6;margin:-6px -5px 0;padding:4px 5px 3px}
+  .tm-p-couture{background:#f3ead9;color:#5a4632;--tp:#ece1cb}
+  .tm-p-cuff .tm-sc{color:#e46a60}
   .empty{text-align:center;opacity:.5;padding:40px 0}
   #title .howbtn{display:block;margin:10px auto 0;font-size:14px;text-decoration:underline;text-underline-offset:4px;color:var(--muted)}
   #title .howbtn::before{display:none}
@@ -285,11 +553,16 @@
   #howto .last{font-size:13px;opacity:.75;line-height:1.7}
   #mag{position:fixed;inset:0;background:rgba(20,22,24,.96);display:none;z-index:10;overflow:auto;padding:62px 6px 14px}
   #mag.on{display:block}
+  /* 誌面の中に誌名・号・特集があるので、外の帯は出さない（ページの画面）。誌面を見るでは点数だけ */
+  #page>.pbar{display:none}
+  .magsc{max-width:max(440px,min(760px,calc((100vh - 150px) * .74)));margin:0 auto 8px;text-align:right;color:#f6eee2;font-family:"Bodoni Moda",serif;font-size:26px;line-height:1}
+  .magsc small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;margin-left:3px}
   #mag .pbar{border-bottom-color:rgba(246,238,226,.5)}
   #mag .magbar .big{color:#f6eee2;border-color:#f6eee2}
   .magx{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(246,238,226,.7);background:rgba(20,22,24,.6);z-index:11}
   .magx::before,.magx::after{content:"";position:absolute;left:12px;right:12px;top:21px;height:1.5px;background:#f6eee2;transform:rotate(45deg)}
   .magx::after{transform:rotate(-45deg)}
+  #mag .mzw{max-width:max(440px,min(760px,calc((100vh - 150px) * .74)));margin:0 auto}
   #mag .mpage{max-width:max(440px,min(760px,calc((100vh - 150px) * .74)));margin:0 auto}
   #mag .pbar{max-width:max(440px,min(760px,calc((100vh - 150px) * .74)))!important}
   .magbar{max-width:440px;margin:10px auto 20px}
@@ -6782,7 +7055,8 @@ $("goShow").onclick=()=>{
   gen++; busy=false; S=newShow(); S.model=freshModel(); S.model.name=nextModelName(); S.mag=rpick(MAGS); S.concept={era:null,sty:null,imp:null};
   S.sel={髪型:null,トップス:null,アウター:null,ボトムス:null,ワンピース:null,靴:null,小物:[],材質:{},髪色:null,色:{},色小物:{}};
   S.no=loadAlbum().length+1;
-  $("bMag").textContent=S.mag; $("pMag").textContent=S.mag; $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; $("bSeasonNote").textContent=rpick(SEASON_NOTE[S.season]||[""]); $("bTheme").textContent=S.theme;
+  { const cv=document.querySelector("#brief .cover"); cv.className="cover cv-"+(MAG_CLS[S.mag]||"p-note"); }
+  $("bMag").textContent=S.mag; $("pMag").textContent=S.mag; $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; S.seasonNote=rpick(SEASON_NOTE[S.season]||[""]); $("bSeasonNote").textContent=S.seasonNote; $("bTheme").textContent=S.theme;
   checkReady(); go("brief");   // 前の号のボタンの状態を残さない
   prepCover();
 };
@@ -6838,21 +7112,66 @@ function credits(sel){
     return `${sel[c]}${tk}${mat}／${col||""}`;}).concat([].concat(sel.小物||[]).map(n=>`${n}／${(sel.色小物||{})[n]||""}`));
 }
 // ページの中身（編集中・完成・アルバムで共通）。mode：edit / done
+// ---- 誌面（6誌でデザインが違う：2026-12-16 Muse の案）----
+// o：cred（クレジットの行）・model（モデル名）・head（見出し。<br>で2行）・copy（[1文目,2文目]）・svg（全身像）・dev（浮かび上がる）
+//    shot（服を選んだが入稿前）・headActive（見出しを押せる）・info（誌名・号・特集・季節のひと言・号数・身長）
+const MAG_CLS={"STYLE NOTE":"p-note","BUTTONHOLE":"p-button","CUFFLINK":"p-cuff","BOUTONNIÈRE":"p-bouton","OURLET":"p-ourlet","COUTURIÈRE":"p-couture"};
+function seasonWordOf(season,no){ const a=SEASON_NOTE[season]||[""]; return a[(no||0)%a.length]; }
+function infoOfShow(){ return {mag:S.mag,season:S.season,no:S.no,theme:S.theme,word:S.seasonNote||seasonWordOf(S.season,S.no),cm:S.model&&S.model.cm}; }
+function infoOfEntry(e){ return {mag:e.mag||"STYLE NOTE",season:e.season,no:e.no,theme:e.theme,word:e.word||seasonWordOf(e.season,e.no),cm:e.model&&e.model.cm}; }
+function mzButtonMotif(){
+  return '<div class="mz-btn-motif" aria-hidden="true"><span class="mz-stitch"></span>'
+    +'<svg width="34" height="34" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#d9c49a" stroke="#a98d64" stroke-width="2"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#a98d64" stroke-width="1.4" stroke-dasharray="3 3"/>'
+    +'<circle cx="15" cy="15" r="2.4" fill="#6d5636"/><circle cx="25" cy="15" r="2.4" fill="#6d5636"/><circle cx="15" cy="25" r="2.4" fill="#6d5636"/><circle cx="25" cy="25" r="2.4" fill="#6d5636"/></svg>'
+    +'<svg width="46" height="16" viewBox="0 0 52 18"><rect x="3" y="6" width="46" height="6" rx="3" fill="none" stroke="#a98d64" stroke-width="2"/><path d="M6 3 l4 4 M14 3 l4 4 M22 3 l4 4 M30 3 l4 4 M38 3 l4 4" stroke="#a98d64" stroke-width="1.6"/></svg>'
+    +'<span class="mz-stitch"></span></div>'; }
+function mzSprig(){
+  const leaf=(x,y,r,rot)=>`<path d="M0 0 Q14 -16 34 -18 Q30 2 12 8 Q2 10 0 0 Z" fill="none" stroke="#7d9268" stroke-width="2.4" transform="translate(${x} ${y}) rotate(${rot}) scale(${r})"/>`;
+  const flower=(x,y)=>{let p=""; for(let i=0;i<5;i++) p+=`<ellipse cx="0" cy="-13" rx="8" ry="14" fill="none" stroke="#a3b18a" stroke-width="2.4" transform="rotate(${i*72})"/>`; return `<g transform="translate(${x} ${y})">${p}<circle r="4.5" fill="#c9a94e"/></g>`;};
+  return '<svg class="mz-sprig" viewBox="0 0 240 56" aria-hidden="true"><path d="M14 44 Q120 12 226 44" fill="none" stroke="#7d9268" stroke-width="2.4"/>'+leaf(52,34,1,-24)+leaf(178,34,1,204)+leaf(86,26,.8,-14)+leaf(146,26,.8,194)+flower(120,24)+flower(66,36)+flower(174,36)+'</svg>'; }
 function pageHTML(o){
-  const cr=o.cred.length?(o.model?`<i>モデル：${o.model}</i>`:"")+o.cred.map(t=>`<i>${t}</i>`).join(""):`<div class="ln"></div><div class="ln"></div><div class="ln"></div><div class="ln"></div>`;
-  const hs=o.head?`<div class="hslot set serif">${o.head}</div>`:`<button class="hslot${o.headActive?" active blink":""}" id="hSlot"${o.headActive?"":" disabled"}><span class="serif">見出し</span>${o.headActive?`<span class="go">見出しをつける</span>`:""}</button>`;
-  let ph;
-  if(o.svg){ const cap=o.copy?o.copy[1]:"", segs=cap?cap.split(/(?<=、)/):[], v=cap&&(cap.length<=16||segs.every(t=>t.length<=16));   // 2文目は写真の右上に縦書き。長いときは「、」の後で改行して2行に（1行が16字を超えるときだけ写真の下に横書き）
-    ph=`<div class="pcol"><div class="photo done${o.dev?" dev":""}">${o.svg}${v?`<div class="pcap serif v">${(cap.length<=16?[cap]:segs).map(escH).join("<br>")}</div>`:""}</div>${cap&&!v?`<div class="pcap serif h">${escH(cap)}</div>`:""}</div>`; }
-  else if(o.shot) ph=`<button class="photo shot" id="pSlot"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>選択済み</span><span style="font-size:11px;text-decoration:underline">服を選び直す</span></button>`;
-  else ph=`<button class="photo active blink" id="pSlot"><span style="width:40%;color:var(--faint)">${SIL}</span><span class="go">服を選ぶ</span></button>`;
-  return `<div class="mpage">${hs}${o.head&&o.copy?`<div class="lead serif">${escH(o.copy[0])}</div>`:""}<div class="pbody">${ph}<div class="cred"><b>CREDIT</b>${cr}</div></div></div>`;
+  const I=o.info||infoOfShow(), cls=MAG_CLS[I.mag]||"p-note", cen=cls==="p-button"||cls==="p-bouton";
+  const mast=`<div class="mz-mast"><span class="mz-name">${escH(I.mag)}</span>`+(cen?`<span class="mz-sub">`:"")+`<span class="mz-season">${I.season}号</span><span class="mz-issue">No.${I.no||1}</span>`+(cen?`</span>`:"")+`<span class="mz-theme"><small>特集</small><b>${I.theme}</b></span></div>`;
+  // 見出し：完成なら2行（CUFFLINK は2行目を年代の後で折る）。編集中は押せる欄
+  let head;
+  if(o.head){ const [l1,l2r]=o.head.split("<br>"); const l2=cls==="p-cuff"?l2r.replace(/(年代風|古典|最旬)/,"$1<br>"):l2r;
+    head=`<h3 class="mz-headline"><span class="mz-l1">${l1}</span><span class="mz-l2">${l2}</span></h3>`+(o.copy?`<p class="mz-copy1">${escH(o.copy[0])}</p>`:""); }
+  else head=`<button class="mz-slot mz-slot-headline${o.headActive?" blink":""}" id="hSlot"${o.headActive?"":" disabled"}><span><span class="mz-plus">＋</span> 見出しをつける</span></button>`;
+  // 写真
+  const deco=cls==="p-note"?'<span class="mz-tape" aria-hidden="true"></span>':cls==="p-couture"?["top:-.35em;left:-.2em","top:-.35em;right:-.2em","bottom:-.55em;left:-.2em","bottom:-.55em;right:-.2em"].map(st=>`<span class="mz-chalk" style="${st}" aria-hidden="true">✕</span>`).join(""):"";
+  let inner="", below="";
+  if(o.svg){ // 2文目は写真に縦書きで重ねる。縦長の枠では1列（14字まで）だけ：2列にすると全身像が半分隠れる。
+    //  横長の枠（OURLET）は「、」の後で改行して2列まで。収まらないときは写真の下に横書き
+    //  1列に入る字数は枠の高さで決まる（誌ごとに測った値）
+    const FIT={"p-note":9,"p-button":9,"p-cuff":12,"p-bouton":10,"p-ourlet":11,"p-couture":11}[cls]||10;
+    const cap=o.copy?o.copy[1]:"", segs=cap?cap.split(/(?<=、)/):[], wide=cls==="p-ourlet", one=cap&&cap.length<=FIT, v=one||(wide&&cap&&segs.length<=2&&segs.every(t=>t.length<=FIT));
+    inner=o.svg+(v?`<p class="mz-copy2" style="margin:0">${(one?[cap]:segs).map(escH).join("<br>")}</p>`:"");
+    if(cap&&!v) below=`<p class="mz-copy2h">${escH(cap)}</p>`; }
+  else if(o.shot) inner=`<button class="mz-slot picked" id="pSlot"><span>選択済み</span><small>服を選び直す</small></button>`;
+  else inner=`<button class="mz-slot blink" id="pSlot"><span><span class="mz-plus">＋</span> 服を選ぶ</span></button>`;
+  const photo=`<div class="mz-photo${o.dev?" dev":""}"><div class="mz-fw">${deco}<div class="mz-frame">${inner}</div></div>${below}</div>`;   // テープ・チョークの印は枠（mz-fw）に付ける（下に横書きのコピーが来ても枠の角に残る）
+  // クレジット
+  let items, more="";
+  if(o.cred&&o.cred.length) items=o.cred.map(t=>{ const x=escH(t).replace(/／/g,'<span class="mz-sep">／</span>'); return cls==="p-couture"?`<li><span>${x}</span><span class="mz-dots"></span></li>`:`<li>${x}</li>`; });
+  // 写真の横に縦一列で並べる誌は、7行を超えた分を写真の下に2段組みで続ける（小物が多いと写真よりずっと長くなるので）
+  if(Array.isArray(items)){ const side=["p-note","p-cuff","p-bouton","p-couture"].includes(cls), lim=o.model?6:7;
+    if(side&&items.length>lim){ more=`<div class="mz-credit mz-more"><ul>${items.slice(lim).join("")}</ul></div>`; items=items.slice(0,lim); }
+    items=(o.model?`<li class="mz-model"><span>モデル：${escH(o.model)}</span>${I.cm?`<span class="mz-h">${I.cm}cm</span>`:""}</li>`:"")+items.join(""); }
+  const credit=`<div class="mz-credit"><h3>CREDIT</h3><ul${items?"":' class="mz-empty"'}>${items||"<li></li><li></li><li></li><li></li>"}</ul></div>`;
+  const folio=`<div class="mz-folio"><span class="mz-season-word">${I.word||""}</span><span>p.${I.no||1}</span></div>`;
+  let body, extra="";
+  if(cls==="p-cuff") body=mast+`<div class="mz-row">${photo}<div class="mz-leftcol">${head}${credit}</div></div>`+more+folio;
+  else if(cls==="p-ourlet") body=`<div class="mz-band">${mast}</div><div class="mz-body">${head}${photo}${credit}</div>`+folio;
+  else { if(cls==="p-note") extra='<span class="mz-holes" aria-hidden="true"></span>';
+    if(cls==="p-couture") extra='<span class="mz-tape-measure" aria-hidden="true">'+[10,30,50,70,90].map((n,i)=>`<span style="top:${12+i*19}%">${n}</span>`).join("")+'</span>';
+    body=mast+(cls==="p-button"?mzButtonMotif():cls==="p-bouton"?mzSprig():"")+head+`<div class="mz-row">${photo}${credit}</div>`+more+folio; }
+  return `<div class="mzw"><div class="mz-page mz-${cls}">${extra}<div class="mz-inner">${body}</div></div></div>`;
 }
 let autoT=null;
 function drawPage(){
   const cOK=clothesReady();
   clearTimeout(autoT);
-  $("pageBox").innerHTML=pageHTML({cred:cOK?credits(S.sel):[],shot:cOK,head:null,headActive:cOK});
+  $("pageBox").innerHTML=pageHTML({cred:cOK?credits(S.sel):[],model:S.model.name.display,shot:cOK,head:null,headActive:cOK});
   // 服を選ぶ前は、ページの欄外にモデルの顔と身長を出して、ひと言（服を選んだあとは出さない）
   $("pIntro").innerHTML=cOK?"":`<div class="face" id="pFace">${S.face||""}</div><div class="r"><div class="nm"><small>モデル</small> ${S.model.name.display}<small>身長 ${S.model.cm}cm</small></div><div class="say">${modelLine(S.model.name)}</div></div>`;
   $("pIntro").style.display=cOK?"none":"";
@@ -7033,7 +7352,7 @@ $("goReveal").onclick=async()=>{
   const release=()=>{busy=false; $("hBack").disabled=false; $("pageBack").disabled=false; checkReady();};
   if(g!==gen){ release(); return; }   // 読み込みの間に画面を離れていたら、進まない
   // 記録（アルバムとカタログ）
-  const entry={t:Date.now(),no:S.no,theme:S.theme,season:S.season,concept:{...S.concept},sel:JSON.parse(JSON.stringify(sel)),model:JSON.parse(JSON.stringify(m)),pose:P,score:r.score,combos:r.combos,copy:makeCopy(S.concept),mag:S.mag};
+  const entry={t:Date.now(),no:S.no,theme:S.theme,season:S.season,concept:{...S.concept},sel:JSON.parse(JSON.stringify(sel)),model:JSON.parse(JSON.stringify(m)),pose:P,score:r.score,combos:r.combos,copy:makeCopy(S.concept),mag:S.mag,word:S.seasonNote};
   const saved=saveAlbum(entry);
   const z=getObj("fng_zukan"); for(const n of [sel.髪型,sel.トップス,sel.アウター,sel.ボトムス,sel.ワンピース,sel.靴,...sel.小物]){ if(n&&n!=="なし") z[n]=(z[n]||0)+1;} store.set("fng_zukan",z);
   const ach=getObj("fng_combos"); for(const c of r.combos) ach[c]=(ach[c]||0)+1; store.set("fng_combos",ach);
@@ -7063,8 +7382,8 @@ async function showResp(){
 // ---- 誌面（アルバムから開く） ----
 async function openMag(e){
   const svg=await drawModel(JSON.parse(JSON.stringify(e.model)),e.pose);
-  $("magPage").innerHTML=`<div class="pbar" style="color:#f6eee2;max-width:440px;margin:0 auto 8px"><span><span class="lat" style="font-size:14px">${escH(e.mag||"STYLE NOTE")}</span>　${e.season}号${e.no?"　No."+e.no:""}</span><span>特集　<b>${e.theme}</b>　${e.score}点</span></div>`+
-    pageHTML({cred:credits(e.sel),head:headText(e.concept||{}),svg,copy:Array.isArray(e.copy)&&e.copy.length===2&&e.copy.every(x=>typeof x==="string")?e.copy:null,model:e.model&&e.model.name&&e.model.name.display});
+  $("magPage").innerHTML=`<div class="magsc">${e.score}<small>点</small></div>`+
+    pageHTML({info:infoOfEntry(e),cred:credits(e.sel),head:headText(e.concept||{}),svg,copy:Array.isArray(e.copy)&&e.copy.length===2&&e.copy.every(x=>typeof x==="string")?e.copy:null,model:e.model&&e.model.name&&e.model.name.display});
   $("mag").classList.add("on");
 }
 const closeMag=()=>$("mag").classList.remove("on");
@@ -7078,7 +7397,8 @@ $("goHow").onclick=()=>{gen++;go("howto");};
 $("goAlbum").onclick=async()=>{
   const al=loadAlbum(); go("album"); const ag=++gen;
   if(!al.length){$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1">まだありません</div>`;return;}
-  $("grid").innerHTML=al.map((e,k)=>`<button class="thumb" data-k="${k}"><div id="th${k}"></div>${e.season}号・${e.theme}<br>${e.score}点</button>`).join("");
+  $("grid").innerHTML=al.map((e,k)=>{ const c=MAG_CLS[e.mag||"STYLE NOTE"]||"p-note";
+    return `<button class="thumb tm-${c}" data-k="${k}"><span class="tm-name">${escH(e.mag||"STYLE NOTE")}</span><div id="th${k}"></div><span class="tm-meta">${e.season}号・${e.theme}</span><span class="tm-sc">${e.score}</span></button>`; }).join("");
   $("grid").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>openMag(al[+b.dataset.k]));
   // サムネイルは画面に入ったものから順に描く（全部を一度に描くと、件数が増えるほど重くなる：2026-12-16）
   const queue=[]; let running=false;
