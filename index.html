@@ -70,14 +70,15 @@
   @keyframes pressd{0%{transform:rotate(-2deg) scale(1.18);opacity:.4}60%{transform:rotate(-2deg) scale(.96);opacity:1}100%{transform:rotate(-2deg) scale(1)}}
   .done:not(:disabled):active{transform:rotate(-2deg) scale(.95)}
   /* 特集の発表（号の表紙） */
+  #brief{position:relative}
   .cover{position:relative;cursor:pointer;background:var(--card);border:1px solid var(--ink);box-shadow:0 6px 14px rgba(20,22,24,.12);padding:18px 18px 16px;margin:16px 0;min-height:60vh;display:flex;flex-direction:column}
   .cover .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
-  .cover .mast b{font-size:28px;letter-spacing:.04em;font-weight:500;font-family:"Bodoni Moda",Georgia,serif}
+  .cover .mast b{font-size:min(28px,7.4vw);letter-spacing:.04em;font-weight:500;font-family:"Bodoni Moda",Georgia,serif}
   .cover .iss{margin-top:10px;font-size:14px}
   .cover .iss b{border:1px solid var(--ink);border-radius:var(--r);padding:2px 12px;margin-right:8px}
   .cover .feat{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
   .cover .feat small{letter-spacing:.4em;font-size:13px}
-  .cover .feat div{font-size:60px;line-height:1.1;letter-spacing:.06em;font-family:"Shippori Mincho B1",serif;font-weight:700}
+  .cover .feat div{font-size:min(60px,calc((100vw - 80px) / 4.4));white-space:nowrap;line-height:1.1;letter-spacing:.06em;font-family:"Shippori Mincho B1",serif;font-weight:700}
   .cover .note{border-top:1px solid var(--ink);padding-top:10px;font-size:13px;padding-right:96px}
   /* 右下の角が折れていて、そこを押すとめくれる。角はときどき少し持ち上がる */
   .turn{position:absolute;right:-1px;bottom:-1px;display:flex;align-items:flex-end;gap:8px;border:none;background:none;padding:0;min-height:64px;color:var(--accent)}
@@ -162,6 +163,7 @@
   .brk.on{border-style:solid;border-color:var(--ink)}
   .brk.cur{border:1.5px solid var(--accent);border-left:none}
   .ld.r.wp{left:calc(50% + 38px)}
+  .ld.r.acc{left:calc(50% + 58px)} .ld.r.acc::before{display:none}   /* 小物は線だけ（体につなげない） */
   .ld{position:absolute;height:0;border-top:1px solid var(--ink);pointer-events:none}
   .ld.l{left:14px;right:calc(50% + 24px)} .ld.r{left:calc(50% + 24px);right:14px}
   .ld.opt{border-top-style:dashed;border-color:var(--muted)}
@@ -281,14 +283,15 @@
   #howto li::before{content:counter(h);font-family:"Bodoni Moda",Georgia,serif;font-size:22px;line-height:1.1;text-align:center}
   #howto li b{display:block;font-size:15px}
   #howto .last{font-size:13px;opacity:.75;line-height:1.7}
-  #mag{position:fixed;inset:0;background:rgba(20,22,24,.88);display:none;z-index:10;overflow:auto;padding:62px 14px 14px}
+  #mag{position:fixed;inset:0;background:rgba(20,22,24,.96);display:none;z-index:10;overflow:auto;padding:62px 6px 14px}
   #mag.on{display:block}
   #mag .pbar{border-bottom-color:rgba(246,238,226,.5)}
   #mag .magbar .big{color:#f6eee2;border-color:#f6eee2}
   .magx{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(246,238,226,.7);background:rgba(20,22,24,.6);z-index:11}
   .magx::before,.magx::after{content:"";position:absolute;left:12px;right:12px;top:21px;height:1.5px;background:#f6eee2;transform:rotate(45deg)}
   .magx::after{transform:rotate(-45deg)}
-  #mag .mpage{max-width:440px;margin:0 auto}
+  #mag .mpage{max-width:max(440px,min(760px,calc((100vh - 150px) * .74)));margin:0 auto}
+  #mag .pbar{max-width:max(440px,min(760px,calc((100vh - 150px) * .74)))!important}
   .magbar{max-width:440px;margin:10px auto 20px}
   /* カタログ（図鑑） */
   .zc{font-family:"Shippori Mincho B1",serif;font-size:15px;margin:20px 0 4px;padding-bottom:4px;letter-spacing:.1em;border-bottom:1px solid var(--ink)}
@@ -936,8 +939,11 @@ function render(m,i){
   const hemHW=()=>{ if(OUT.hemW) return OUT.hemW; const nums=(L[OUT.osil].match(/-?[\d.]+/g)||[]).map(Number); let hw=0;
     for(let k=0;k+1<nums.length;k+=2){ const x=nums[k],y=nums[k+1]; if(y>OUT.clipIn-40&&y<OUT.clipIn+20) hw=Math.max(hw,Math.abs(x-543)); } return hw||170; };
   let ccN=0; const coatClip=(str,topH,legs)=>{ if(!longCoat) return str; const k=`${i}_${++ccN}`, hw=hemHW()-14, y0=OUT.clipIn-4, d=legs?0:(1448-y0)*HEM_FLARE;
-    // パンツ（legs）は裾の下で広げも切りもしない（脚の形のまま。台形で切ると途中で途切れて見えた：2026-12-16）
-    const trap=legs?`M0 ${y0}H1086V1448H0Z`:`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+d} 1448L${543-hw-d} 1448Z`, cut=legs?"":`M${543-hw} ${y0}L${543-hw-d} 1448M${543+hw} ${y0}L${543+hw+d} 1448`;
+    // パンツ（legs）は、裾の角から外へ急な斜め（LEG_FLARE）で広げて切る。細いパンツはこの中に収まるので切れない。
+    //  ガウチョのように裾の幅より広いパンツは、コートの裾の角から斜めにのぞく（以前は裾の高さで水平に切れ、コートの横に四角くはみ出した：2026-12-16 利用者の報告）
+    const LEG_FLARE=0.9, dl=(1448-y0)*LEG_FLARE;
+    const trap=legs?`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+dl} 1448L${543-hw-dl} 1448Z`:`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+d} 1448L${543-hw-d} 1448Z`,
+      cut=legs?`M${543-hw} ${y0}L${543-hw-dl} 1448M${543+hw} ${y0}L${543+hw+dl} 1448`:`M${543-hw} ${y0}L${543-hw-d} 1448M${543+hw} ${y0}L${543+hw+d} 1448`;
     return `<defs><clipPath id="cc${k}">${L[OUT.osil]}${topH?`<rect x="0" y="0" width="1086" height="${topH}"/>`:""}<path d="${trap}"/></clipPath><mask id="ccm${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkg">${str.replace(/ id="/g,' id="q'+k).replace(/url\(#/g,"url(#q"+k)}</g></mask></defs><g clip-path="url(#cc${k})">${str}</g><g mask="url(#ccm${k})"><path d="${cut}" stroke="${LINE}" stroke-width="7" fill="none"/></g>`; };
   // コルセットのように腰を絞るトップス（DEF の clipB）：下に穿いたボトムスは、トップスの下の端より上ではトップスの外へ出さない
   //  切り口（裾の脇から斜め下へ）には、ボトムスがある所だけ外形の線を引く
@@ -6778,11 +6784,26 @@ $("goShow").onclick=()=>{
   S.no=loadAlbum().length+1;
   $("bMag").textContent=S.mag; $("pMag").textContent=S.mag; $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; $("bSeasonNote").textContent=rpick(SEASON_NOTE[S.season]||[""]); $("bTheme").textContent=S.theme;
   checkReady(); go("brief");   // 前の号のボタンの状態を残さない
+  prepCover();
 };
+// 表紙を、めくった後に出る誌面の枠と同じ位置・同じ大きさに置く（めくっても形が変わらない：2026-12-16）
+//  誌面の画面を見えないまま一度並べて、枠の位置を測る
+async function prepCover(){ const g=gen; const cv=document.querySelector("#brief .cover"); cv.style.visibility="hidden";
+  if(!S.face) S.face=await faceSVG(S.model); if(g!==gen) return;
+  $("pSeason").textContent=S.season+"号"; $("pTheme").textContent=S.theme; drawPage(); fitCover(); cv.style.visibility=""; }
+function fitCover(){ const pg=$("page"), br=$("brief"), cv=br.querySelector(".cover"); if(!br.classList.contains("on")||!$("pageBox").firstElementChild) return;
+  pg.style.cssText="visibility:hidden;position:absolute;left:0;right:0;top:0"; pg.classList.add("on");
+  const pb=$("pageBox").firstElementChild.getBoundingClientRect(), pr=pg.getBoundingClientRect();
+  pg.classList.remove("on"); pg.style.cssText="";
+  const brr=br.getBoundingClientRect();
+  Object.assign(cv.style,{position:"absolute",margin:"0",minHeight:"0",top:(pb.top-pr.top)+"px",left:(pb.left-pr.left+pr.left-brr.left)+"px",width:pb.width+"px",height:pb.height+"px"});
+  br.style.minHeight=(pb.top-pr.top+pb.height+90)+"px"; $("briefBack").style.marginTop=(pb.top-pr.top+pb.height+10)+"px"; }
+addEventListener("resize",()=>fitCover());
 $("briefBack").onclick=()=>{gen++;go("title");};
 let flipping=false;
 $("goPage").onclick=async(ev)=>{ if(ev) ev.stopPropagation(); if(flipping) return; flipping=true;
   if(!S.face) S.face=await faceSVG(S.model); $("pSeason").textContent=S.season+"号"; $("pTheme").textContent=S.theme; drawPage();
+  $("briefBack").style.marginTop=""; $("brief").style.minHeight="";
   const cv=document.querySelector("#brief .cover"), r=cv.getBoundingClientRect(), still=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(still){ go("page"); flipping=false; return; }
   // 表紙の写しを同じ場所に置き、下の画面を誌面に替えてから、写しをめくって見せる
@@ -6840,9 +6861,7 @@ function drawPage(){
   $("pHint").textContent=firstTime()?(cOK?"このページに見出しをつけよう":"モデルに着せる服を選ぼう"):"";
   if($("pSlot")) $("pSlot").onclick=cOK?openCloset:irisOut;
   if($("hSlot")) $("hSlot").onclick=openHeadline;
-  // 最初は服を選ぶ以外にすることがないので、少し待って衣装部屋へ進む（写真の枠を押せばすぐ進む。見出しは自動では進めない）
-  if(!cOK){ const d=firstTime()?6000:4500, cur=S; $("pageBtns").innerHTML=`<div class="bar" style="--d:${d}ms"><i></i></div>`;
-    autoT=setTimeout(()=>{ if(S===cur&&!clothesReady()&&$("page").classList.contains("on")) irisOut(); },d); }
+  // 時間では進まない。写真の枠（pSlot）を押すと、顔を中心に閉じて衣装部屋へ（2026-12-16）
   checkReady();
 }
 
@@ -6889,7 +6908,7 @@ function drawMap(){
     const ok=set(c)&&catDone(c), opt=OPTIONAL.includes(c)||c==="ワンピース", rt=RT.includes(c), cur=c===curTab;
     const need=!ok&&!opt&&!off(c);   // 先に進むのに要る、まだの部位
     // 小物は線を引かない（図の上の点で示す）
-    return (`<div class="ld ${rt?"r":"l"}${c==="ワンピース"?" wp":""}${opt&&!ok?" opt":""}${cur?" cur":""}${need?" need":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`)+
+    return (`<div class="ld ${rt?"r":"l"}${c==="ワンピース"?" wp":""}${c==="小物"?" acc":""}${opt&&!ok?" opt":""}${cur?" cur":""}${need?" need":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`)+
       `<button class="part${rt?" rt":""}${need?" need":""}${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${cur?" cur":""}" data-t="${c}" style="top:${Y[c]-24}px;${rt?"right:14px":"left:14px"}"><span class="pl"><u>▸</u>${lab[c]}${ok?"<b>✓</b>":""}</span><span class="pi">${pick(c)}</span></button>`;}).join("")+
     // 体の図そのものも押せる（頭・胴・腰から下・足）。ワンピースを着ていれば胴と腰から下はワンピース
     [["髪型",52,58],["トップス",110,50],["ボトムス",160,60],["靴",220,34]].map(([c,y,h])=>{const t=(c==="トップス"||c==="ボトムス")&&s.ワンピース?"ワンピース":c;
