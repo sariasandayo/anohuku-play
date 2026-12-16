@@ -941,7 +941,7 @@ function render(m,i){
   let ccN=0; const coatClip=(str,topH,legs)=>{ if(!longCoat) return str; const k=`${i}_${++ccN}`, hw=hemHW()-14, y0=OUT.clipIn-4, d=legs?0:(1448-y0)*HEM_FLARE;
     // パンツ（legs）は、裾の角から外へ急な斜め（LEG_FLARE）で広げて切る。細いパンツはこの中に収まるので切れない。
     //  ガウチョのように裾の幅より広いパンツは、コートの裾の角から斜めにのぞく（以前は裾の高さで水平に切れ、コートの横に四角くはみ出した：2026-12-16 利用者の報告）
-    const LEG_FLARE=0.9, dl=(1448-y0)*LEG_FLARE;
+    const LEG_FLARE=0.28, dl=(1448-y0)*LEG_FLARE;
     const trap=legs?`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+dl} 1448L${543-hw-dl} 1448Z`:`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+d} 1448L${543-hw-d} 1448Z`,
       cut=legs?`M${543-hw} ${y0}L${543-hw-dl} 1448M${543+hw} ${y0}L${543+hw+dl} 1448`:`M${543-hw} ${y0}L${543-hw-d} 1448M${543+hw} ${y0}L${543+hw+d} 1448`;
     return `<defs><clipPath id="cc${k}">${L[OUT.osil]}${topH?`<rect x="0" y="0" width="1086" height="${topH}"/>`:""}<path d="${trap}"/></clipPath><mask id="ccm${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkg">${str.replace(/ id="/g,' id="q'+k).replace(/url\(#/g,"url(#q"+k)}</g></mask></defs><g clip-path="url(#cc${k})">${str}</g><g mask="url(#ccm${k})"><path d="${cut}" stroke="${LINE}" stroke-width="7" fill="none"/></g>`; };
