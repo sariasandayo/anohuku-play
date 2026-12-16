@@ -50,7 +50,9 @@
   .tr.main{min-height:64px;padding-top:16px}
   .tr.main .serif{font-size:25px;font-weight:700;letter-spacing:.08em}
   .tr.main .lat{font-size:21px;color:var(--accent)}
-  .tr:active{background:var(--photo)}
+  .tr::after{content:"›";font-size:20px;line-height:1;color:var(--muted);margin-left:2px;align-self:center}
+  .tr.main::after{color:var(--accent);font-size:24px}
+  .tr:active{background:var(--photo);box-shadow:inset 0 -2px 0 var(--accent)}
   /* 入稿の判子 */
   .hdock{display:flex;justify-content:space-between;align-items:flex-end;max-width:560px;margin:0 auto;padding-top:28px}
   .seal{width:96px;height:96px;border-radius:50%;border:3px solid var(--accent);background:rgba(200,50,42,.04);color:var(--accent);box-shadow:inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--accent);transform:rotate(-8deg);display:flex;align-items:center;justify-content:center;flex:none}
@@ -148,6 +150,11 @@
   .map .part.opt .pl,.map .part:not(.ok) .pl{color:var(--muted)}
   .map .part.cur .pl{color:var(--accent);font-weight:700}
   .map .part.off{opacity:.45}
+  .map .part .pl u{text-decoration:none;font-size:9px;margin-right:3px;color:var(--muted);vertical-align:2px}
+  .map .part.cur .pl u{color:var(--accent)}
+  .map .part .pl em{font-style:normal;color:var(--accent);font-weight:700;margin-left:3px}
+  .map .hit{position:absolute;left:50%;width:96px;margin-left:-48px;border:none;background:none;padding:0;z-index:2}
+  .map .hit:active{background:rgba(200,50,42,.08)}
   .map .part:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   /* 背の低い画面（横向きなど）：図は上に流し、一覧の見出しだけ上に残す */
   @media (max-height:600px){ .map{position:relative} .ltool{top:0} .lh{scroll-margin-top:60px} }
@@ -168,6 +175,7 @@
   .row{display:flex;flex-wrap:wrap;gap:5px}
   .chip{border:none;background:transparent no-repeat center/100% 100%;border-radius:0;min-height:44px;padding:5px 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px}
   .chip.on{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M5 17 C6 4, 94 2, 96 14 C98 26, 16 29, 7 21 C3 17, 12 7, 34 5' fill='none' stroke='%23c8322a' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");font-weight:700}
+  .chip:not(.on):not(:disabled){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cellipse cx='50' cy='15' rx='47' ry='12.5' fill='none' stroke='%23a9aeac' stroke-width='1' stroke-dasharray='3 3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
   .chip:disabled{color:var(--faint)}
   .chip i{width:12px;height:12px;border-radius:50%;border:1px solid var(--ink);display:inline-block}
   .dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--paper) 30%);padding:18px 14px calc(12px + env(safe-area-inset-bottom));z-index:5}
@@ -6805,7 +6813,10 @@ function drawMap(){
   $("map").innerHTML=`<div class="who"><div class="face mface">${S.face||""}</div><span><b>${S.model.name.display}</b><small>${S.model.cm}cm</small></span></div><div class="sil">${silSVG(s)}</div>`+MAP_ORDER.map(c=>{
     const ok=set(c)&&catDone(c), opt=OPTIONAL.includes(c)||c==="ワンピース", rt=RT.includes(c), cur=c===curTab;
     return `<div class="ld ${rt?"r":"l"}${opt&&!ok?" opt":""}${cur?" cur":""}" style="top:${Y[c]}px;color:${cur?"var(--accent)":"var(--ink)"}"></div>`+
-      `<button class="part${rt?" rt":""}${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${cur?" cur":""}" data-t="${c}" style="top:${Y[c]-24}px;${rt?"right:14px":"left:14px"}"><span class="pl">${lab[c]}${ok?"<b>✓</b>":""}</span><span class="pi">${pick(c)}</span></button>`;}).join("");
+      `<button class="part${rt?" rt":""}${ok?" ok":""}${opt&&!ok?" opt":""}${off(c)?" off":""}${cur?" cur":""}" data-t="${c}" style="top:${Y[c]-24}px;${rt?"right:14px":"left:14px"}"><span class="pl"><u>▸</u>${lab[c]}${ok?"<b>✓</b>":(!opt&&!off(c)?"<em>？</em>":"")}</span><span class="pi">${pick(c)}</span></button>`;}).join("")+
+    // 体の図そのものも押せる（頭・胴・腰から下・足）。ワンピースを着ていれば胴と腰から下はワンピース
+    [["髪型",36,58],["トップス",94,50],["ボトムス",144,60],["靴",204,34]].map(([c,y,h])=>{const t=(c==="トップス"||c==="ボトムス")&&s.ワンピース?"ワンピース":c;
+      return `<button class="hit" data-t="${t}" tabindex="-1" aria-hidden="true" style="top:${y}px;height:${h}px"></button>`;}).join("");
   const need=["髪型",...(s.ワンピース?["ワンピース"]:["トップス","ボトムス"]),"靴"].filter(c=>!(set(c)&&catDone(c)));
   if($("sLeft")) $("sLeft").textContent=need.length?"あと："+need.join("・"):"そろいました";
   $("map").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{curTab=b.dataset.t;refresh();window.scrollTo(0,0);});
