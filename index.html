@@ -277,6 +277,23 @@
   .mz-credit li .mz-sep{padding:0}
   .mz-p-bouton .mz-copy2{top:2.8em}
   .mz-fw{position:relative}
+  /* ---- クレジット（続けて組む。2026-12-16） ---- */
+  .mz-credit.mz-run{margin-top:.9em;flex:none;width:auto}
+  .mz-credit.mz-run h3{margin-bottom:.35em}
+  .mz-credit.mz-run p{margin:0;font-size:.74em;line-height:1.8;text-align:left;letter-spacing:.02em}
+  .mz-ci{white-space:nowrap}
+  .mz-ci small{font-size:.86em;opacity:.68;margin-left:.35em}
+  .mz-ci:not(:last-child)::after{content:"／";opacity:.4;margin:0 .45em 0 .4em}
+  .mz-cm{font-weight:700}
+  .mz-credit.mz-run .mz-empty i{display:block;height:1.8em;border-bottom:1px dashed currentColor;opacity:.35}
+  /* 写真の横が空いたので、写真を大きく（中央） */
+  .mz-p-note .mz-row,.mz-p-bouton .mz-row,.mz-p-couture .mz-row{justify-content:center}
+  .mz-p-note .mz-photo{width:68%}
+  .mz-p-bouton .mz-photo{width:66%}
+  .mz-p-couture .mz-photo{width:66%}
+  .mz-p-button .mz-photo{width:58%}
+  .mz-p-button .mz-credit.mz-run p,.mz-p-bouton .mz-credit.mz-run p{text-align:center}
+  .mz-p-cuff .mz-credit.mz-run{border-top:1px solid #3a3d45;padding-top:.6em}
   .mz-copy2h{font-family:"Shippori Mincho B1",serif;font-size:.86em;line-height:1.7;margin:.5em 0 0}
   .mz-credit li.mz-model .mz-h{white-space:nowrap}
   /* タイトルの目次：点線と頁番号。行全体が押せる */
@@ -7143,7 +7160,7 @@ function pageHTML(o){
   if(o.svg){ // 2文目は写真に縦書きで重ねる。縦長の枠では1列（14字まで）だけ：2列にすると全身像が半分隠れる。
     //  横長の枠（OURLET）は「、」の後で改行して2列まで。収まらないときは写真の下に横書き
     //  1列に入る字数は枠の高さで決まる（誌ごとに測った値）
-    const FIT={"p-note":9,"p-button":9,"p-cuff":12,"p-bouton":10,"p-ourlet":11,"p-couture":11}[cls]||10;
+    const FIT={"p-note":14,"p-button":13,"p-cuff":12,"p-bouton":15,"p-ourlet":11,"p-couture":14}[cls]||10;
     const cap=o.copy?o.copy[1]:"", segs=cap?cap.split(/(?<=、)/):[], wide=cls==="p-ourlet", one=cap&&cap.length<=FIT, v=one||(wide&&cap&&segs.length<=2&&segs.every(t=>t.length<=FIT));
     inner=o.svg+(v?`<p class="mz-copy2" style="margin:0">${(one?[cap]:segs).map(escH).join("<br>")}</p>`:"");
     if(cap&&!v) below=`<p class="mz-copy2h">${escH(cap)}</p>`; }
@@ -7151,20 +7168,18 @@ function pageHTML(o){
   else inner=`<button class="mz-slot blink" id="pSlot"><span><span class="mz-plus">＋</span> 服を選ぶ</span></button>`;
   const photo=`<div class="mz-photo${o.dev?" dev":""}"><div class="mz-fw">${deco}<div class="mz-frame">${inner}</div></div>${below}</div>`;   // テープ・チョークの印は枠（mz-fw）に付ける（下に横書きのコピーが来ても枠の角に残る）
   // クレジット
-  let items, more="";
-  if(o.cred&&o.cred.length) items=o.cred.map(t=>{ const x=escH(t).replace(/／/g,'<span class="mz-sep">／</span>'); return cls==="p-couture"?`<li><span>${x}</span><span class="mz-dots"></span></li>`:`<li>${x}</li>`; });
-  // 写真の横に縦一列で並べる誌は、7行を超えた分を写真の下に2段組みで続ける（小物が多いと写真よりずっと長くなるので）
-  if(Array.isArray(items)){ const side=["p-note","p-cuff","p-bouton","p-couture"].includes(cls), lim=o.model?6:7;
-    if(side&&items.length>lim){ more=`<div class="mz-credit mz-more"><ul>${items.slice(lim).join("")}</ul></div>`; items=items.slice(0,lim); }
-    items=(o.model?`<li class="mz-model"><span>モデル：${escH(o.model)}</span>${I.cm?`<span class="mz-h">${I.cm}cm</span>`:""}</li>`:"")+items.join(""); }
-  const credit=`<div class="mz-credit"><h3>CREDIT</h3><ul${items?"":' class="mz-empty"'}>${items||"<li></li><li></li><li></li><li></li>"}</ul></div>`;
+  // クレジット：雑誌の欄外のように、写真の下に小さな字で続けて組む（2026-12-16）。
+  //  1項目（「アイテム名 生地・色」）の途中では折り返さず、項目と項目の間でだけ改行する
+  const ci=(n,a)=>`<span class="mz-ci">${escH(n)}${a?`<small>${escH(a)}</small>`:""}</span>`;
+  const items=o.cred&&o.cred.length?(o.model?`<span class="mz-ci mz-cm">モデル ${escH(o.model)}${I.cm?`<small>${I.cm}cm</small>`:""}</span>`:"")+o.cred.map(t=>{ const [n,...a]=t.split("／"); return ci(n,a.join("・")); }).join(""):"";
+  const credit=`<div class="mz-credit mz-run"><h3>CREDIT</h3>${items?`<p>${items}</p>`:'<p class="mz-empty"><i></i><i></i></p>'}</div>`, more="";
   const folio=`<div class="mz-folio"><span class="mz-season-word">${I.word||""}</span><span>p.${I.no||1}</span></div>`;
   let body, extra="";
-  if(cls==="p-cuff") body=mast+`<div class="mz-row">${photo}<div class="mz-leftcol">${head}${credit}</div></div>`+more+folio;
+  if(cls==="p-cuff") body=mast+`<div class="mz-row">${photo}<div class="mz-leftcol">${head}</div></div>`+credit+folio;
   else if(cls==="p-ourlet") body=`<div class="mz-band">${mast}</div><div class="mz-body">${head}${photo}${credit}</div>`+folio;
   else { if(cls==="p-note") extra='<span class="mz-holes" aria-hidden="true"></span>';
     if(cls==="p-couture") extra='<span class="mz-tape-measure" aria-hidden="true">'+[10,30,50,70,90].map((n,i)=>`<span style="top:${12+i*19}%">${n}</span>`).join("")+'</span>';
-    body=mast+(cls==="p-button"?mzButtonMotif():cls==="p-bouton"?mzSprig():"")+head+`<div class="mz-row">${photo}${credit}</div>`+more+folio; }
+    body=mast+(cls==="p-button"?mzButtonMotif():cls==="p-bouton"?mzSprig():"")+head+`<div class="mz-row">${photo}</div>`+credit+folio; }
   return `<div class="mzw"><div class="mz-page mz-${cls}">${extra}<div class="mz-inner">${body}</div></div></div>`;
 }
 let autoT=null;
