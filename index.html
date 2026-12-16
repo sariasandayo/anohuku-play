@@ -133,6 +133,12 @@
   .thumb svg{width:100%;height:auto;display:block}
   .thumb>div{aspect-ratio:1086/1448}
   .empty{text-align:center;opacity:.5;padding:40px 0}
+  #title .howbtn{display:block;margin:10px auto 0;font-size:14px;text-decoration:underline;opacity:.75}
+  #howto ol{list-style:none;padding:0;margin:8px 0 16px;counter-reset:h}
+  #howto li{counter-increment:h;display:grid;grid-template-columns:30px 1fr;gap:8px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.12);font-size:14px;line-height:1.7}
+  #howto li::before{content:counter(h);font-family:serif;font-size:22px;line-height:1.1;text-align:center}
+  #howto li b{display:block;font-size:15px}
+  #howto .last{font-size:13px;opacity:.75;line-height:1.7}
   #mag{position:fixed;inset:0;background:rgba(40,30,28,.85);display:none;z-index:10;overflow:auto;padding:14px}
   #mag.on{display:block}
   #mag .mpage{max-width:440px;margin:0 auto}
@@ -152,10 +158,10 @@
 
 <section class="scr on" id="title">
   <h1 class="serif">あの日見た服の名前を<br>僕達はまだ知らない。</h1>
-  <div class="sub">試作版</div>
   <div id="titleModel"></div>
   <button class="big main" id="goShow">はじめる</button>
   <div class="pair"><button class="big" id="goAlbum">バックナンバー</button><button class="big" id="goZukan">カタログ</button></div>
+  <button class="back howbtn" id="goHow">あそび方</button>
 </section>
 
 <section class="scr" id="brief">
@@ -163,7 +169,7 @@
     <div class="mast"><b>STYLE NOTE</b><span id="bNo"></span></div>
     <div class="iss"><b id="bSeason"></b><span id="bSeasonNote"></span></div>
     <div class="feat serif"><small>特集</small><div id="bTheme"></div></div>
-    <div class="note">編集長より：今号の1ページは、あなたに任せます。</div>
+    <div class="note">編集長より：今号の1ページを任せます。</div>
   </div>
   <button class="big main" id="goPage">ページを開く</button>
   <button class="back" id="briefBack">← タイトル</button>
@@ -182,7 +188,7 @@
 
 
 <section class="scr" id="style">
-  <div class="head"><span>衣装部屋　<span id="sTheme"></span></span></div>
+  <div class="head"><span id="sTheme"></span></div>
   <div class="closet"><div class="map" id="map"></div><div class="list" id="panel"></div></div>
   <div class="dock"><button class="big main" id="toPage" disabled>この服で決める</button></div>
 </section>
@@ -195,6 +201,17 @@
   <div class="dock"><div class="pair" style="max-width:532px;margin:0 auto"><button class="big" id="hBack">服を選び直す</button><button class="big main" id="goReveal" disabled>入稿する</button></div></div>
 </section>
 
+
+<section class="scr" id="howto">
+  <button class="back" data-go="title">← タイトル</button>
+  <ol>
+    <li><div><b>特集が届く</b>季節と特集のテーマが決まります。</div></li>
+    <li><div><b>名前だけで服を選ぶ</b>服の見た目は分かりません。名前から思い浮かべて、モデルに着せる服を選びます。</div></li>
+    <li><div><b>見出しをつける</b>印象・年代・系統の3つの言葉で、このページの見出しを決めます。</div></li>
+    <li><div><b>入稿する</b>誌面が刷り上がり、はじめて全身が見えます。読者と編集長の反響と点数が届きます。</div></li>
+  </ol>
+  <div class="last">一度着た服は、カタログに記録されます。</div>
+</section>
 
 <section class="scr" id="album">
   <button class="back" data-go="title">← タイトル</button>
@@ -6435,6 +6452,8 @@ function impressionScore(imp,sel,items){
 }
 // 系統・年代：加重平均（満点3）を、狙って選べば届く程度の値で割って0〜1にする
 const NORM={sty:0.75,era:0.72,imp:0.9};
+// 各項目の満点（ここを変えれば採点と「採点の内訳」の表示が変わる。特集は見出しの言葉1つにつき ◎theme・○theme/2）
+const SCORE_MAX={imp:42,sty:26,era:26,theme:2};
 function axisScore(items,key,word){
   const W=items.reduce((a,b)=>a+b.w,0)||1;
   const raw=items.reduce((a,b)=>a+((b[key][word]||0)/3)*b.w,0)/W;
@@ -6445,7 +6464,7 @@ function judge(show,sel,concept){
   const items=itemScores(sel);
   const st=axisScore(items,"s",concept.sty), er=axisScore(items,"e",concept.era);
   const im=impressionScore(concept.imp,sel,items); const imv=clamp01(im.v/NORM.imp);
-  const th=["era","sty","imp"].reduce((a,k)=>a+wordRank(show.theme,k,concept[k]),0);
+  const th=Math.round(["era","sty","imp"].reduce((a,k)=>a+wordRank(show.theme,k,concept[k]),0)*SCORE_MAX.theme/2);
   // 暖かさ：着ているものすべて（髪型を除く）と材質の合計を、季節の範囲と比べる
   const heat=items.filter(x=>x.cat!=="髪型").reduce((a,x)=>a+(GD[x.name].h||0),0)+items.filter(x=>MAT_CATS.includes(x.cat)).reduce((a,x)=>{const mt=matOf(sel,x.cat);return a+(mt&&MATD[mt]?(MATD[mt].h||0):0)},0);
   const [hlo,hhi]=HEAT[show.season]||[0,99];
@@ -6455,8 +6474,8 @@ function judge(show,sel,concept){
   const noCoat=show.season==="冬"&&!(sel.アウター&&sel.アウター!=="なし");
   // 寒そう（暖かさが足りない）と上着なしは二重に引かない：寒そうなときは大きい方だけ
   let pen=-heatPen; if(noCoat) pen=heatOff<0?Math.max(pen,WINTER_NOCOAT):pen+WINTER_NOCOAT;
-  const score=Math.max(0,Math.round(imv*42+st.v*26+er.v*26+th-pen));
-  const parts={imp:Math.round(imv*42),sty:Math.round(st.v*26),era:Math.round(er.v*26),theme:th,pen:Math.round(pen)};   // 反響の「採点の内訳」用
+  const score=Math.max(0,Math.round(imv*SCORE_MAX.imp+st.v*SCORE_MAX.sty+er.v*SCORE_MAX.era+th-pen));
+  const parts={imp:Math.round(imv*SCORE_MAX.imp),sty:Math.round(st.v*SCORE_MAX.sty),era:Math.round(er.v*SCORE_MAX.era),theme:th,pen:Math.round(pen)};   // 反響の「採点の内訳」用
   return {score,parts,imp:imv,sty:st.v,era:er.v,theme:th,sil:im.sil,f:im.f,mv:im.mv,over:im.over,bestSty:st.best,bestEra:er.best,combos:combosOf(sel,items,im.sil),heat,heatOff,noCoat,season:show.season};
 }
 // 審査員のコメント（点数より先に見せる）
@@ -6477,8 +6496,11 @@ function comments(concept,r){
 }
 // 見出しに使える言葉：特集に関係なく全部（服を選んだあとに名付けるので、どんな服にも合う言葉が選べるように：2026-12-16）
 function allWords(slot){return Object.keys(LBL[slot]);}
-// 反響：読者（人によって割れる、季節や盛り具合のひと言）と編集長（筋・決め手・特集に合う言葉）。文言は仮
-const READERS=["会社員・28歳","大学生・20歳","古着屋の店主","高校生","デザイナー・31歳","書店員・42歳","カメラマン・26歳","看護師・30歳","喫茶店の店長","美容師・24歳"];
+// 反響：読者（名のない読者のアンケート。年代だけ載せる）と編集長（冷淡。良い点は具体的に褒める）。2026-12-16 文言の整理
+const READER_AGES=["10代","20代","20代","20代","30代","30代","40代","50代"];
+const READER_SUM={hi:["このページ、切り抜いて取っておきます。","今号でいちばん好きなページでした。","すぐに真似したいです。","ずっと見ていられます。"],
+  mid:["真似してみたいところがありました。","部分的に参考にしたいです。","好きなところと、そうでもないところがありました。","普段の服にも取り入れられそうです。"],
+  lo:["うーん、私にはまだ早いかも。","正直、よくわかりませんでした。","好みが分かれそうです。","どう着ればいいのか迷います。"]};
 function reactions(show,concept,r){
   const lv=v=>v>=0.8?2:v>=0.5?1:0;
   const im=IMP_N[concept.imp], sy=LBL.sty[concept.sty], er=ERA_N[concept.era]||concept.era;
@@ -6487,15 +6509,24 @@ function reactions(show,concept,r){
   if(r.noCoat) rd.push(`${show.season}なのに上着なし？見ていて寒い…`);
   else if(r.heatOff<0) rd.push(`${show.season}にしては、ちょっと寒そうかも。`);
   else if(r.heatOff>0) rd.push(`${show.season}にしては、ちょっと暑そう。`);
-  if(r.mv<0.5) rd.push(r.over?"ちょっと盛りすぎ？目が忙しい。":"もうひと飾りあってもよかったな。");
-  rd.push(r.score>=80?"このページ、切り抜いて取っておきます。":r.score>=55?"真似してみたいところがありました。":"うーん、私にはまだ早いかも。");
-  const who=shuffle(READERS);
+  if(r.mv<0.5) rd.push(r.over?"ちょっと盛りすぎ？情報量が多い。":"物足りない感がある。");
+  rd.push(rpick(READER_SUM[r.score>=80?"hi":r.score>=55?"mid":"lo"]));
   const ed=[];
-  ed.push([`${sy}の筋が通っている`+(r.bestSty?`。${r.bestSty}が効いた`:"")+"。",`${sy}らしさが少し見える。`,`これを${sy}とは読めなかった。`][2-lv(r.sty)]);
-  ed.push([`${er}の空気をまとっている`+(r.bestEra&&r.bestEra!==r.bestSty?`。${r.bestEra}が決め手`:"")+"。",`${er}の香りがする。`,`${er}には見えにくい。`][2-lv(r.era)]);
-  ed.push(r.theme>=5?"見出しの言葉選びは、特集にぴったりだ。":r.theme>=3?"見出しは、特集の筋に沿っている。":"見出しは、特集から少し離れた。");
-  return {readers:rd.slice(0,3).map((t,k)=>({t,who:who[k]})),editor:ed,stamps:(r.combos||[]).slice()};
+  ed.push([`${sy}が前面に出ている。`+(r.bestSty?`${r.bestSty}がいいね。`:""),`${sy}らしさが少し見える。`,`これは${sy}とは言えないな。`][2-lv(r.sty)]);
+  ed.push([`${er}の空気をまとっている。`+(r.bestEra&&r.bestEra!==r.bestSty?`${r.bestEra}が決め手。`:""),`${er}の香りがする。`,`あまり${er}には見えない。`][2-lv(r.era)]);
+  const tm=3*SCORE_MAX.theme; ed.push(r.theme>=tm*5/6?"特集にぴったりなワードチョイス。":r.theme>=tm/2?"特集の筋に沿った言葉選びだ。":"特集とは合ってないな。");
+  return {readers:rd.slice(0,3).map(t=>({t,who:rpick(READER_AGES)})),editor:ed,stamps:(r.combos||[]).slice()};
 }
+// モデルの型：服を選ぶ前の欄外のひと言。名前ごとに型が決まる（同じ名前のモデルはいつも同じ口調）。「名前だけで選ぶ」ことを匂わせる
+const MODEL_TYPES=[
+  "最高のコーディネートをお願いね。あなたの類いまれな知識で。",
+  "よろしくね。服は名前で選ぶんでしょ？名前に詳しい人なら安心だ。",
+  "……名前だけで、いい。任せる。",
+  "よろしくお願いいたします。お洋服のお名前、たくさんご存じなのでしょうね。",
+  "はじめまして！服の名前、ぜんぜんわからないので全部おまかせします！",
+  "名前しか知らない服で、私を飾るつもり？……いいわ、受けて立つ。"];
+function modelType(name){const t=(name&&(name.display||name))||""; let h=0; for(const c of t) h=(h*31+c.codePointAt(0))>>>0; return h%MODEL_TYPES.length;}
+function modelLine(name){return MODEL_TYPES[modelType(name)];}
 function poseFor(score){return score>=85?"両手ピース":score>=70?"片手パー":score>=55?"片手ピース":score>=40?"両手グー":"両手下ろす";}
 function mouthFor(score){return score>=70?"open":score>=40?"smile":"flat";}
 
@@ -6506,7 +6537,8 @@ const CATS5=["髪型","トップス","アウター","ボトムス","ワンピー
 const MAP_ORDER=["髪型","トップス","ワンピース","アウター","ボトムス","靴","小物"];   // 体の見本の並び（上から）
 const OPTIONAL=["アウター","小物"];
 const SLOTS=[["imp","印象"],["era","年代"],["sty","系統"]];
-const SEASON_NOTE={春:"花と芽ぶきの季節",夏:"陽ざしの季節",秋:"実りと枯れ葉の季節",冬:"凍える季節"};
+// 表紙の季節の添え書き（号ごとに1つ選ぶ）
+const SEASON_NOTE={春:["花と芽ぶきの季節","風がほどける季節","新しい靴をおろす季節","桜を待つ季節"],夏:["陽ざしの季節","夕立と蝉の季節","素肌に風を通す季節","夜の短い季節"],秋:["実りと枯れ葉の季節","衣替えの季節","月のきれいな季節","重ね着のはじまる季節"],冬:["凍える季節","吐く息の白い季節","灯りの恋しい季節","コートの季節"]};
 let S=null;   // 今回の号
 let curTab="髪型", uid=0;
 function go(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0);}
@@ -6562,7 +6594,7 @@ $("goShow").onclick=()=>{
   gen++; busy=false; S=newShow(); S.model=freshModel(); S.model.name=nextModelName(); S.concept={era:null,sty:null,imp:null};
   S.sel={髪型:null,トップス:null,アウター:null,ボトムス:null,ワンピース:null,靴:null,小物:[],材質:{},髪色:null,色:{},色小物:{}};
   S.no=loadAlbum().length+1;
-  $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; $("bSeasonNote").textContent=SEASON_NOTE[S.season]||""; $("bTheme").textContent=S.theme;
+  $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; $("bSeasonNote").textContent=rpick(SEASON_NOTE[S.season]||[""]); $("bTheme").textContent=S.theme;
   checkReady(); go("brief");   // 前の号のボタンの状態を残さない
 };
 $("briefBack").onclick=()=>{gen++;go("title");};
@@ -6587,7 +6619,7 @@ function pageHTML(o){
   const hs=o.head?`<div class="hslot set serif">${o.head}</div>`:`<button class="hslot${o.headActive?" active blink":""}" id="hSlot"${o.headActive?"":" disabled"}><span class="serif">見出し</span>${o.headActive?`<span class="go">見出しをつける</span>`:""}</button>`;
   let ph;
   if(o.svg) ph=`<div class="photo done${o.dev?" dev":""}">${o.svg}</div>`;
-  else if(o.shot) ph=`<button class="photo shot" id="pSlot"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>撮影済み・まだ見えない</span><span style="font-size:11px;text-decoration:underline">服を選び直す</span></button>`;
+  else if(o.shot) ph=`<button class="photo shot" id="pSlot"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>選択済み</span><span style="font-size:11px;text-decoration:underline">服を選び直す</span></button>`;
   else ph=`<button class="photo active blink" id="pSlot"><span style="width:40%;color:#a89a8a">${SIL}</span><span class="go">服を選ぶ</span></button>`;
   return `<div class="mpage">${hs}<div class="pbody">${ph}<div class="cred"><b>CREDIT</b>${cr}</div></div></div>`;
 }
@@ -6597,11 +6629,11 @@ function drawPage(){
   clearTimeout(autoT);
   $("pageBox").innerHTML=pageHTML({cred:cOK?credits(S.sel):[],shot:cOK,head:null,headActive:cOK});
   // 服を選ぶ前は、ページの欄外にモデルの顔と身長を出して、ひと言（服を選んだあとは出さない）
-  $("pIntro").innerHTML=cOK?"":`<div class="face" id="pFace">${S.face||""}</div><div class="r"><div class="nm">${S.model.name.display}<small>身長 ${S.model.cm}cm</small></div><div class="say">最高のコーディネートをお願いね。あなたの類いまれな知識で。</div></div>`;
+  $("pIntro").innerHTML=cOK?"":`<div class="face" id="pFace">${S.face||""}</div><div class="r"><div class="nm"><small>モデル</small> ${S.model.name.display}<small>身長 ${S.model.cm}cm</small></div><div class="say">${modelLine(S.model.name)}</div></div>`;
   $("pIntro").style.display=cOK?"none":"";
   $("steps").innerHTML=[["1 服",cOK],["2 見出し",false],["3 入稿",false]].map(([t,ok],k)=>`<span class="${ok?"ok":(k===(cOK?1:0)?"now":"")}">${t}${ok?" ✓":""}</span>`).join("");
   $("pageBtns").innerHTML=""; $("pResp").innerHTML=""; $("pageBack").style.display="";
-  $("pHint").textContent=firstTime()?(cOK?"次は、このページの見出しをつけよう":"まずは写真の中身、服を選ぼう"):"";
+  $("pHint").textContent=firstTime()?(cOK?"このページに見出しをつけよう":"モデルに着せる服を選ぼう"):"";
   if($("pSlot")) $("pSlot").onclick=cOK?openCloset:irisOut;
   if($("hSlot")) $("hSlot").onclick=openHeadline;
   // 最初は服を選ぶ以外にすることがないので、少し待って衣装部屋へ進む（写真の枠を押せばすぐ進む。見出しは自動では進めない）
@@ -6618,7 +6650,7 @@ async function irisOut(){ if(irising) return; irising=true; clearTimeout(autoT);
   Object.assign(ir.style,{left:(r.left+r.width/2)+"px",top:(r.top+r.height/2)+"px",width:D+"px",height:D+"px"}); document.body.appendChild(ir);
   await wait(30); ir.style.width=r.width+"px"; ir.style.height=r.height+"px"; await wait(1400); ir.style.width="0px"; ir.style.height="0px"; await wait(950);   // 顔の丸で一度止めてから閉じきる
   openCloset(); ir.style.opacity="0"; await wait(450); ir.remove(); irising=false; }
-function openCloset(){ clearTimeout(autoT); $("sTheme").textContent=`${S.season}号・特集 ${S.theme}`; refresh(); go("style"); }
+function openCloset(){ clearTimeout(autoT); $("sTheme").textContent=`${S.season}号　特集 ${S.theme}`; refresh(); go("style"); }
 $("toPage").onclick=()=>{ if(!clothesReady()) return; drawPage(); go("page"); };
 
 // 体の見本：選んだ部位は実線で、選んだ色で塗る（小物は点）。部位の名前のボタンも、選んだ色と生地の質感で塗る。押すとその部位の札を並べる（タブの代わり）
@@ -6661,7 +6693,7 @@ function sortNames(list){ return list.slice().sort((a,b)=>(sortNew?(wornBefore(a
 // 見出しで区切った並びを作る。key(n) が見出し。戻り値は [見出し, [名前...]] の配列
 function groupNames(list,keyOf,order){ const m=new Map(); for(const n of sortNames(list)){const k=keyOf(n); if(!m.has(k)) m.set(k,[]); m.get(k).push(n);} return (order||[...m.keys()]).filter(k=>m.has(k)).map(k=>[k,m.get(k)]); }
 function listTool(groups){
-  return `<div class="ltool"><button class="srt" id="srt">${sortNew?"まだ着ていない順":"50音順"} ⇄</button>`+groups.map(([k],j)=>`<button class="jp" data-j="${j}">${k}</button>`).join("")+`</div>`;
+  return `<div class="ltool"><button class="srt" id="srt">${sortNew?"未着用":"50音順"} ⇄</button>`+groups.map(([k],j)=>`<button class="jp" data-j="${j}">${k}</button>`).join("")+`</div>`;
 }
 function wireTool(){ const P=$("panel"); if($("srt")) $("srt").onclick=()=>{sortNew=!sortNew; store.set("fng_sortnew",sortNew); drawPanel();};
   P.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const h=$("lh"+b.dataset.j); if(h) h.scrollIntoView({behavior:"smooth",block:"start"});}); }
@@ -6686,7 +6718,7 @@ function drawAccPanel(){
   const groups=groupNames(list,sortNew?(n=>gk(n)):gk,ACC_GROUP.map(x=>x[0]).concat(["その他"]));
   const item=n=>{const on=s.小物.includes(n);
     return `<button class="item${on?" on":""}" data-a="${n}">${n}<span class="loc">${GD[n].loc}</span>${memoOf(n)}</button>`+(on?`<div class="opts"><div class="sub2">色</div><div class="row">`+S.palette.map(x=>colorChip(x,s.色小物[n]===x[0],`data-an="${n}" data-ac="${x[0]}"`)).join("")+`</div></div>`:"");};
-  $("panel").innerHTML=listTool(groups)+groups.map(([k,ns],j)=>`<div class="lh" id="lh${j}">${k}<span style="font-weight:normal;opacity:.7">（1か所に1つ）</span></div>`+ns.map(item).join("")).join("");
+  $("panel").innerHTML=listTool(groups)+groups.map(([k,ns],j)=>`<div class="lh" id="lh${j}">${k}<span style="font-weight:normal;opacity:.7">（1か所に1つまで）</span></div>`+ns.map(item).join("")).join("");
   wireTool();
   const P=$("panel");
   P.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const n=b.dataset.a;
@@ -6768,10 +6800,10 @@ async function showResp(){
   const r=S.result, g=gen, rx=reactions(S,S.concept,r), p=r.parts;
   $("pResp").innerHTML=`<div class="rtop"><div><div style="font-size:12px">今号の評価</div><div class="sc">${r.score}<small>点</small></div></div></div>`+
     `<div class="lbl">読者の声</div>`+rx.readers.map(v=>`<div class="voice">${v.t}<small>${v.who}</small></div>`).join("")+
-    `<div class="red"><div class="t">編集長の赤ペン</div>${rx.editor.map(t=>`<p class="serif">${t}</p>`).join("")}${rx.stamps.map(c=>`<span class="stamp">今季の${c}</span>`).join("")}</div>`+
+    `<div class="red"><div class="t">編集長コメント</div>${rx.editor.map(t=>`<p class="serif">${t}</p>`).join("")}${rx.stamps.map(c=>`<span class="stamp">今季の${c}</span>`).join("")}</div>`+
     (S.saved?"":`<div class="voice on">アルバムに保存できませんでした（端末の保存領域がいっぱいかもしれません）</div>`)+
-    `<details><summary>採点の内訳</summary><div class="bk">印象 ${p.imp}／42　系統 ${p.sty}／26　年代 ${p.era}／26<br>特集に合う言葉 +${p.theme}　季節（暖かさ） ${p.pen?"−"+p.pen:"±0"}</div></details>`+
-    `<div id="rBtns" style="display:none"><button class="big main" id="again">次の号へ</button><div class="pair"><button class="big" id="reMag">誌面を大きく見る</button><button class="big" id="toTitle">タイトルへ</button></div></div>`;
+    `<details><summary>採点の内訳</summary><div class="bk">印象 ${p.imp}／${SCORE_MAX.imp}　系統 ${p.sty}／${SCORE_MAX.sty}　年代 ${p.era}／${SCORE_MAX.era}<br>特集に合う言葉 +${p.theme}／${SCORE_MAX.theme*3}　季節（暖かさ） ${p.pen?"−"+p.pen:"±0"}</div></details>`+
+    `<div id="rBtns" style="display:none"><button class="big main" id="again">次の号へ</button><div class="pair"><button class="big" id="reMag">誌面を見る</button><button class="big" id="toTitle">タイトルへ</button></div></div>`;
   $("again").onclick=()=>$("goShow").onclick(); $("reMag").onclick=()=>openMag(S.entry); $("toTitle").onclick=()=>{gen++;go("title");};
   $("pResp").querySelector(".rtop").scrollIntoView({behavior:"smooth",block:"start"});
   for(const el of document.querySelectorAll("#pResp .voice,#pResp .red")){ await wait(500); if(g!==gen) return; el.classList.add("on"); }
@@ -6787,6 +6819,7 @@ async function openMag(e){
 $("magClose").onclick=()=>$("mag").classList.remove("on");
 
 // ---- バックナンバー ----
+$("goHow").onclick=()=>{gen++;go("howto");};
 $("goAlbum").onclick=async()=>{
   const al=loadAlbum(); go("album"); const ag=++gen;
   if(!al.length){$("grid").innerHTML=`<div class="empty" style="grid-column:1/-1">まだありません</div>`;return;}
@@ -6808,7 +6841,7 @@ $("goZukan").onclick=()=>{
   const uc=getObj("fng_colors");
   h+=`<div class="zc">色</div><div class="zcol">`+COLORS.map(c=>uc[c[0]]?`<span><i style="background:${c[1]}"></i>${c[0]}</span>`:`<span class="no"><i></i>${c[0]}</span>`).join("")+`</div>`;
   const ach=getObj("fng_combos");
-  h+=`<div class="zc">ネームドの組み合わせ</div>`+COMBOS.map(c=>ach[c.name]?`<div class="zi"><span>${c.name}</span><small>${ach[c.name]}回</small></div>`:`<div class="zi no"><span>？？？</span><small></small></div>`).join("");
+  h+=`<div class="zc">スタイル</div>`+COMBOS.map(c=>ach[c.name]?`<div class="zi"><span>${c.name}</span><small>${ach[c.name]}回</small></div>`:`<div class="zi no"><span>？？？</span><small></small></div>`).join("");
   $("zlist").innerHTML=h; go("zukan");
 };
 </script></body></html>
