@@ -7034,13 +7034,15 @@ function impressionScore(imp,sel,items){
 }
 // 系統・年代：加重平均（満点3）を、狙って選べば届く程度の値で割って0〜1にする
 const NORM={sty:0.75,era:0.72,imp:0.9};
+// 単語ごとの届きやすさの補正（NORM に掛ける）。服の数や点の付き方で、狙っても届きにくい語（アバンギャルド・80年代など）と、届きすぎる語（いま）があった（2026-12-17：狙って組んだときの点を山登りで測り、差を7割ほど縮めた）
+const NORM_W={"era":{"伝統":1.05,"1920年代":0.99,"50年代":0.99,"60年代":0.87,"70年代":0.95,"80年代":0.86,"90年代":0.89,"2000年代":0.84,"いま":1.25},"sty":{"クラシカル":0.99,"エレガント":1.12,"ガーリー":0.99,"ロマンティック":0.87,"モード":0.91,"アバンギャルド":0.78,"ストリート":0.89,"ナチュラル":0.99,"マニッシュ":0.84}};
 // 各項目の満点（ここを変えれば採点と「採点の内訳」の表示が変わる。特集は見出しの言葉1つにつき ◎theme・○theme/2）
 const SCORE_MAX={imp:42,sty:26,era:26,theme:2};
 function axisScore(items,key,word){
   const W=items.reduce((a,b)=>a+b.w,0)||1;
   const raw=items.reduce((a,b)=>a+((b[key][word]||0)/3)*b.w,0)/W;
   let best=null; for(const b of items){const c=(b[key][word]||0)*b.w; if(c>0&&(!best||c>best.c)) best={c,name:b.name};}
-  return {raw,v:clamp01(raw/NORM[key==="s"?"sty":"era"]),best:best&&best.name};
+  const ax=key==="s"?"sty":"era"; return {raw,v:clamp01(raw/(NORM[ax]*((NORM_W[ax]||{})[word]||1))),best:best&&best.name};
 }
 function judge(show,sel,concept){
   const items=itemScores(sel);
