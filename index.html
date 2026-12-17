@@ -1076,7 +1076,7 @@ function brow(shape,col,m){
 }
 function mouth(m,mm){
   mm=mm||{}; const ms=mm.ms||1, my=mm.my||0;
-  return `<g transform="translate(543 ${334+my}) scale(${ms}) translate(-543 -334)">`+mouth0(m)+`</g>`;
+  return `<g transform="translate(543 ${334+my}) scale(${ms}) translate(-543 -334)">`+(m==="open"||m==="o"?"":mkLip(mkOf(mm)))+mouth0(m)+`</g>`;
 }
 function mouth0(m){
   const st=`stroke="${LINE}" stroke-linecap="round" stroke-linejoin="round"`;
@@ -1125,12 +1125,50 @@ function eyes(iris,id,shape,m){
       +`<ellipse cx="${icx}" cy="292" rx="15" ry="8" fill="${light}" opacity=".75"/>`
       +`<ellipse cx="${icx+side*7-3}" cy="${Math.max(248,e.lidY+16)}" rx="8.5" ry="13" fill="#fff"/><circle cx="${icx-side*8}" cy="282" r="4.5" fill="#fff"/></g>`
       +`</g></g>`;
+    { const mk=mkOf(m); if(mk&&mk.shadow) s+=`<path d="${e.upper}" fill="none" stroke="${mk.shadow.c}" stroke-width="${p.lash+20}" stroke-linecap="round" stroke-linejoin="round" opacity="${Math.min(.85,mk.shadow.a*1.6)}" transform="translate(0 -5)"/>`; }
     s+=`<path d="${e.upper}" fill="none" stroke="${LINE}" stroke-width="${p.lash}" stroke-linecap="round" stroke-linejoin="round"/>`
       +`<path d="${e.flick}" fill="none" stroke="${LINE}" stroke-width="${p.lash*0.8}" stroke-linecap="round"/>`
-      +`</g>`;
+      +mkLines(mkOf(m),e,p,side)+`</g>`;
   }
   return s;
 }
+// ---- メイク ----
+//  lip：唇の色 c・濃さ a・つや gloss・小さめ small／cheek：頬（c,a,rx,ry）／shadow：まぶた（c,a）／wing：目尻のはね上げ
+//  kakome：下まぶたにも黒い線／lowlash：下まつげを描く／under：目の下の色（c,a）、under2 は2色目／namida：涙袋のつや／freckle：そばかす／noBlush：元の頬の赤みを消す
+const MAKEUP={
+ "モガメイク":{lip:{c:"#6e1f2e",a:.9,small:1},shadow:{c:"#4e4250",a:.42},noBlush:1},
+ "ピンナップメイク":{lip:{c:"#c8202a",a:.92},wing:1,cheek:{c:"#ef8a86",a:.38,rx:22,ry:15}},
+ "モッズメイク":{lip:{c:"#f1c6c6",a:.85},shadow:{c:"#ffffff",a:.5},lowlash:1,wing:.6,noBlush:1},
+ "ヒッピーメイク":{lip:{c:"#9a5a44",a:.6},cheek:{c:"#e48d66",a:.32,rx:32,ry:12,nose:1},freckle:1},
+ "バブルメイク":{lip:{c:"#d0202e",a:.95},shadow:{c:"#5b7fc4",a:.45},cheek:{c:"#e4637a",a:.45,rx:30,ry:11}},
+ "グランジメイク":{lip:{c:"#5a1f28",a:.88},shadow:{c:"#6b5a52",a:.45},under:{c:"#6b5a52",a:.22},noBlush:1},
+ "平成ギャルメイク":{lip:{c:"#f3dcd2",a:.9,gloss:1},kakome:1,shadow:{c:"#c9a27a",a:.38},noBlush:1},
+ "ドーリーメイク":{lip:{c:"#ef879f",a:.85,small:1},cheek:{c:"#f6a0ae",a:.5,rx:21,ry:19}},
+ "地雷メイク":{lip:{c:"#c5303f",a:.85},under:{c:"#f07c8c",a:.5},namida:1,wing:.5,noBlush:1},
+ "量産型メイク":{lip:{c:"#f29aac",a:.75,gloss:1},cheek:{c:"#f6a5b5",a:.45,rx:26,ry:13},namida:1},
+ "病みメイク":{lip:{c:"#c9b7b9",a:.85},under:{c:"#e9707e",a:.42},under2:{c:"#8a94c8",a:.32},noBlush:1},
+ "ランウェイメイク":{lip:{c:"#c79a86",a:.75},wing:1.3,shadow:{c:"#8a7f78",a:.25},noBlush:1},
+ "すっぴん風メイク":{cheek:{c:"#f4a49a",a:.2,rx:22,ry:10},noBlush:1}};
+const mkOf=m=>m&&m.makeup&&MAKEUP[m.makeup]||null;
+// まぶたの色（白目より奥。目の上の肌に、ふちをぼかした楕円）
+function mkShadow(k,mk,cx){ if(!mk||!mk.shadow) return ""; const S=mk.shadow;
+  return `<defs><radialGradient id="mks${k}"><stop offset="0" stop-color="${S.c}" stop-opacity="${S.a}"/><stop offset=".6" stop-color="${S.c}" stop-opacity="${S.a*.7}"/><stop offset="1" stop-color="${S.c}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="226" rx="62" ry="40" fill="url(#mks${k})"/>`; }
+// 目のまわりの線（まつげより手前）
+function mkLines(mk,e,p,side){ if(!mk) return ""; let s="";
+  if(mk.wing){ const w=mk.wing; const ox=parseFloat(e.flick.split(" ")[1]), oy=parseFloat(e.flick.split(" ")[2]); s+=`<path d="M ${ox-side*10} ${oy+14} q ${side*22*w} -6 ${side*42*w} -${24*w}" fill="none" stroke="${LINE}" stroke-width="${p.lash*0.9}" stroke-linecap="round"/>`; }
+  if(mk.kakome) s+=`<path d="${e.lower}" fill="none" stroke="${LINE}" stroke-width="7" stroke-linecap="round"/>`;
+  if(mk.lowlash){ for(let k=0;k<4;k++){ const t=.2+k*.2; const x=e.cx+side*(-30+k*20)*1, y=256+46-Math.abs(k-1.5)*3; s+=`<path d="M ${x} ${y} l ${side*-2} 12" stroke="${LINE}" stroke-width="3.5" stroke-linecap="round"/>`; } }
+  return s; }
+// 頬・目の下・そばかす（顔の肌の上、目と口より奥）
+function mkFace(mk,ey){ if(!mk) return ""; let s=""; ey=ey||0;   // 目の高さ（モデルごとに少し違う）に合わせる
+  for(const [u,dy,rx] of [[mk.under,300,40],[mk.under2,306,34]]) if(u) for(const x of [470,616]) s+=`<ellipse cx="${x}" cy="${dy+ey}" rx="${rx}" ry="11" fill="${u.c}" opacity="${u.a}"/>`;
+  if(mk.cheek){ const C=mk.cheek; for(const x of [458,628]) s+=`<ellipse cx="${x}" cy="${302+ey}" rx="${C.rx}" ry="${C.ry}" fill="${C.c}" opacity="${C.a}"/>`; if(C.nose) s+=`<ellipse cx="543" cy="${292+ey}" rx="26" ry="8" fill="${C.c}" opacity="${C.a*.8}"/>`; }
+  if(mk.namida) for(const x of [470,616]) s+=`<path d="M ${x-26} ${298+ey} Q ${x} ${308+ey} ${x+26} ${298+ey}" fill="none" stroke="#fff6ee" stroke-width="5" stroke-linecap="round" opacity=".8"/>`;
+  if(mk.freckle){ const P=[[-18,0],[-8,6],[2,-2],[10,7],[-14,12],[6,14]]; for(const x of [462,624]) for(const [dx,dy] of P) s+=`<circle cx="${x+dx*(x<543?-1:1)}" cy="${288+dy+ey}" r="2.4" fill="#a8664a" opacity=".55"/>`; }
+  return s; }
+// 唇（口の線より奥）
+function mkLip(mk){ if(!mk||!mk.lip) return ""; const L0=mk.lip, w=L0.small?15:22;
+  return `<path d="M ${543-w} 331 Q ${543-w*.45} 323 543 328 Q ${543+w*.45} 323 ${543+w} 331 Q 543 352 ${543-w} 331 Z" fill="${L0.c}" opacity="${L0.a}"/>`+(L0.gloss?`<ellipse cx="${543-w*.25}" cy="338" rx="${w*.3}" ry="2.6" fill="#fff" opacity=".85"/>`:""); }
 function blush(on){ if(!on) return "";
   let s=""; for(const x of [448,638]){ s+=`<ellipse cx="${x}" cy="318" rx="19" ry="8" fill="#f49a90" opacity=".45"/>`; for(let k=0;k<3;k++) s+=`<path d="M ${x-11+k*9} 322 l 6 -9" stroke="#e7867c" stroke-width="2.5" stroke-linecap="round"/>`;}
   return s;}
@@ -1300,7 +1338,7 @@ function render(m,i){
     parts+=(OUT.afterBT?it(OUT.afterBT,outMap):"")+(OUT.osil?((OUT.texFlat||OUT.armsl)?texFlat(i,L[OUT.osil],L.tex[omat],"bo",texOp(m.outer||m.top)):texTorso(i,L[OUT.osil],L.tex[omat],543,(OUT.texR||150),380,700,"bo",texOp(m.outer||m.top))):"");
   }
   parts+=accDraw("torso")+accDraw("neck");
-  parts+=`<g transform="${T}">`+skinFill(L.head,sk)+(H?skinFill(getL("it_"+H.shadow),sk):"")+eyes(m.iris,i,m.eye,m)+mouth(m.mouth,m)+blush(m.blush)+accDraw("face")+accDraw("ear")+`</g>`;   // 顔の小物（サングラス）と耳の小物は、前髪・顔の横の髪より奥
+  parts+=`<g transform="${T}">`+skinFill(L.head,sk)+(H?skinFill(getL("it_"+H.shadow),sk):"")+mkFace(mkOf(m),m.ey||0)+eyes(m.iris,i,m.eye,m)+mouth(m.mouth,m)+blush(m.blush&&!mkOf(m))+accDraw("face")+accDraw("ear")+`</g>`;   // 顔の小物（サングラス）と耳の小物は、前髪・顔の横の髪より奥
   const hF=H?hairTilt(it(H.front,hairMap(m.hair)),m.tilt||0,"f"+i,H.split):"";
   parts+=hairIn?`<defs><clipPath id="hin${i}"><rect x="-200" y="-200" width="1500" height="${HAIR_IN_Y+200}" transform="rotate(${m.tilt||0} 543 380)"/></clipPath></defs><g clip-path="url(#hin${i})">${hm(hF)}</g>`:hm(hF);
   // 帽子で髪を隠した切り口に輪郭線を引く（小さい帽子×結い髪では後ろ髪に線を引かない：隠す列の縁が団子に細い線で残った 2026-12-16）（隠す形の縁の線を、隠したあとに残る髪の上だけに描く）
@@ -1621,7 +1659,23 @@ const COLORS=[
 ];
 const HAIRC=[["黒","#2e2624"],["焦げ茶","#5a3a2a"],["栗色","#8a5a3a"],["ハニーブロンド","#c89a50"],["赤茶","#b04a2a"],["アッシュグレー","#8a8a90"],["ピンク","#d07a98"],["ブルー","#4a6ab0"]];
 // ワンピースはトップスとボトムスを合わせた重み（どちらを選んでも有利不利が出ないように）
-const CAT_W={"トップス":3,"ボトムス":3,"ワンピース":6,"髪型":2,"靴":1,"小物":1,"アウター":0};
+// メイク（2026-12-17）：全体の名前から1つ選ぶ（任意）。採点は年代・系統に少しだけ（重みは小物1つの半分）。暖かさ h は0
+const MAKEUPS=["モガメイク","ピンナップメイク","モッズメイク","ヒッピーメイク","バブルメイク","グランジメイク","平成ギャルメイク","ドーリーメイク","地雷メイク","量産型メイク","病みメイク","ランウェイメイク","すっぴん風メイク"];
+Object.assign(GD,{
+  "モガメイク":{s:{エレガント:2,モード:2},e:{"1920年代":3},f:3,k:0,h:0},
+  "ピンナップメイク":{s:{ロマンティック:2,ガーリー:2},e:{"50年代":3},f:4,k:0,h:0},
+  "モッズメイク":{s:{モード:2,ガーリー:2},e:{"60年代":3},f:3,k:0,h:0},
+  "ヒッピーメイク":{s:{ナチュラル:3},e:{"70年代":3},f:2,k:0,h:0},
+  "バブルメイク":{s:{エレガント:3},e:{"80年代":3},f:5,k:0,h:0},
+  "グランジメイク":{s:{ストリート:2,モード:2},e:{"90年代":3},f:3,k:0,h:0},
+  "平成ギャルメイク":{s:{ストリート:2,ガーリー:2},e:{"2000年代":3},f:4,k:0,h:0},
+  "ドーリーメイク":{s:{ロマンティック:2,クラシカル:2},e:{"伝統":3},f:3,k:0,h:0},
+  "地雷メイク":{s:{ガーリー:2,ロマンティック:2},e:{"いま":3},f:4,k:0,h:0},
+  "量産型メイク":{s:{ガーリー:3},e:{"いま":3},f:3,k:0,h:0},
+  "病みメイク":{s:{アバンギャルド:3},e:{"いま":3},f:3,k:0,h:0},
+  "ランウェイメイク":{s:{モード:2,マニッシュ:2},e:{"いま":3},f:2,k:0,h:0},
+  "すっぴん風メイク":{s:{ナチュラル:2,マニッシュ:2},e:{"いま":3},f:1,k:0,h:0}});
+const CAT_W={"トップス":3,"ボトムス":3,"ワンピース":6,"髪型":2,"靴":1,"小物":1,"アウター":0,"メイク":0.5};
 // アウターは着ても有利不利が出ないよう、トップス（またはワンピース）の重みのうち一定分を分け合う
 const OUTER_SHARE=1.5;
 // 暖かさ（h：0〜3）の全身の合計が、季節のちょうどよい範囲から外れると少し下がる（1離れるごとに−1、最大−4）
@@ -6862,6 +6916,7 @@ function itemScores(sel){
   const hasOut=sel.アウター&&sel.アウター!=="なし"&&GD[sel.アウター];
   if(hasOut) cats.push("アウター");
   for(const cat of cats) list.push([cat,sel[cat]]); for(const n of accN) list.push(["小物",n]);
+  if(sel.メイク&&sel.メイク!=="なし"&&GD[sel.メイク]) list.push(["メイク",sel.メイク]);   // メイク：重みは小さく（CAT_W）
   for(const [cat,n] of list){
     if(!n||n==="なし"||!GD[n]) continue;
     const d=GD[n]; let s={...d.s}, e={...d.e}, f=d.f;
@@ -7043,8 +7098,8 @@ function mouthFor(score){return score>=70?"open":score>=40?"smile":"flat";}
 // ===== 画面 =====
 const $=id=>document.getElementById(id);
 const CATS5=["髪型","トップス","アウター","ボトムス","ワンピース","靴","小物"];
-const MAP_ORDER=["髪型","トップス","ワンピース","アウター","ボトムス","靴","小物"];   // 体の見本の並び（上から）
-const OPTIONAL=["アウター","小物"];
+const MAP_ORDER=["髪型","メイク","トップス","ワンピース","アウター","ボトムス","靴","小物"];   // 体の見本の並び（上から）
+const OPTIONAL=["アウター","小物","メイク"];
 const SLOTS=[["imp","印象"],["era","年代"],["sty","系統"]];
 // 表紙の季節の添え書き（号ごとに1つ選ぶ）
 const SEASON_NOTE={春:["花と芽ぶきの季節","風がほどける季節","新しい靴をおろす季節","桜を待つ季節"],夏:["陽ざしの季節","夕立と蝉の季節","素肌に風を通す季節","夜の短い季節"],秋:["実りと枯れ葉の季節","衣替えの季節","月のきれいな季節","重ね着のはじまる季節"],冬:["凍える季節","吐く息の白い季節","灯りの恋しい季節","コートの季節"]};
@@ -7105,7 +7160,7 @@ async function drawModel(m,poseName){
 }
 function freshModel(){const m=randModel(); m.tilt=0; return m;}
 function applySel(m,sel){
-  m.wear={髪型:sel.髪型||"なし",トップス:sel.トップス||"なし",アウター:sel.アウター||"なし",ボトムス:sel.ボトムス||"なし",ワンピース:sel.ワンピース||"なし",靴:sel.靴||"なし",小物:sel.小物.slice()};
+  m.makeup=sel.メイク&&sel.メイク!=="なし"?sel.メイク:null; m.wear={髪型:sel.髪型||"なし",トップス:sel.トップス||"なし",アウター:sel.アウター||"なし",ボトムス:sel.ボトムス||"なし",ワンピース:sel.ワンピース||"なし",靴:sel.靴||"なし",小物:sel.小物.slice()};
   const hx=n=>{const c=colorOf(n);return c?c[1]:"#888"};
   m.top=hx(sel.ワンピース?sel.色.ワンピース:sel.色.トップス); m.outer=sel.アウター&&sel.アウター!=="なし"?hx(sel.色.アウター):null; m.bot=hx(sel.色.ボトムス); m.shoe=hx(sel.色.靴);
   m.accs={}; for(const n of sel.小物) m.accs[n]=hx(sel.色小物[n]);
@@ -7129,7 +7184,7 @@ const SIL=`<svg viewBox="0 0 150 300" fill="none" stroke="currentColor" stroke-w
 (async()=>{const m=freshModel(); const w=titleWear(); m.wear=w; $("titleModel").innerHTML=await drawModel(m,"片手パー");})();
 $("goShow").onclick=()=>{
   gen++; busy=false; S=newShow(); S.model=freshModel(); S.model.name=nextModelName(); S.mag=rpick(MAGS); S.concept={era:null,sty:null,imp:null};
-  S.sel={髪型:null,トップス:null,アウター:null,ボトムス:null,ワンピース:null,靴:null,小物:[],材質:{},髪色:null,色:{},色小物:{}};
+  S.sel={髪型:null,メイク:null,トップス:null,アウター:null,ボトムス:null,ワンピース:null,靴:null,小物:[],材質:{},髪色:null,色:{},色小物:{}};
   S.no=loadAlbum().length+1;
   { const cv=document.querySelector("#brief .cover"); cv.className="cover cv-"+(MAG_CLS[S.mag]||"p-note"); }
   $("bMag").textContent=S.mag; $("pMag").textContent=S.mag; $("bNo").textContent=`No.${S.no}`; $("bSeason").textContent=S.season+"号"; S.seasonNote=rpick(SEASON_NOTE[S.season]||[""]); $("bSeasonNote").textContent=S.seasonNote; $("bTheme").textContent=S.theme;
@@ -7185,7 +7240,7 @@ function credits(sel){
   return ["髪型","ワンピース","トップス","アウター","ボトムス","靴"].filter(c=>sel[c]&&sel[c]!=="なし").map(c=>{
     const col=c==="髪型"?sel.髪色:(sel.色||{})[c]; const mt=matOf(sel,c); const mat=MAT_CATS.includes(c)&&mt?`／${mt}`:"";
     const tk=c==="トップス"&&sel.ボトムス&&tuckedIn(sel)?"（イン）":"";
-    return `${sel[c]}${tk}${mat}／${col||""}`;}).concat([].concat(sel.小物||[]).map(n=>`${n}／${(sel.色小物||{})[n]||""}`));
+    return `${sel[c]}${tk}${mat}／${col||""}`;}).flatMap((t,k)=>k===0&&sel.メイク&&sel.メイク!=="なし"?[t,sel.メイク]:[t]).concat([].concat(sel.小物||[]).map(n=>`${n}／${(sel.色小物||{})[n]||""}`));
 }
 // ページの中身（編集中・完成・アルバムで共通）。mode：edit / done
 // ---- 誌面（6誌でデザインが違う：2026-12-16 Muse の案）----
@@ -7293,14 +7348,14 @@ function silSVG(s){
   return `<svg viewBox="0 0 150 300" aria-hidden="true">${base}${g}</svg>`;
 }
 function drawMap(){
-  const s=S.sel, lab={髪型:"髪型",トップス:"トップス",ワンピース:"ワンピース",アウター:"アウター",ボトムス:"ボトムス",靴:"靴",小物:"小物"};
+  const s=S.sel, lab={メイク:"メイク",髪型:"髪型",トップス:"トップス",ワンピース:"ワンピース",アウター:"アウター",ボトムス:"ボトムス",靴:"靴",小物:"小物"};
   const off=c=>(c==="ワンピース"&&(s.トップス||s.ボトムス))||((c==="トップス"||c==="ボトムス")&&s.ワンピース);
-  const set=c=>c==="小物"?s.小物.length>0:c==="アウター"?!!(s.アウター&&s.アウター!=="なし"):!!s[c];
-  const paint=c=>{ if(!set(c)||c==="小物") return ""; const hx=c==="髪型"?hexOf(s.髪色):hexOf(s.色[c]); const mt=MAT_CATS.includes(c)?(s.材質||{})[c]:null; const tx=mt&&L.tex&&L.tex[mt];
+  const set=c=>c==="小物"?s.小物.length>0:(c==="アウター"||c==="メイク")?!!(s[c]&&s[c]!=="なし"):!!s[c];
+  const paint=c=>{ if(!set(c)||c==="小物"||c==="メイク") return ""; const hx=c==="髪型"?hexOf(s.髪色):hexOf(s.色[c]); const mt=MAT_CATS.includes(c)?(s.材質||{})[c]:null; const tx=mt&&L.tex&&L.tex[mt];
     return hx?` style="background-color:${hx};${tx?`background-image:url(${tx});`:""}"`:""; };
   // 体の図（中央）と、そこから引き出した部位の名前。y は図の上の位置（頭・胴・腰から下・足）
-  const Y={髪型:83,トップス:135,ボトムス:183,靴:236,小物:83,アウター:135,ワンピース:183}, RT=["小物","アウター","ワンピース"];
-  const pick=c=>c==="小物"?(s.小物.length?s.小物.length+"点":""):(c==="アウター"&&s.アウター==="なし")?"なし":(s[c]||"");
+  const Y={髪型:83,トップス:135,ボトムス:183,靴:236,メイク:83,アウター:135,ワンピース:183,小物:236}, RT=["メイク","小物","アウター","ワンピース"];
+  const pick=c=>c==="小物"?(s.小物.length?s.小物.length+"点":""):((c==="アウター"||c==="メイク")&&s[c]==="なし")?"なし":(s[c]||"");
   $("map").innerHTML=`<div class="mhead"><span class="iss"><b>${S.season}号</b><small>特集</small><em class="serif">${S.theme}</em></span><span class="who"><span><b>${S.model.name.display}</b><small>${S.model.cm}cm</small></span><span class="face mface">${S.face||""}</span></span></div><div class="sil">${silSVG(s)}</div>`+
     // ワンピースは胴から裾までを括弧でまとめて指す
     `<div class="brk${set("ワンピース")?" on":""}${curTab==="ワンピース"?" cur":""}"></div>`+MAP_ORDER.map(c=>{
@@ -7316,7 +7371,7 @@ function drawMap(){
   $("map").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{curTab=b.dataset.t;refresh();window.scrollTo(0,0);});
 }
 // ---- 並び方：基本は50音順。切り替えで「まだ着ていない順」。頭文字（行）の見出しと、見出しへ飛ぶ目次。小物は付ける場所を5つにまとめた見出し ----
-const READ={姫カット:"ひめかっと",ツインお団子:"ついんおだんご",夜会巻き:"やかいまき",着物:"きもの",中折れハット:"なかおれはっと",丸襟ブラウス:"まるえりぶらうす",ラウンド眼鏡:"らうんどめがね",ベレー帽:"べれーぼう",簪:"かんざし",カンカン帽:"かんかんぼう",触角:"しょっかく",姫袖ブラウス:"ひめそでぶらうす",外ハネ:"そとはね",編みおろし:"あみおろし",プロデューサー巻き:"ぷろでゅーさーまき",前下がりボブ:"まえさがりぼぶ",玉ねぎヘア:"たまねぎへあ",ロープ編み:"ろーぷあみ",オン眉:"おんまゆ"};   // 漢字を含む名前の読み（50音順に並べるため）
+const READ={平成ギャルメイク:"へいせいぎゃるめいく",地雷メイク:"じらいめいく",量産型メイク:"りょうさんがためいく",病みメイク:"やみめいく",すっぴん風メイク:"すっぴんふうめいく",姫カット:"ひめかっと",ツインお団子:"ついんおだんご",夜会巻き:"やかいまき",着物:"きもの",中折れハット:"なかおれはっと",丸襟ブラウス:"まるえりぶらうす",ラウンド眼鏡:"らうんどめがね",ベレー帽:"べれーぼう",簪:"かんざし",カンカン帽:"かんかんぼう",触角:"しょっかく",姫袖ブラウス:"ひめそでぶらうす",外ハネ:"そとはね",編みおろし:"あみおろし",プロデューサー巻き:"ぷろでゅーさーまき",前下がりボブ:"まえさがりぼぶ",玉ねぎヘア:"たまねぎへあ",ロープ編み:"ろーぷあみ",オン眉:"おんまゆ"};   // 漢字を含む名前の読み（50音順に並べるため）
 const yomi=n=>(READ[n]||n).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 const GYO=[["あ","あいうえおぁぃぅぇぉゔ"],["か","かきくけこがぎぐげご"],["さ","さしすせそざじずぜぞ"],["た","たちつてとだぢづでどっ"],["な","なにぬねの"],["は","はひふへほばびぶべぼぱぴぷぺぽ"],["ま","まみむめも"],["や","やゆよゃゅょ"],["ら","らりるれろ"],["わ","わをん"]];
 const gyoOf=n=>{const c=yomi(n)[0]; const g=GYO.find(x=>x[1].includes(c)); return g?g[0]:"他";};
@@ -7378,6 +7433,7 @@ function drawAccPanel(){
 }
 function drawPanel(){
   if(curTab==="小物") return drawAccPanel();
+  if(curTab==="メイク") return drawMakeupPanel();
   const c=curTab, s=S.sel;
   const list=catalog(c,S.season,names(c));
   const groups=sortNew?groupNames(list,n=>wornBefore(n)?"着たことがある":"まだ着ていない",["まだ着ていない","着たことがある"]):groupNames(list,gyoOf,GYO.map(g=>g[0]).concat(["他"]));
@@ -7399,7 +7455,16 @@ function drawPanel(){
   P.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{s.色[c]=b.dataset.c;refresh();});
   P.querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{s.着方=b.dataset.tk;refresh();});
 }
-function catDone(c){const s=S.sel;if(c==="髪型")return !!(s.髪型&&s.髪色);
+// メイクの一覧：全体の名前から1つ（しなくてもよい）。色は選ばない（名前ごとに決まっている）
+function drawMakeupPanel(){
+  const s=S.sel, list=MAKEUPS.filter(n=>GD[n]&&typeof MAKEUP!=="undefined"&&MAKEUP[n]);
+  const groups=sortNew?groupNames(list,n=>wornBefore(n)?"したことがある":"まだしていない",["まだしていない","したことがある"]):groupNames(list,gyoOf,GYO.map(g=>g[0]).concat(["他"]));
+  const item=n=>`<button class="item${s.メイク===n?" on":""}${n==="なし"?" none":""}" data-n="${n}"><span class="nm">${n==="なし"?"なし（しない）":n}</span>${n==="なし"?"":memoOf(n)}</button>`;
+  $("panel").innerHTML=listTool(groups)+item("なし")+groups.map(([k,ns],j)=>`<div class="lh" id="lh${j}">${k}</div>`+ns.map(item).join("")).join("");
+  wireTool();
+  $("panel").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{ s.メイク=b.dataset.n; refresh(); });
+}
+function catDone(c){const s=S.sel;if(c==="髪型")return !!(s.髪型&&s.髪色); if(c==="メイク") return true;
   if(c==="アウター") return !s.アウター||s.アウター==="なし"||(!!s.色.アウター&&!!s.材質.アウター);   // 着なくてもよい
   if(c==="小物")return s.小物.every(n=>s.色小物[n]);
   // ワンピースを着ていればトップス・ボトムスは不要、トップスとボトムスを着ていればワンピースは不要
@@ -7437,7 +7502,7 @@ $("goReveal").onclick=async()=>{
   // 記録（アルバムとカタログ）
   const entry={t:Date.now(),no:S.no,theme:S.theme,season:S.season,concept:{...S.concept},sel:JSON.parse(JSON.stringify(sel)),model:JSON.parse(JSON.stringify(m)),pose:P,score:r.score,combos:r.combos,copy:makeCopy(S.concept),mag:S.mag,word:S.seasonNote};
   const saved=saveAlbum(entry);
-  const z=getObj("fng_zukan"); for(const n of [sel.髪型,sel.トップス,sel.アウター,sel.ボトムス,sel.ワンピース,sel.靴,...sel.小物]){ if(n&&n!=="なし") z[n]=(z[n]||0)+1;} store.set("fng_zukan",z);
+  const z=getObj("fng_zukan"); for(const n of [sel.髪型,sel.メイク,sel.トップス,sel.アウター,sel.ボトムス,sel.ワンピース,sel.靴,...sel.小物]){ if(n&&n!=="なし") z[n]=(z[n]||0)+1;} store.set("fng_zukan",z);
   const ach=getObj("fng_combos"); for(const c of r.combos) ach[c]=(ach[c]||0)+1; store.set("fng_combos",ach);
   const uc=getObj("fng_colors"); for(const c of selColors(sel)) uc[c[0]]=(uc[c[0]]||0)+1; store.set("fng_colors",uc);
   store.set("fng_tut",true);
@@ -7505,8 +7570,8 @@ $("goAlbum").onclick=async()=>{
 $("goZukan").onclick=()=>{
   const z=getObj("fng_zukan"); let h="";
   const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]).join("・");
-  for(const c of CATS5){h+=`<div class="zc">${c}</div>`;
-    for(const n of names(c)){const d=GD[n]; if(z[n]) h+=`<div class="zi"><span>${n}</span><small>${top(d.s,2)}<br>${top(d.e,2)}　<span class="dots">${"●".repeat(d.f)}${"○".repeat(5-d.f)}</span></small></div>`;
+  for(const c of [...CATS5,"メイク"]){h+=`<div class="zc">${c}</div>`;
+    for(const n of (c==="メイク"?MAKEUPS.filter(n=>GD[n]):names(c))){const d=GD[n]; if(z[n]) h+=`<div class="zi"><span>${n}</span><small>${top(d.s,2)}<br>${top(d.e,2)}　<span class="dots">${"●".repeat(d.f)}${"○".repeat(5-d.f)}</span></small></div>`;
       else h+=`<div class="zi no"><span>${n}</span><small>？</small></div>`;}}
   const uc=getObj("fng_colors");
   h+=`<div class="zc">色</div><div class="zcol">`+COLORS.map(c=>uc[c[0]]?`<span><i style="background:${c[1]}"></i>${c[0]}</span>`:`<span class="no"><i></i>${c[0]}</span>`).join("")+`</div>`;
