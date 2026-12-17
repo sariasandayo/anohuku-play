@@ -443,7 +443,7 @@
   .map .sil svg{width:96px;height:auto;display:block}
   /* 図の上の帯：季節・特集（目立たせる）とモデル。図と一緒に上に残る */
   .mhead{position:absolute;left:14px;right:14px;top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .mhead .iss{display:flex;align-items:center;gap:6px;min-width:0}
+  .mhead .iss{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto;overflow:hidden}
   .mhead .iss b{border:1px solid var(--ink);padding:1px 7px;font-size:13px;flex:none}
   .mhead .iss small{font-size:11px;color:var(--muted);letter-spacing:.2em;flex:none}
   .mhead .iss em{font-style:normal;font-size:19px;font-weight:700;white-space:nowrap}
@@ -763,7 +763,7 @@ const DEF={
   "編み上げブーツ":{cat:"靴",layer:"laceup",tall:true},
   "ロングブーツ":{cat:"靴",layer:"longboots",tall:true},
   "パンプス":{cat:"靴",layer:"pumps"},
-  "チョーカー":{cat:"小物",layer:"choker",slot:"neck"},
+  "チョーカー":{cat:"小物",layer:"choker",slot:"neck",halo:5},
   "ファシネーター":{cat:"小物",layer:"fascinator",slot:"head"},
   "ジャボ":{cat:"小物",layer:"jabot",slot:"neck",underOut:true},
   "オペラグローブ":{cat:"小物",layer:"glove_",slot:"arms"},
@@ -780,7 +780,7 @@ const DEF={
   "ニーソ":{cat:"小物",layer:"kneesocks",slot:"legs"},
   "ドリル":{cat:"髪型",back:"drill_back",front:"drill_front",shadow:"drill_shadow",split:215,lowFront:360},
   "ボンネット":{cat:"小物",layer:"bonnet",under:"bonnet_back",slot:"head"},
-  "トップハット":{cat:"小物",layer:"tophat",slot:"head"},
+  "トップハット":{cat:"小物",layer:"tophat",slot:"head",sc:[1.4,602,74]},
   "クラバット":{cat:"小物",layer:"cravat",slot:"neck",underOut:true},
   "カフス":{cat:"小物",layer:"cuffs_",slot:"arms"},
   "コルセットベルト":{cat:"小物",layer:"corsetbelt",slot:"waist"},
@@ -790,7 +790,7 @@ const DEF={
   "外ハネ":{cat:"髪型",back:"sotohane_back",front:"sotohane_front",shadow:"sotohane_shadow",split:215},
   "ベビーT":{cat:"トップス",torso:"babyt_torso",sil:"sil_babyt",hideT:true,sleeve:"babytsl",ssil:"sil_babytsls",hide:"hide_babytsl",fclip:"fclip_babytsl"},
   "ローライズジーンズ":{cat:"ボトムス",layer:"lowrise_",sil:"sil_lowrise",tr:150,th:760,belly:"lowrise_belly"},
-  "バタフライクリップ":{cat:"小物",layer:"butterfly",slot:"head"},
+  "バタフライクリップ":{cat:"小物",layer:"butterfly",slot:"head",halo:6},
   "カラーレンズサングラス":{cat:"小物",layer:"colorlens",slot:"face"},
   "バゲットバッグ":{cat:"小物",layer:"baguette",strap:"baguette_strap",slot:"over",ord:1},
   "ルーズソックス":{cat:"小物",layer:"loosesocks",slot:"legs"},
@@ -856,7 +856,7 @@ const DEF={
   "スリッポン":{cat:"靴",layer:"slipon"},
   "バブーシュ":{cat:"靴",layer:"babouche"},
   "ヘアターバン":{cat:"小物",layer:"hairturban",slot:"head"},
-  "チェーンウォレット":{cat:"小物",layer:"chainwallet",slot:"waist"},
+  "チェーンウォレット":{cat:"小物",layer:"chainwallet",slot:"waist",sc:[1.35,601,567]},
   "フリンジバッグ":{cat:"小物",layer:"fringebag",strap:"fringebag_strap",slot:"over",ord:1,strapBack:true},   // 片方のひもは脇腹から背中へ回る
   "オン眉":{cat:"髪型",back:"onbrow_back",front:"onbrow_front",shadow:"onbrow_shadow",split:215},
   "ボアジャケット":{cat:"アウター",afterBT:"boa_body",armsl:"boasl_",osil:"sil_boa",texFlat:true},
@@ -1218,7 +1218,10 @@ function render(m,i){
     return `<defs><mask id="st${i}${n.length}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect x="0" y="0" width="1086" height="1448" fill="#fff"/><g class="mkh" clip-path="url(#sc${i})">${armDraw("L",l)+armDraw("R",r)}</g></mask><clipPath id="sc${i}"><rect x="0" y="470" width="1086" height="978"/></clipPath>${bdef}</defs><g mask="url(#st${i}${n.length})">${bw(it(DEF[n].strap,accMap(accC(n))))}</g>`; };
   // 前髪に留める小物（DEF の bang：ヘアピン）：左右の絵を、髪型の前髪の下端（L.bangY）に合わせて上下に動かす。絵は前髪の下端 175 の髪型向け（2026-12-14）
   const bangDraw=n=>{const by=(H&&H.front&&L.bangY&&L.bangY[H.front])||[175,175]; return ["L","R"].map((sd,k)=>`<g transform="translate(0 ${Math.max(-60,Math.min(70,by[k]-175))})">${it(DEF[n].layer+sd,accMap(accC(n)))}</g>`).join("");};
-  const accDraw=slot=>accs(slot).map(n=>{const g=strapDraw(n)+(DEF[n].bang?bangDraw(n):it(DEF[n].layer,accMap(accC(n))));
+  const accDraw=slot=>accs(slot).map(n=>{const D=DEF[n]; let body=D.bang?bangDraw(n):it(D.layer,accMap(accC(n)));
+    if(D.halo){ const hm=Object.assign(accMap(accC(n)),{"#3C3332":accC(n)}); body=`<g stroke="#3C3332" stroke-width="${D.halo}" stroke-linejoin="round">${it(D.layer,accMap(accC(n)))}</g>`+it(D.layer,hm); }
+    if(D.sc) body=`<g transform="translate(${D.sc[1]} ${D.sc[2]}) scale(${D.sc[0]}) translate(${-D.sc[1]} ${-D.sc[2]})">${body}</g>`;
+    const g=strapDraw(n)+body;
     return (DEF[n].underOut&&OUT&&OUT.osil)?`<defs><mask id="uo${i}${n.length}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><rect x="0" y="0" width="1086" height="1448" fill="#fff"/><g class="mkb">${L[OUT.osil]}</g></mask></defs><g mask="url(#uo${i}${n.length})">${g}</g>`:g;}).join("");
   let parts="";
   // 帽子のつばの後ろ半分など、後ろ髪より奥に描く小物の部分（頭と一緒に傾く）
@@ -7347,6 +7350,14 @@ function silSVG(s){
   for(const n of s.小物||[]){const p=ACC_DOT[(GD[n]||{}).loc]||[75,150]; g+=`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="${hexOf(s.色小物[n])||"#888"}" stroke="#3a2e2c" stroke-width="3"/>`;}
   return `<svg viewBox="0 0 150 300" aria-hidden="true">${base}${g}</svg>`;
 }
+function fitHead(){ const iss=document.querySelector("#map .mhead .iss"), em=iss&&iss.querySelector("em"), sm=iss&&iss.querySelector("small"), nm=document.querySelector("#map .mhead .who b"); if(!em) return;
+  em.style.fontSize=""; sm.style.display=""; nm.style.fontSize="";
+  const over=()=>iss.scrollWidth>iss.clientWidth+0.5;
+  let f=19; while(over()&&f>14){ f-=1; em.style.fontSize=f+"px"; }
+  if(over()) sm.style.display="none";
+  let g=12; while(over()&&g>9.5){ g-=.5; nm.style.fontSize=g+"px"; }
+  while(over()&&f>11){ f-=1; em.style.fontSize=f+"px"; } }
+addEventListener("resize",()=>fitHead());
 function drawMap(){
   const s=S.sel, lab={メイク:"メイク",髪型:"髪型",トップス:"トップス",ワンピース:"ワンピース",アウター:"アウター",ボトムス:"ボトムス",靴:"靴",小物:"小物"};
   const off=c=>(c==="ワンピース"&&(s.トップス||s.ボトムス))||((c==="トップス"||c==="ボトムス")&&s.ワンピース);
@@ -7369,6 +7380,7 @@ function drawMap(){
       return `<button class="hit" data-t="${t}" tabindex="-1" aria-hidden="true" style="top:${y}px;height:${h}px"></button>`;}).join("");
   const need=["髪型",...(s.ワンピース?["ワンピース"]:["トップス","ボトムス"]),"靴"].filter(c=>!(set(c)&&catDone(c)));
   $("map").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{curTab=b.dataset.t;refresh();window.scrollTo(0,0);});
+  fitHead();
 }
 // ---- 並び方：基本は50音順。切り替えで「まだ着ていない順」。頭文字（行）の見出しと、見出しへ飛ぶ目次。小物は付ける場所を5つにまとめた見出し ----
 const READ={平成ギャルメイク:"へいせいぎゃるめいく",地雷メイク:"じらいめいく",量産型メイク:"りょうさんがためいく",病みメイク:"やみめいく",すっぴん風メイク:"すっぴんふうめいく",姫カット:"ひめかっと",ツインお団子:"ついんおだんご",夜会巻き:"やかいまき",着物:"きもの",中折れハット:"なかおれはっと",丸襟ブラウス:"まるえりぶらうす",ラウンド眼鏡:"らうんどめがね",ベレー帽:"べれーぼう",簪:"かんざし",カンカン帽:"かんかんぼう",触角:"しょっかく",姫袖ブラウス:"ひめそでぶらうす",外ハネ:"そとはね",編みおろし:"あみおろし",プロデューサー巻き:"ぷろでゅーさーまき",前下がりボブ:"まえさがりぼぶ",玉ねぎヘア:"たまねぎへあ",ロープ編み:"ろーぷあみ",オン眉:"おんまゆ"};   // 漢字を含む名前の読み（50音順に並べるため）
