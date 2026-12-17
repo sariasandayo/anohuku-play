@@ -303,6 +303,19 @@
   .mz-p-cuff .mz-credit.mz-run{border-top:1px solid #3a3d45;padding-top:.6em}
   .mz-copy2h{font-family:"Shippori Mincho B1",serif;font-size:.86em;line-height:1.7;margin:.5em 0 0}
   .mz-credit li.mz-model .mz-h{white-space:nowrap}
+  /* 設定 */
+  .sth{font-size:22px;margin:10px 0 6px;border-bottom:1.5px solid var(--ink);padding-bottom:6px}
+  .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
+  .srow small{display:block;font-size:11px;color:var(--muted)}
+  .srow input[type=range]{width:min(52%,220px);accent-color:var(--accent);height:32px}
+  .sw{position:relative;width:52px;height:30px;flex:none}
+  .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .sw i{position:absolute;inset:0;border:1.5px solid var(--ink);border-radius:15px;pointer-events:none}
+  .sw i::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--faint);transition:transform .15s}
+  .sw input:checked+i::after{transform:translateX(22px);background:var(--accent)}
+  .sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+  .wipe{min-height:44px;padding:0 16px;border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:var(--r)}
+  .wipeq{margin-top:14px;padding:12px;border:1.5px solid var(--accent)} .wipeq p{margin:0 0 10px}
   /* タイトルの目次：点線と頁番号。行全体が押せる */
   .toc{display:flex;flex-direction:column;margin-top:8px}
   .toch{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5px solid var(--ink);padding-bottom:6px;font-size:15px;font-weight:700}
@@ -611,6 +624,7 @@
     <button class="tr" id="goAlbum"><span>バックナンバー</span><i></i><span class="lat">p.02</span></button>
     <button class="tr" id="goZukan"><span>カタログ</span><i></i><span class="lat">p.03</span></button>
     <button class="tr" id="goHow"><span>あそび方</span><i></i><span class="lat">p.04</span></button>
+    <button class="tr" id="goSet"><span>設定</span><i></i><span class="lat">p.05</span></button>
   </nav>
 </section>
 
@@ -662,6 +676,17 @@
     <li><div><b>入稿する</b>誌面が刷り上がり、はじめて全身が見えます。読者と編集長の反響と点数が届きます。</div></li>
   </ol>
   <div class="last">一度着た服は、カタログに記録されます。</div>
+</section>
+
+<section class="scr" id="settings">
+  <button class="back" data-go="title">タイトル</button>
+  <h2 class="serif sth">設定</h2>
+  <div class="srow"><span>効果音</span><label class="sw"><input type="checkbox" id="setSe"><i></i></label></div>
+  <div class="srow"><span>効果音の音量</span><input type="range" id="setSeV" min="0" max="100" step="5" aria-label="効果音の音量"></div>
+  <div class="srow"><span>BGM</span><label class="sw"><input type="checkbox" id="setBgm"><i></i></label></div>
+  <div class="srow"><span>BGMの音量</span><input type="range" id="setBgmV" min="0" max="100" step="5" aria-label="BGMの音量"></div>
+  <div class="srow last"><span>記録を消す<small>バックナンバー・カタログ・設定をすべて消します</small></span><button class="wipe" id="wipe">消す</button></div>
+  <div class="wipeq" id="wipeQ" hidden><p>本当に消しますか。元には戻せません。</p><div class="pair"><button class="big" id="wipeNo">やめる</button><button class="big main" id="wipeYes">消す</button></div></div>
 </section>
 
 <section class="scr" id="album">
@@ -7025,7 +7050,7 @@ const SLOTS=[["imp","印象"],["era","年代"],["sty","系統"]];
 const SEASON_NOTE={春:["花と芽ぶきの季節","風がほどける季節","新しい靴をおろす季節","桜を待つ季節"],夏:["陽ざしの季節","夕立と蝉の季節","素肌に風を通す季節","夜の短い季節"],秋:["実りと枯れ葉の季節","衣替えの季節","月のきれいな季節","重ね着のはじまる季節"],冬:["凍える季節","吐く息の白い季節","灯りの恋しい季節","コートの季節"]};
 let S=null;   // 今回の号
 let curTab="髪型", uid=0;
-const DEPTH={title:0,howto:1,album:1,zukan:1,brief:1,page:2,style:3,headline:3};
+const DEPTH={title:0,howto:1,settings:1,album:1,zukan:1,brief:1,page:2,style:3,headline:3};
 function go(id){ const cur=document.querySelector(".scr.on"), back=cur&&(DEPTH[id]??1)<(DEPTH[cur.id]??1);
   document.querySelectorAll(".scr").forEach(s=>{ s.classList.toggle("on",s.id===id); s.classList.remove("in-f","in-b"); });
   const nx=$(id); if(nx&&cur&&cur.id!==id){ void nx.offsetWidth; nx.classList.add(back?"in-b":"in-f"); }
@@ -7033,6 +7058,30 @@ function go(id){ const cur=document.querySelector(".scr.on"), back=cur&&(DEPTH[i
 document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{gen++;go(b.dataset.go);});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let gen=0, busy=false;   // gen：画面を離れたら増やす（古い非同期の続きで画面を動かさない）。busy：入稿の処理中
+// ---- 音（効果音：Lumina SFX、BGM：後で）----
+//  最初に画面に触れたときに AudioContext を作り、audio/ の mp3 を読み込む（iPhone は触れるまで鳴らない）
+const SE_FILES=["tap","tab","pick","back","cover","iris","done","seal","reveal","tick","score","mag"];
+const SND={ctx:null,buf:{},se:null,bgm:null,loading:null};
+function sndSet(){ return Object.assign({se:true,seV:70,bgm:true,bgmV:50},store.get("fng_snd",{})); }
+function sndUnlock(){ if(SND.ctx){ if(SND.ctx.state==="suspended") SND.ctx.resume(); return; }
+  try{ const C=window.AudioContext||window.webkitAudioContext; if(!C) return; SND.ctx=new C(); SND.se=SND.ctx.createGain(); SND.se.connect(SND.ctx.destination); sndApply();
+    SND.loading=Promise.all(SE_FILES.map(n=>fetch("audio/se-"+n+".mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ng)=>SND.ctx.decodeAudioData(b,ok,ng))).then(x=>SND.buf[n]=x).catch(()=>{}))); }catch(e){} }
+function sndApply(){ const s=sndSet(); if(SND.se) SND.se.gain.value=s.se?s.seV/100:0; }
+function sfx(n){ try{ const s=sndSet(); if(!s.se||!SND.ctx||!SND.buf[n]) return; const b=SND.ctx.createBufferSource(); b.buffer=SND.buf[n]; b.connect(SND.se); b.start(); }catch(e){} }
+addEventListener("pointerdown",sndUnlock,{capture:true,passive:true}); addEventListener("keydown",sndUnlock,{capture:true});
+// どのボタンでどの音か（押した所から決める。個別の動き（表紙・判子・アイリスなど）はここで決めて、処理の中では鳴らさない）
+addEventListener("click",e=>{ const t=e.target.closest("button,[data-n],[data-a],label.sw"); if(!t||t.disabled) return;
+  const c=x=>t.matches(x)||!!t.closest(x);
+  if(c("#goPage")||(t.closest("#brief .cover"))) return sfx("cover");
+  if(c("#pSlot")) return sfx(t.classList.contains("picked")?"back":"iris");
+  if(c("#toPage")) return sfx("done");
+  if(c("#goReveal")) return sfx("seal");
+  if(c("#reMag")) return sfx("mag");
+  if(c("#hSlot")) return sfx("tap");
+  if(t.matches("[data-n],[data-a]")||c("#words .chip")||c("#panel .chip")) return sfx("pick");
+  if(c(".jp")||c("#map [data-t]")) return sfx("tab");
+  if(c(".back")||c("#hBack")||c("#pageBack")||c("#magX")||c("#magClose")||c("#wipeNo")) return sfx("back");
+  sfx("tap"); },true);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 
 // ---- 保存 ----
@@ -7397,7 +7446,7 @@ $("goReveal").onclick=async()=>{
   $("pageBox").innerHTML=pageHTML({cred:credits(sel),head:headText(S.concept),svg,dev:true,copy:entry.copy,model:m.name&&m.name.display});
   $("steps").innerHTML=""; $("pHint").textContent="";
   $("pageBtns").innerHTML=""; $("pageBack").style.display="none";
-  go("page"); release();
+  go("page"); release(); setTimeout(()=>{ if(g===gen) sfx("reveal"); },350);
   const g2=gen; await wait(2600); if(g2!==gen) return; showResp();   // 全身像が浮かび上がったら、そのまま反響へ
 };
 async function showResp(){
@@ -7410,6 +7459,12 @@ async function showResp(){
     `<nav id="rBtns" class="toc rtoc" style="display:none"><button class="tr main" id="again"><span class="serif">次の号へ</span><i></i></button><button class="tr" id="reMag"><span>誌面を見る</span><i></i></button><button class="tr" id="toTitle"><span>タイトルへ</span><i></i></button></nav>`;
   $("again").onclick=()=>$("goShow").onclick(); $("reMag").onclick=()=>openMag(S.entry); $("toTitle").onclick=()=>{gen++;go("title");};
   $("pResp").querySelector(".rtop").scrollIntoView({behavior:"smooth",block:"start"});
+  // 点数を0から数え上げ、決まったら鳴らす（視差効果を減らす設定では数えずに出す）
+  { const el=$("pResp").querySelector(".sc"), sm=el.innerHTML.replace(/^\d+/,""), still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!still&&r.score>0){ const T=Math.min(1100,300+r.score*9), t0=performance.now(); let last=-1;
+      await new Promise(ok=>{ const f=now=>{ if(g!==gen) return ok(); const k=Math.min(1,(now-t0)/T), v=Math.round(r.score*(1-Math.pow(1-k,3)));
+        el.innerHTML=v+sm; const step=Math.floor(v/4); if(step!==last){ last=step; if(k<1) sfx("tick"); } if(k<1) requestAnimationFrame(f); else ok(); }; requestAnimationFrame(f); }); }
+    if(g!==gen) return; el.innerHTML=r.score+sm; sfx("score"); }
   for(const el of document.querySelectorAll("#pResp .voice,#pResp .red")){ await wait(500); if(g!==gen) return; el.classList.add("on"); }
   if(g!==gen) return; $("rBtns").style.display="";
 }
@@ -7427,6 +7482,12 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("mag").classList
 
 // ---- バックナンバー ----
 $("goHow").onclick=()=>{gen++;go("howto");};
+$("goSet").onclick=()=>{gen++; const s=sndSet(); $("setSe").checked=s.se; $("setSeV").value=s.seV; $("setBgm").checked=s.bgm; $("setBgmV").value=s.bgmV; $("wipeQ").hidden=true; go("settings");};
+for(const [id,k,ty] of [["setSe","se","c"],["setSeV","seV","v"],["setBgm","bgm","c"],["setBgmV","bgmV","v"]])
+  $(id).addEventListener(ty==="c"?"change":"input",()=>{ const s=sndSet(); s[k]=ty==="c"?$(id).checked:+$(id).value; store.set("fng_snd",s); sndApply(); if(k==="seV"||k==="se") sfx("tap"); });
+$("wipe").onclick=()=>{ $("wipeQ").hidden=false; $("wipeQ").scrollIntoView({block:"nearest"}); };
+$("wipeNo").onclick=()=>{ $("wipeQ").hidden=true; };
+$("wipeYes").onclick=()=>{ try{ Object.keys(localStorage).filter(k=>k.startsWith("fng_")).forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); };
 { const tm=$("tocMag"); if(tm) tm.textContent=rpick(MAGS); }
 $("goAlbum").onclick=async()=>{
   const al=loadAlbum(); go("album"); const ag=++gen;

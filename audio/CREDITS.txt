@@ -1,0 +1,2 @@
+効果音：Lumina SFX（https://github.com/LuminaBench/lumina-sfx、Lumina Open Game Audio License 1.0）で書き出して調整したもの。
+元の録音はいずれも CC0（freesound.org：newagesoup、The_Frisbee_of_Peace、FillSoko、EricsSoundschmiede、qubodup、Nox_Sound、Breviceps ほか）。
