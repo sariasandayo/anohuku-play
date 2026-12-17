@@ -57,7 +57,7 @@
   .mz-mast .mz-season{
     font-size:.72em;font-weight:700;border:1px solid currentColor;padding:.18em .5em;line-height:1.2;white-space:nowrap;
   }
-  .mz-mast .mz-issue{font-size:.68em;letter-spacing:.12em;white-space:nowrap}
+  .mz-mast .mz-issue{font-size:max(.68em,9px);letter-spacing:.12em;white-space:nowrap}
   .mz-mast .mz-theme{margin-left:auto;text-align:right;line-height:1.15}
   .mz-mast .mz-theme small{display:block;font-size:.58em;letter-spacing:.34em;opacity:.65}
   .mz-mast .mz-theme b{font-family:"Shippori Mincho B1",serif;font-size:1.18em;font-weight:800;letter-spacing:.14em;white-space:nowrap}
@@ -88,7 +88,7 @@
   .mz-credit li .mz-sep{opacity:.45;padding:0 .18em}
   .mz-credit li.mz-model{font-weight:700}
   .mz-credit li.mz-model .mz-h{font-size:.92em;margin-left:.5em;font-weight:400;opacity:.7}
-  .mz-folio{margin-top:auto;padding-top:.9em;display:flex;justify-content:space-between;align-items:baseline;font-size:.64em;letter-spacing:.22em}
+  .mz-folio{margin-top:auto;padding-top:.9em;display:flex;justify-content:space-between;align-items:baseline;font-size:max(.64em,9px);letter-spacing:.22em}
   .mz-folio .mz-season-word{letter-spacing:.3em}
 
   /* 編集中（共通の編集の手＝赤） */
@@ -146,7 +146,7 @@
   .mz-p-button .mz-inner{padding:1.15em 1.25em 1.1em}
   .mz-p-button .mz-mast{flex-direction:column;gap:.45em}
   .mz-p-button .mz-mast .mz-name{font-family:"Shippori Mincho B1",serif;font-weight:800;letter-spacing:.34em;font-size:1.22em;padding-left:.34em}
-  .mz-p-button .mz-mast .mz-sub{display:flex;align-items:center;gap:.9em;font-size:.7em;letter-spacing:.2em}
+  .mz-p-button .mz-mast .mz-sub{display:flex;align-items:center;gap:.9em;font-size:max(.7em,10px);letter-spacing:.2em}
   .mz-p-button .mz-mast .mz-season{border-style:dashed}
   .mz-p-button .mz-mast .mz-theme{margin:0;text-align:center}
   .mz-p-button .mz-mast .mz-theme small{display:inline;letter-spacing:.3em;margin-right:.8em}
@@ -197,7 +197,7 @@
   .mz-p-bouton .mz-inner{padding:1.15em 1.2em 1.05em}
   .mz-p-bouton .mz-mast{flex-direction:column;gap:.4em}
   .mz-p-bouton .mz-mast .mz-name{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:1.72em;letter-spacing:.16em;padding-left:.16em;line-height:1}
-  .mz-p-bouton .mz-mast .mz-sub{display:flex;align-items:center;gap:1em;font-size:.7em;letter-spacing:.24em;color:#6d7d63}
+  .mz-p-bouton .mz-mast .mz-sub{display:flex;align-items:center;gap:1em;font-size:max(.7em,10px);letter-spacing:.24em;color:#6d7d63}
   .mz-p-bouton .mz-mast .mz-season{border-radius:999px}
   .mz-p-bouton .mz-mast .mz-theme{margin:0;text-align:center}
   .mz-p-bouton .mz-mast .mz-theme small{display:inline;margin-right:.8em}
@@ -300,9 +300,9 @@
   /* ---- クレジット（続けて組む。2026-12-16） ---- */
   .mz-credit.mz-run{margin-top:.9em;flex:none;width:auto}
   .mz-credit.mz-run h3{margin-bottom:.35em}
-  .mz-credit.mz-run p{margin:0;font-size:.74em;line-height:1.8;text-align:left;letter-spacing:.02em}
-  .mz-ci{white-space:nowrap}
-  .mz-ci small{font-size:.86em;opacity:.68;margin-left:.35em}
+  .mz-credit.mz-run p{margin:0;font-size:max(.74em,10px);line-height:1.8;text-align:left;letter-spacing:.02em}
+  .mz-ci{white-space:nowrap}   /* クレジット・ページ番号・号の小さな字は、狭い画面でも項目10px・注記9pxより小さくしない（2026-12-17） */
+  .mz-ci small{font-size:max(.86em,9px);opacity:.68;margin-left:.35em}
   .mz-ci:not(:last-child)::after{content:"／";opacity:.4;margin:0 .45em 0 .4em}
   .mz-cm{font-weight:700}
   .mz-credit.mz-run .mz-empty i{display:block;height:1.8em;border-bottom:1px dashed currentColor;opacity:.35}
@@ -7337,9 +7337,10 @@ function mzSegs(t){ return String(t).split(/(?<=、)/).map(x=>`<span class="mz-s
 function mzLines(el){ const r=document.createRange(); r.selectNodeContents(el); const tops=[]; for(const x of r.getClientRects()){ if(x.width<1) continue; if(!tops.some(t=>Math.abs(t-x.top)<x.height*.5)) tops.push(x.top); } return tops.length; }
 function fitMz(root){ for(const el of (root||document).querySelectorAll(".mz-split")){ if(!el.getClientRects().length) continue;
   const segs=[...el.querySelectorAll(".mz-seg")], force=el.hasAttribute("data-two");
+  const box=el.getBoundingClientRect(), fits=x=>{ const r=x.getBoundingClientRect(); return mzLines(x)<=1&&r.right<=box.right+.5&&r.left>=box.left-.5; };   // 塊が1行に収まり、欄からはみ出さない（折り返しを禁じた字は、折れずに横へはみ出すため）
   for(let f=100;f>=64;f-=4){ el.style.setProperty("--fit",f+"%");
-    if(!force){ el.classList.remove("two"); const t0=segs[0].getBoundingClientRect().top; if(segs.every(x=>Math.abs(x.getBoundingClientRect().top-t0)<2)&&segs.every(x=>mzLines(x)<=1)) break; el.classList.add("two"); }
-    if(segs.every(x=>mzLines(x)<=1)) break; } } }
+    if(!force){ el.classList.remove("two"); const t0=segs[0].getBoundingClientRect().top; if(segs.every(x=>Math.abs(x.getBoundingClientRect().top-t0)<2)&&segs.every(fits)) break; el.classList.add("two"); }
+    if(segs.every(fits)) break; } } }
 { let q=false; const run=()=>{ q=false; fitMz(document); };
   new MutationObserver(()=>{ if(!q){ q=true; requestAnimationFrame(run); } }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
   addEventListener("resize",()=>{ if(!q){ q=true; requestAnimationFrame(run); } });
