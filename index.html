@@ -852,7 +852,7 @@ const DEF={
   "ロンT":{cat:"トップス",torso:"longt_torso",sil:"sil_longt",armsl:"longtsl_"},
   "コーチジャケット":{cat:"アウター",afterBT:"coach_body",armsl:"coachsl_",osil:"sil_coach",clipIn:646},   // 箱形でまっすぐ（2026-12-14）。中のトップスは上着の中と裾より下だけ（脇からのぞいた）
   "サロペット":{cat:"ボトムス",layer:"salopants_",sil:"sil_salopants",tr:150,th:330,overTop:true},
-  "ドッキングワンピース":{cat:"ワンピース",torso:"docking_torso",sil:"sil_docking",armsl:"dockingsl_",texR:200,texH:820},
+  "ドッキングワンピース":{cat:"ワンピース",soft:["#FF00FF"],torso:"docking_torso",sil:"sil_docking",armsl:"dockingsl_",texR:200,texH:820},
   "スリッポン":{cat:"靴",layer:"slipon"},
   "バブーシュ":{cat:"靴",layer:"babouche"},
   "ヘアターバン":{cat:"小物",layer:"hairturban",slot:"head"},
@@ -936,7 +936,7 @@ const DEF={
   "キャットアイサングラス":{cat:"小物",layer:"cateye",slot:"face"},
   "スカーフ":{cat:"小物",layer:"scarf",slot:"neck"},
   "ツインテール":{cat:"髪型",tail:true,back:"twintail_back",front:"twintail_front",shadow:"twintail_shadow",split:215,lowFront:360},
-  "フリルブラウス":{cat:"トップス",torso:"frillb_torso",sil:"sil_frillb",armsl:"frillbsl_"},
+  "フリルブラウス":{cat:"トップス",torso:"frillb_torso",sil:"sil_frillb",armsl:"frillbsl_",extra:["frillb_jabot","frillb_collar"]},
   "ハイネックブラウス":{cat:"トップス",torso:"highneck_torso",sil:"sil_highneck",over:"highneck_collar",overNeck:true,armsl:"highnecksl_"},
   "カシュクールニット":{cat:"トップス",torso:"cachec_torso",sil:"sil_cachec",armsl:"cachecsl_"},
   "パニエスカート":{cat:"ボトムス",layer:"panier_",sil:"sil_panier",tr:200,th:330,overTop:true},
@@ -965,7 +965,7 @@ const DEF={
   "サッチェル":{cat:"小物",layer:"satchel",strap:"satchel_strap",slot:"over",ord:1},
   "クラゲカット":{cat:"髪型",back:"jelly_back",front:"jelly_front",shadow:"jelly_shadow",split:215,lowFront:360},
   "ハッシュカット":{cat:"髪型",back:"hush_back",front:"hush_front",shadow:"hush_shadow",split:215},
-  "シアーブラウス":{cat:"トップス",torso:"sheer_torso",sil:"sil_sheer",armsl:"sheersl_"},
+  "シアーブラウス":{cat:"トップス",soft:["#FFFFFF"],torso:"sheer_torso",sil:"sil_sheer",armsl:"sheersl_"},
   "マウンテンパーカ":{cat:"アウター",afterBT:"mparka_body",armsl:"mparkasl_",osil:"sil_mparka"},
   "リネンジャケット":{cat:"アウター",afterBT:"linenj_body",armsl:"linenjsl_",osil:"sil_linenj"},
   "クロップドパンツ":{cat:"ボトムス",layer:"cropped_",sil:"sil_cropped",tr:150,th:740},
@@ -996,6 +996,15 @@ function shoeMap(c){return {"#FF0000":c,"#0000FF":shade(c,.72),"#000080":"#2a242
 function accMap(c){return {"#00FF80":c+";0.5","#FF0000":c,"#0000FF":shade(c,.75),"#000080":shade(c,.55),"#FF8080":lighten(c,.35),"#FFDCDC":lighten(c,.6),"#FF00FF":"#e0c060","#00FFFF":"#b08a30"}}
 const TOPC=["#f8f8fa","#cfe3f5","#f7d3dc","#2a2a30","#f3e6b8"], BOTC=["#45598c","#7a2f3c","#2a2a30","#c9b48a","#5f7f5a","#d98fa8"];
 function shade(h,f=0.84){const c=h2c(h);return hex([c[0]*f+10*(1-f),c[1]*f+12*(1-f),c[2]*f+40*(1-f)])}
+// 服の色に寄せた、落ち着いた色（シアーブラウスの中のキャミソール、ドッキングワンピースのスカート：2026-12-17）。
+//  同じ色相で彩度を抑え、明るい色・中くらいの色は淡く、暗い色は少しだけ明るい暗色にする（原色のように浮かない）
+function softTone(h){ const [r,g,b]=h2c(h).map(v=>v/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
+  let hu=0, sa=d===0?0:d/(1-Math.abs(2*l-1));
+  if(d){ hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; hu*=60; if(hu<0) hu+=360; }
+  const S=Math.min(sa,.32)*.85, Lo=l<.28?l+.1:Math.min(.93,.62+l*.32);
+  const C=(1-Math.abs(2*Lo-1))*S, X=C*(1-Math.abs((hu/60)%2-1)), m=Lo-C/2;
+  const [a,bb,c]=hu<60?[C,X,0]:hu<120?[X,C,0]:hu<180?[0,C,X]:hu<240?[0,X,C]:hu<300?[X,0,C]:[C,0,X];
+  return hex([a+m,bb+m,c+m].map(v=>v*255)); }
 function lighten(h,a){const c=h2c(h);return hex(c.map(v=>v+(255-v)*a))}
 function mixc(a,b,t){const A=h2c(a),B=h2c(b);return hex(A.map((v,i)=>v*(1-t)+B[i]*t))}
 function lum(h){const c=h2c(h);return .3*c[0]+.59*c[1]+.11*c[2]}
@@ -1010,6 +1019,9 @@ function texTorso(i,silD,tex,cx,R,y0,h,id,op){
 }
 // 身頃に袖と同じ向き・同じ位置の質感をかぶせる（DEF の texFlat）。身頃と袖の質感の模様がそろい、肩で境目が見えない（2026-12-13：パファー）
 let TEXN=0;   // 質感の id に付ける通し番号（同じ腕・袖を2回描いても id が重ならないように：2026-12-16）
+// 長いコートの下に、腰から大きく広がるワンピースを着たとき、コートを裾へ向かって横に広げる（ボールガウンの上にまっすぐなコートが張り付いて見えた：2026-12-17 利用者の希望）。
+// 下の表は、y=450 から 25 ごとに測った体の中心から外形までの幅（ワンピースの sil、コートの osil）
+const WARP_Y0=450, SKIRT_HW={"シフトドレス":[69,78,87,84,81,81,87,99,111,117,123,129,132,135,138,141,144,147,150,132,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"サンドレス":[69,78,84,90,96,99,102,108,114,120,126,132,138,144,150,156,162,168,177,183,189,195,201,207,213,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"セータードレス":[81,84,90,84,81,87,102,114,120,126,129,132,132,132,135,132,129,126,123,117,117,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"サックドレス":[72,78,84,90,99,105,117,123,132,135,138,138,138,135,135,135,132,129,126,123,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ベビードールドレス":[72,78,84,90,99,108,120,129,135,141,147,153,159,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ドッキングワンピース":[81,84,90,84,81,84,93,102,108,114,120,126,129,132,132,135,135,138,138,141,141,144,144,147,147,150,135,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"スモックワンピース":[84,87,93,99,105,111,114,120,123,126,132,135,138,141,144,150,153,156,159,162,165,168,171,174,177,180,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"フラッパードレス":[69,75,87,87,81,81,90,99,111,120,126,129,129,132,132,132,135,135,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"スリップドレス":[0,0,84,81,75,75,87,99,111,120,126,129,129,132,132,135,138,138,141,141,144,147,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ボディコンドレス":[69,75,84,81,75,75,81,93,105,111,120,126,129,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"シャツドレス":[81,81,90,84,81,81,93,102,108,117,126,135,141,150,159,168,174,180,183,189,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ラップドレス":[78,81,87,84,78,78,87,93,108,114,120,126,129,132,132,132,138,141,123,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"プレーリードレス":[81,84,90,84,81,81,90,96,105,114,120,126,129,132,135,129,135,138,141,147,150,153,159,162,165,168,171,171,174,177,177,180,183,0,0,0,0,0,0,0,0],"浴衣":[81,84,90,87,81,81,87,102,108,114,117,126,132,132,132,126,129,129,132,135,135,138,141,141,144,147,147,150,153,156,159,159,162,165,0,0,0,0,0,0,0],"振袖":[81,84,90,87,81,81,87,102,108,114,117,126,132,132,132,126,129,129,132,135,135,138,141,141,144,147,147,150,153,156,159,159,162,165,0,0,0,0,0,0,0],"エンパイアドレス":[78,81,87,96,102,111,117,123,129,132,135,138,138,141,141,141,141,144,144,144,144,147,147,147,150,153,153,156,159,162,165,168,171,174,0,0,0,0,0,0,0],"ボールガウン":[0,78,84,78,75,72,87,120,144,165,183,198,213,222,231,237,246,252,255,261,267,270,273,276,279,282,282,285,288,288,288,288,288,288,291,0,0,0,0,0,0]}, COAT_HW={"チェスターコート":[90,90,93,87,81,84,96,105,114,126,132,135,135,138,138,141,141,144,144,147,147,147,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ガウンコート":[90,96,102,108,111,108,108,111,123,129,135,138,141,141,144,147,147,150,150,153,153,156,156,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"トレンチコート":[90,90,96,90,81,87,96,105,114,123,132,141,150,159,168,177,186,195,204,213,222,231,240,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ダッフルコート":[90,90,99,96,90,96,102,108,114,123,129,135,144,150,156,162,171,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
 function texFlat(i,silD,tex,id,op){
   id=id+"n"+(++TEXN);
   return `<defs><clipPath id="${id}c${i}">${silD}</clipPath><pattern id="${id}p${i}" patternUnits="userSpaceOnUse" width="150" height="150"><image href="${tex}" width="150" height="150"/></pattern></defs><g clip-path="url(#${id}c${i})" opacity="${op||1}"><rect x="150" y="250" width="800" height="900" fill="url(#${id}p${i})"/></g>`;
@@ -1025,6 +1037,8 @@ function texSleeve(i,key,tex,op,ssil){
   const id=`sv${i}${key}n${++TEXN}`;
   return `<defs><clipPath id="${id}c">${sv.d}</clipPath><pattern id="${id}p" patternUnits="userSpaceOnUse" width="150" height="150" patternTransform="rotate(${(-sv.ang).toFixed(2)})"><image href="${tex}" width="150" height="150"/></pattern></defs><g clip-path="url(#${id}c)" opacity="${op||1}"><rect x="150" y="250" width="800" height="600" fill="url(#${id}p)"/></g>`;
 }
+// フリルブラウスのフリル（胸元の段のフリルと、首まわりのフリル）。元の絵ではフリルが細い線だけで見えなかった（2026-12-17 利用者の希望）
+L.it_frillb_jabot="<g stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M507.0 542L579.0 542L589.0 572Q581.3 584.0 573.7 572Q566.0 584.0 558.3 572Q550.7 584.0 543.0 572Q535.3 584.0 527.7 572Q520.0 584.0 512.3 572Q504.7 584.0 497.0 572Z\" fill=\"#FF8080\" stroke=\"#3C3332\" stroke-width=\"5\"/><path d=\"M567.0 545Q571.8 557.0 573.7 571M555.0 545Q558.2 557.0 558.3 571M543.0 545Q544.5 557.0 543.0 571M531.0 545Q530.8 557.0 527.7 571M519.0 545Q517.2 557.0 512.3 571\" fill=\"none\" stroke=\"#3C3332\" stroke-width=\"2.2\" stroke-opacity=\".45\"/><path d=\"M510.0 514L576.0 514L585.0 544Q578.0 556.0 571.0 544Q564.0 556.0 557.0 544Q550.0 556.0 543.0 544Q536.0 556.0 529.0 544Q522.0 556.0 515.0 544Q508.0 556.0 501.0 544Z\" fill=\"#FF8080\" stroke=\"#3C3332\" stroke-width=\"5\"/><path d=\"M565.0 517Q569.5 529.0 571.0 543M554.0 517Q557.0 529.0 557.0 543M543.0 517Q544.5 529.0 543.0 543M532.0 517Q532.0 529.0 529.0 543M521.0 517Q519.5 529.0 515.0 543\" fill=\"none\" stroke=\"#3C3332\" stroke-width=\"2.2\" stroke-opacity=\".45\"/><path d=\"M513.0 486L573.0 486L581.0 516Q573.4 528.0 565.8 516Q558.2 528.0 550.6 516Q543.0 528.0 535.4 516Q527.8 528.0 520.2 516Q512.6 528.0 505.0 516Z\" fill=\"#FF8080\" stroke=\"#3C3332\" stroke-width=\"5\"/><path d=\"M561.0 489Q564.9 501.0 565.8 515M549.0 489Q551.3 501.0 550.6 515M537.0 489Q537.7 501.0 535.4 515M525.0 489Q524.1 501.0 520.2 515\" fill=\"none\" stroke=\"#3C3332\" stroke-width=\"2.2\" stroke-opacity=\".45\"/><path d=\"M516.0 458L570.0 458L577.0 488Q570.2 500.0 563.4 488Q556.6 500.0 549.8 488Q543.0 500.0 536.2 488Q529.4 500.0 522.6 488Q515.8 500.0 509.0 488Z\" fill=\"#FF8080\" stroke=\"#3C3332\" stroke-width=\"5\"/><path d=\"M559.2 461Q562.8 473.0 563.4 487M548.4 461Q550.6 473.0 549.8 487M537.6 461Q538.4 473.0 536.2 487M526.8 461Q526.2 473.0 522.6 487\" fill=\"none\" stroke=\"#3C3332\" stroke-width=\"2.2\" stroke-opacity=\".45\"/><path d=\"M519.0 430L567.0 430L573.0 460Q565.5 472.0 558.0 460Q550.5 472.0 543.0 460Q535.5 472.0 528.0 460Q520.5 472.0 513.0 460Z\" fill=\"#FF8080\" stroke=\"#3C3332\" stroke-width=\"5\"/><path d=\"M555.0 433Q558.0 445.0 558.0 459M543.0 433Q544.5 445.0 543.0 459M531.0 433Q531.0 445.0 528.0 459\" fill=\"none\" stroke=\"#3C3332\" stroke-width=\"2.2\" stroke-opacity=\".45\"/></g>"; L.it_frillb_collar="<g stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M513.0 396L573.0 396L601.0 428Q594.6 438.0 588.1 428Q581.7 438.0 575.2 428Q568.8 438.0 562.3 428Q555.9 438.0 549.4 428Q543.0 438.0 536.6 428Q530.1 438.0 523.7 428Q517.2 438.0 510.8 428Q504.3 438.0 497.9 428Q491.4 438.0 485.0 428Z\" fill=\"#FF8080\" stroke=\"#3C3332\" stroke-width=\"5\"/><path d=\"M566.3 399Q578.7 412.0 588.1 427M559.7 399Q568.9 412.0 575.2 427M553.0 399Q559.2 412.0 562.3 427M546.3 399Q549.4 412.0 549.4 427M539.7 399Q539.6 412.0 536.6 427M533.0 399Q529.8 412.0 523.7 427M526.3 399Q520.1 412.0 510.8 427M519.7 399Q510.3 412.0 497.9 427\" fill=\"none\" stroke=\"#3C3332\" stroke-width=\"2.2\" stroke-opacity=\".45\"/></g>";
 const KEEP=new Set(["#3C3332","#FFFFFF","#E8E4DC","#2B2F3A","#6E7687","#FF7EB6","#6EC8F0","#FFD84A","#8EDB6A","#B08CF0"]);   // FF7EB6〜B08CF0：ヘアピン（デコラ）の色とりどりのピン（2026-12-14）   // 2B2F3A/6E7687：サングラスのレンズと映り込み   // E8E4DC：真珠の陰（色を選んでも変わらない）
 function paint(str,map){return str.replace(/fill="(#[0-9A-Fa-f]{6})"/g,(m,h)=>{const k=h.toUpperCase();if(map[k]){const v=map[k].split(";");return v[1]?`fill="${v[0]}" fill-opacity="${v[1]}"`:`fill="${v[0]}"`;}if(KEEP.has(k))return m;return `fill="${map["#FF0000"]||map["#FF8000"]||h}"`})}
 function hairMap(h){return {"#FF8000":h,"#8000FF":shade(h,.78),"#00FF80":lighten(h,.35),"#800000":shade(h,.42),"#FF00FF":"#c8304a","#00FFFF":"#8e2034"}}
@@ -1205,6 +1219,7 @@ function render(m,i){
   const tmat=m.tmat||"綿", omat=m.omat||"ウール";
   const outMap=clothMap(m.outer||m.top,omat);
   const tMap=clothMap(m.top,tmat);
+  if(TP&&TP.soft){ const st=softTone(m.top); TP.soft.forEach(k=>tMap[k]=st); if(TP.soft.includes("#FF00FF")) tMap["#00FFFF"]=shade(st); }   // #00FFFF は #FF00FF の陰
   // 小物は場所が違えばいくつでも付けられる（W["小物"] は名前1つか、名前の配列）
   const accN=[].concat(W["小物"]||[]).filter(n=>DEF[n]);
   const accC=n=>(m.accs&&m.accs[n])||m.acc||"#2a2a30";
@@ -1301,7 +1316,22 @@ function render(m,i){
   const longCoat=!!(OUT&&OUT.osil&&(OUT.clipAll||(OUT.armsl&&OUT.clipIn>=860)));
   const hemHW=()=>{ if(OUT.hemW) return OUT.hemW; const nums=(L[OUT.osil].match(/-?[\d.]+/g)||[]).map(Number); let hw=0;
     for(let k=0;k+1<nums.length;k+=2){ const x=nums[k],y=nums[k+1]; if(y>OUT.clipIn-40&&y<OUT.clipIn+20) hw=Math.max(hw,Math.abs(x-543)); } return hw||170; };
-  let ccN=0; const coatClip=(str,topH,legs)=>{ if(!longCoat) return str; const k=`${i}_${++ccN}`, hw=hemHW()-14, y0=OUT.clipIn-4, d=legs?0:(1448-y0)*HEM_FLARE;
+  // コートを広げる倍率：ワンピースの幅＋ゆとり14 がコートの幅を超える所で広げ、下へ行くほど狭めない（裾まで同じかそれ以上）
+  const coatWarp=(()=>{ if(!longCoat||!DR) return null; const dp=SKIRT_HW[W["ワンピース"]], cp=COAT_HW[W["アウター"]]; if(!dp||!cp) return null;
+    const yEnd=OUT.clipIn-10, sv=[]; let mx=1;
+    for(let k=0;k<cp.length;k++){ const y=WARP_Y0+25*k; if(y<500){ sv.push(1); continue; } if(y<=yEnd&&cp[k]>0&&dp[k]>0) mx=Math.max(mx,Math.min(1.9,(dp[k]+14)/cp[k])); sv.push(mx); }
+    if(mx<1.03) return null;
+    const sm=sv.map((v,k)=>(sv[Math.max(0,k-1)]+v*2+sv[Math.min(sv.length-1,k+1)])/4);   // なめらかに
+    const at=y=>{ const t=(y-WARP_Y0)/25, k=Math.max(0,Math.min(sm.length-2,Math.floor(t))), f=Math.max(0,Math.min(1,t-k)); return sm[k]*(1-f)+sm[k+1]*f; };
+    let ys=500; while(ys<yEnd&&at(ys)<1.005) ys+=4;
+    return {at,ys:Math.max(480,ys-40),hem:at(yEnd)}; })();
+  const warpCoat=str=>{ if(!coatWarp) return str; const id=`wc${i}`; let out=`<defs><g id="${id}">${str}</g><clipPath id="${id}t"><rect x="0" y="0" width="1086" height="${coatWarp.ys+1}"/></clipPath>`, us="";
+    //  細い帯に分けて、帯ごとに横へ伸ばす。帯の境目は縮小表示で筋になるので、帯の切り口はぼかさず（crispEdges）、帯の中身は一枚の絵として切る（opacity .999：輪郭の下地と色が別々に切られて境目に黒い筋が出た）。念のため半分ずらした帯を下にも敷く
+    const band=(y0,tag)=>{ let u=""; for(let y=y0;y<1448;y+=4){ const sc=coatWarp.at(y+2).toFixed(4); out+=`<clipPath id="${id}${tag}${y}"><rect shape-rendering="crispEdges" x="0" y="${y}" width="1086" height="${Math.min(4,1448-y)}"/></clipPath>`;
+      u+=`<g clip-path="url(#${id}${tag}${y})"><use opacity=".999" href="#${id}" transform="translate(543 0) scale(${sc} 1) translate(-543 0)"/></g>`; } return u; };
+    const under=band(coatWarp.ys+2,"b"); us=band(coatWarp.ys,"s");
+    return out+`</defs>`+under+`<g clip-path="url(#${id}t)"><use href="#${id}"/></g>`+us; };
+  let ccN=0; const coatClip=(str,topH,legs)=>{ if(!longCoat) return str; const k=`${i}_${++ccN}`, hw=hemHW()*(coatWarp?coatWarp.hem:1)-14, y0=OUT.clipIn-4, d=legs?0:(1448-y0)*HEM_FLARE;
     // パンツ（legs）は、裾の角から外へ急な斜め（LEG_FLARE）で広げて切る。細いパンツはこの中に収まるので切れない。
     //  ガウチョのように裾の幅より広いパンツは、コートの裾の角から斜めにのぞく（以前は裾の高さで水平に切れ、コートの横に四角くはみ出した：2026-12-16 利用者の報告）
     const LEG_FLARE=0.28, dl=(1448-y0)*LEG_FLARE;
@@ -1338,7 +1368,7 @@ function render(m,i){
     // トップスの襟やケープはアウターの下（首まわりの筒だけは頭より手前のまま）
     if(TP&&TP.over&&!TP.overNeck) parts+=it(TP.over,tMap);
     // ケープのように肩から広がる部分は、アウターの下に収まる（描かない）
-    parts+=(OUT.afterBT?it(OUT.afterBT,outMap):"")+(OUT.osil?((OUT.texFlat||OUT.armsl)?texFlat(i,L[OUT.osil],L.tex[omat],"bo",texOp(m.outer||m.top)):texTorso(i,L[OUT.osil],L.tex[omat],543,(OUT.texR||150),380,700,"bo",texOp(m.outer||m.top))):"");
+    parts+=warpCoat((OUT.afterBT?it(OUT.afterBT,outMap):"")+(OUT.osil?((OUT.texFlat||OUT.armsl)?texFlat(i,L[OUT.osil],L.tex[omat],"bo",texOp(m.outer||m.top)):texTorso(i,L[OUT.osil],L.tex[omat],543,(OUT.texR||150),380,700,"bo",texOp(m.outer||m.top))):""));
   }
   parts+=accDraw("torso")+accDraw("neck");
   parts+=`<g transform="${T}">`+skinFill(L.head,sk)+(H?skinFill(getL("it_"+H.shadow),sk):"")+mkFace(mkOf(m),m.ey||0)+eyes(m.iris,i,m.eye,m)+mouth(m.mouth,m)+blush(m.blush&&!mkOf(m))+accDraw("face")+accDraw("ear")+`</g>`;   // 顔の小物（サングラス）と耳の小物は、前髪・顔の横の髪より奥
