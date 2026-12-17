@@ -903,7 +903,7 @@ const DEF={
   "ボディコンドレス":{cat:"ワンピース",torso:"bodycond_torso",sil:"sil_bodycond",hideT:true},
   "クローシュ":{cat:"小物",layer:"cloche",slot:"head",hairHide:"hairhide_cloche"},
   "アランセーター":{cat:"トップス",torso:"aran_torso",sil:"sil_aran",armsl:"aransl_"},
-  "トレンチコート":{cat:"アウター",afterBT:"trench_body",armsl:"trenchsl_",osil:"sil_trench",clipIn:1008,texR:185},
+  "トレンチコート":{cat:"アウター",afterBT:"trench_body",armsl:"trenchsl_",osil:"sil_trench",clipIn:1008,hemW:240,texR:185},
   "ピーコート":{cat:"アウター",afterBT:"peacoat_body",armsl:"peacoatsl_",osil:"sil_peacoat"},
   "ダッフルコート":{cat:"アウター",afterBT:"duffle_body",armsl:"dufflesl_",osil:"sil_duffle",clipIn:868},
   "ダウンジャケット":{cat:"アウター",afterBT:"downj_body",armsl:"downjsl_",osil:"sil_downj"},
@@ -1198,7 +1198,7 @@ const WAIST_CLIP_W=WAIST_CLIP.replace("V470 L700 470 L626 560","V604 L626 604 L6
 const WAIST_CUT_W=WAIST_CLIP_W.replace(/^M0 0 H1086 V604/,"M1086 604").replace(/ Z$/,"");
 const WAIST_CUT=WAIST_CLIP.replace(/^M0 0 H1086 V470/,"M1086 470").replace(/ Z$/,"");   // その下端（切り口）
 const IS_PANTS=/パンツ|ジーンズ|ジョッパーズ|ニッカーボッカーズ|サロペット$|ガウチョ|袴|もんぺ|ベルボトム|ドロワーズ/;   // 脚の形のボトムス
-const HAIR_IN_Y=360, HEM_FLARE=0.45;   // HEM_FLARE：長いコートの裾の下で、中のスカートが広がる傾き   // バラクラバで前の髪を残す下の端（顔の開きの下）
+const HAIR_IN_Y=360, HEM_FLARE=0.16;   // HEM_FLARE：長いコートの裾の下で、中のスカートが広がる傾き   // バラクラバで前の髪を残す下の端（顔の開きの下）
 const BOOT_IN=40, BOOT_TAPER=70;   // BOOT_TAPER：口のどれだけ上から裾をすぼめるか   // パンツをブーツの口からどこまで下に残すか（ブーツに隠れる）
 function render(m,i){
   const sk=SKINS[m.skin]; let [l,r]=POSES[pose]; if(m.flip && l!==r){[l,r]=[r,l];}
