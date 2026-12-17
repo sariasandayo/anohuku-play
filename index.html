@@ -1721,7 +1721,7 @@ const COMBOS=[
   {name:"パリジャン",core:[[["小物","ベレー帽"]],[["アウター","テーラードジャケット"],["靴","バレエシューズ"],["靴","エスパドリーユ"]]],cond:{}},
   {name:"コテージコア",core:[[["ワンピース","プレーリードレス"],["小物","ストローハット"]],[["ワンピース","プレーリードレス"],["トップス","ペザントブラウス"],["ボトムス","ティアードスカート"],["トップス","丸襟ブラウス"]]],cond:{s:{ナチュラル:0.55,ロマンティック:0.55}}},
   {name:"ゴープコア",core:[[["アウター","マウンテンパーカ"],["靴","スポーツサンダル"]]],cond:{e:{"いま":0.47},s:{ストリート:0.22,ナチュラル:0.22}}},
-  {name:"地雷系",core:[[["トップス","姫袖ブラウス"]],[["ボトムス","サロペットスカート"],["ボトムス","ジャンパースカート"]]],colorAll:["ブラック","ベビーピンク"],cond:{s:{ガーリー:0.3}}},
+  {name:"地雷系",core:[[["トップス","姫袖ブラウス"]],[["ボトムス","サロペットスカート"],["ボトムス","ジャンパースカート"]]],colorAll:["ブラック"],color:["ベビーピンク","ラベンダー","ホワイト"],cond:{s:{ガーリー:0.3}}},
   {name:"量産型",core:[[["髪型","ハーフツイン"],["髪型","ツーサイドアップ"]],[["小物","ニーソ"],["小物","フリルソックス"]]],tone:"淡",cond:{s:{ガーリー:0.35}}},
   {name:"Y3K",core:[[["小物","シールドサングラス"]],[["トップス","カットアウトトップ"]],[["アウター","パファージャケット"]],[["小物","バラクラバ"]],[["アウター","テックウェア"]]],need:2,cond:{}},
   {name:"Y2K",core:[[["ボトムス","ローライズジーンズ"]],[["トップス","ベビーT"]],[["小物","バゲットバッグ"]],[["小物","バタフライクリップ"]]],need:2,cond:{}},
@@ -6900,9 +6900,11 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function makePalette(season){
   const by=t=>shuffle(COLORS.filter(c=>c[2]===t));
   const pools={淡:by("淡"),鮮:by("鮮"),深:by("深"),中:by("中")};
-  const out=[pools.中.pop(),pools.中.pop(),pools.淡.pop(),pools.鮮.pop(),pools.深.pop()];
+  // ブラックとホワイトは毎回出す（定番の色。色の条件のあるスタイル（地雷系・ゴシック）が、色の候補のせいで組めない回をなくす：2026-12-17）
+  const take=n=>{ const k=pools.中.findIndex(c=>c[0]===n); return pools.中.splice(k,1)[0]; };
+  const out=[take("ブラック"),take("ホワイト"),pools.中.pop(),pools.淡.pop(),pools.鮮.pop(),pools.深.pop()];
   const pref={春:["淡","淡","鮮"],夏:["鮮","鮮","淡"],秋:["深","中","深"],冬:["深","淡","深"]}[season]||["淡","鮮","深"];
-  for(let k=0;k<2;k++){const t=pref[Math.floor(Math.random()*pref.length)]; if(pools[t].length) out.push(pools[t].pop());}
+  for(let k=0;k<1;k++){const t=pref[Math.floor(Math.random()*pref.length)]; if(pools[t].length) out.push(pools[t].pop());}
   const order={淡:0,鮮:1,深:2,中:3};
   return out.sort((a,b)=>order[a[2]]-order[b[2]]);
 }
@@ -6985,7 +6987,7 @@ function combosOf(sel,items,sil){
     const cin=c.colorIn&&sel.ワンピース?["ワンピース"]:c.colorIn;
     const cc=cin?cin.filter(k=>sel[k]&&sel[k]!=="なし").map(k=>sel.色[k]):cols;
     if(c.color&&!c.color.some(x=>cc.includes(x))) return false;
-    if(c.colorAll&&!c.colorAll.every(x=>cols.includes(x))) return false;          // 全部の色を含む（地雷系の黒とベビーピンク）
+    if(c.colorAll&&!c.colorAll.every(x=>cols.includes(x))) return false;          // 全部の色を含む（地雷系・ゴシックの黒）
     if(c.tone&&!(selColors(sel).filter(x=>x[2]===c.tone).length*2>=selColors(sel).length)) return false;   // その系統の色が半分以上（量産型の淡い色）
     if(c.sil&&!c.sil.includes(sil)) return false;
     const d=c.cond||{};
