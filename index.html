@@ -9,6 +9,8 @@
      書体：見出し＝Shippori Mincho B1、本文＝Zen Kaku Gothic New、誌名と数字＝Bodoni Moda、編集長の赤ペン＝Klee One。角はほぼ直角（2px） */
   :root{--ink:#191a1b;--paper:#eceeec;--card:#f8f9f8;--line:#d3d7d5;--rule:#c4c9c7;--photo:#e4e7e5;--accent:#c8322a;--muted:#53595a;--faint:#a9aeac;--r:2px}
   *{box-sizing:border-box}
+  /* 日本語は文節の切れ目（phraseWrap が入れる <wbr>）でだけ折り返す。入りきらない長い語だけは途中で折る（2026-12-17） */
+  body{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
   html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
   body{min-height:100vh}
   .scr{display:none;max-width:560px;margin:0 auto;padding:14px 14px 120px}
@@ -62,6 +64,13 @@
   .mz-headline{margin:.85em 0 0;line-height:1.42}
   .mz-headline .mz-l1,.mz-headline .mz-l2{display:block}
   .mz-copy1{margin:.55em 0 0;font-size:.92em;line-height:1.75}
+  /* 意味の切れ目でだけ折り返す文（mzSegs / fitMz）。2段のときは2段目を下げて、はじめから2段に組んだ形にする */
+  .mz-split .mz-seg{display:inline-block;font-size:var(--fit,100%)}
+  .mz-split.two .mz-seg{display:table}
+  .mz-split.two .mz-seg+.mz-seg{padding-left:1.6em}
+  .mz-p-button .mz-split.two .mz-seg,.mz-p-bouton .mz-split.two .mz-seg{margin-left:auto;margin-right:auto}
+  .mz-p-button .mz-split.two .mz-seg+.mz-seg,.mz-p-bouton .mz-split.two .mz-seg+.mz-seg{padding-left:0}
+  .mz-headline .mz-split.two .mz-seg+.mz-seg{padding-left:1.1em}
   .mz-row{display:flex;gap:1em;margin-top:.9em;flex:1;align-items:flex-start}
   .mz-photo{position:relative;flex:none;width:55%}
   .mz-photo .mz-frame{position:relative;width:100%;aspect-ratio:1086/1448;overflow:hidden}
@@ -254,7 +263,9 @@
   .mz-p-couture .mz-mast .mz-season{border-style:dashed;border-color:#8a6f47}
   .mz-p-couture .mz-mast .mz-theme b{color:#5a4632}
   .mz-p-couture .mz-headline{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:1.54em}
-  .mz-p-couture .mz-headline .mz-l2{display:inline-block;box-shadow:inset 0 -.42em 0 rgba(216,164,65,.4)}
+  .mz-p-couture .mz-headline .mz-l2{display:block}
+  .mz-p-couture .mz-headline .mz-l2 .mz-seg{box-shadow:inset 0 -.42em 0 rgba(216,164,65,.4)}
+  .mz-p-couture .mz-headline .mz-l2:not(.two) .mz-seg+.mz-seg{box-shadow:inset 0 -.42em 0 rgba(216,164,65,.4)}
   .mz-p-couture .mz-copy1{font-family:"Shippori Mincho B1",serif;color:#6d563d}
   .mz-p-couture .mz-photo{transform:rotate(.9deg);margin-top:.3em}
   .mz-p-couture .mz-photo .mz-frame{background:#ece1cb;border:2px dashed #8a6f47;outline:1px solid rgba(138,111,71,.45);outline-offset:.3em}
@@ -316,7 +327,7 @@
   .sw i::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--faint);transition:transform .15s}
   .sw input:checked+i::after{transform:translateX(22px);background:var(--accent)}
   .sw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
-  .wipe{min-height:44px;padding:0 16px;border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:var(--r)}
+  .wipe{min-height:44px;padding:0 16px;white-space:nowrap;flex:none;border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:var(--r)}
   .wipeq{margin-top:14px;padding:12px;border:1.5px solid var(--accent)} .wipeq p{margin:0 0 10px}
   /* タイトルの目次：点線と頁番号。行全体が押せる */
   .toc{display:flex;flex-direction:column;margin-top:8px}
@@ -372,7 +383,8 @@
   .cover .feat{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
   .cover .feat small{letter-spacing:.4em;font-size:13px}
   .cover .feat div{font-size:min(60px,calc((100vw - 80px) / 4.4));white-space:nowrap;line-height:1.1;letter-spacing:.06em;font-family:"Shippori Mincho B1",serif;font-weight:700}
-  .cover .note{border-top:1px solid currentColor;padding-top:10px;font-size:13px;padding-right:96px}
+  .cover .note{border-top:1px solid currentColor;padding-top:10px;font-size:13px;padding-bottom:30px}
+  .cover .note small{display:block;font-size:10px;letter-spacing:.2em;opacity:.7;margin-bottom:2px}   /* 「編集長より」を見出しの段にして、2段に組む（右下の「ページを開く」と重ならないよう下をあける：2026-12-17） */
   /* 右下の角が折れていて、そこを押すとめくれる。角はときどき少し持ち上がる */
   .turn{position:absolute;right:-1px;bottom:-1px;display:flex;align-items:flex-end;gap:8px;border:none;background:none;padding:0;min-height:64px;color:var(--accent)}
   .turn span{font-size:14px;font-weight:700;letter-spacing:.1em;padding-bottom:12px;white-space:nowrap}
@@ -610,6 +622,10 @@
   .zi{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:9px 12px;margin:5px 0;font-size:15px}
   .zi.no{color:var(--muted)}
   .zi small{font-size:11px;text-align:right;line-height:1.5;opacity:.8}
+  /* カタログ：名前は折り返さない。入らないときは内部の点（系統・年代）を下の段へ回す（2026-12-17） */
+  .zi{flex-wrap:wrap;row-gap:2px}
+  .zi>span{white-space:nowrap}
+  .zi small{margin-left:auto}
   .dots{letter-spacing:1px}
   .zcol{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
   .zcol span{display:flex;align-items:center;gap:8px;background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:7px 10px;font-size:14px}
@@ -647,7 +663,7 @@
     <div class="mast"><b id="bMag">STYLE NOTE</b><span id="bNo"></span></div>
     <div class="iss"><b id="bSeason"></b><span id="bSeasonNote"></span></div>
     <div class="feat serif"><small>特集</small><div id="bTheme"></div></div>
-    <div class="note">編集長より：今号の1ページを任せます。</div>
+    <div class="note"><small>編集長より</small>今号の1ページを任せます。</div>
     <button class="turn" id="goPage"><span class="serif">ページを開く</span><i aria-hidden="true"></i></button>
   </div>
   <button class="back" id="briefBack">タイトル</button>
@@ -7296,13 +7312,47 @@ function mzSprig(){
   const leaf=(x,y,r,rot)=>`<path d="M0 0 Q14 -16 34 -18 Q30 2 12 8 Q2 10 0 0 Z" fill="none" stroke="#7d9268" stroke-width="2.4" transform="translate(${x} ${y}) rotate(${rot}) scale(${r})"/>`;
   const flower=(x,y)=>{let p=""; for(let i=0;i<5;i++) p+=`<ellipse cx="0" cy="-13" rx="8" ry="14" fill="none" stroke="#a3b18a" stroke-width="2.4" transform="rotate(${i*72})"/>`; return `<g transform="translate(${x} ${y})">${p}<circle r="4.5" fill="#c9a94e"/></g>`;};
   return '<svg class="mz-sprig" viewBox="0 0 240 56" aria-hidden="true"><path d="M14 44 Q120 12 226 44" fill="none" stroke="#7d9268" stroke-width="2.4"/>'+leaf(52,34,1,-24)+leaf(178,34,1,204)+leaf(86,26,.8,-14)+leaf(146,26,.8,194)+flower(120,24)+flower(66,36)+flower(174,36)+'</svg>'; }
+// 文節の切れ目に <wbr> を入れる（BudouX の考え方を小さくしたもの：2026-12-17）。
+//  切ってよいのは「、。：」「を」の後と、ひらがなの並び（2字以上か、助詞などの1字）の後に漢字・カタカナ・英数字が来る所。
+//  「思い浮かべる」の「い」のような送り仮名1字の後では切らない
+const PH_P=/[はがをにでともへやてばねよかの]/, PH_H=/[\u3041-\u3096]/, PH_END=/[、。：」』）！？]/, PH_NO=/[\u3041-\u3096、。，．・：；！？」』）ー～…\s]/;
+function phraseSplit(t){ const pts=[]; let run=0;
+  for(let i=0;i<t.length;i++){ const c=t[i];
+    if(i>0){ const p=t[i-1], punct=/[、。，．・：；！？」』）ー～…\s]/.test(c);
+      if(!punct&&(PH_END.test(p)||p==="を")) pts.push(i);   // 「、。：」と「を」の後は、ひらがなが続いても切ってよい
+      else if(!PH_NO.test(c)&&PH_H.test(p)&&(run>=2||PH_P.test(p))) pts.push(i); }
+    run=PH_H.test(c)?run+1:0; }
+  return pts; }
+function phraseWrap(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentElement; if(!p||p.closest("svg,script,style,textarea,.mzw,[data-nowbr]")) return NodeFilter.FILTER_REJECT; return /[\u3040-\u30ff\u4e00-\u9fff]/.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP; }});
+  const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
+  for(const n of ns){ const pts=phraseSplit(n.data); if(!pts.length) continue; const f=document.createDocumentFragment(); let k=0;
+    for(const i of pts){ f.append(n.data.slice(k,i),document.createElement("wbr")); k=i; } f.append(n.data.slice(k)); n.replaceWith(f); } }
+{ let pend=new Set(), q=false; const flush=()=>{ q=false; const a=[...pend]; pend.clear(); for(const r of a) if(r.isConnected) phraseWrap(r); };
+  new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(n.nodeType===1) pend.add(n); else if(n.nodeType===3&&n.parentElement) pend.add(n.parentElement); } if(pend.size&&!q){ q=true; queueMicrotask(flush); } }).observe(document.body,{childList:true,subtree:true});
+  phraseWrap(document.body); }
+// 誌面の文：意味の切れ目（「、」の後・年代と系統の間）でだけ折り返す（2026-12-17）。
+//  区切りごとに折り返さない塊にし、1行に入らなければ、はじめから2段に組んだ形（2段目を少し下げる）にする。
+//  塊そのものが1行に入らないときは、入るまで字を少し小さくする。誌面を入れたあとに fitMz が測って決める
+function mzSegs(t){ return String(t).split(/(?<=、)/).map(x=>`<span class="mz-seg">${escH(x)}</span>`).join(""); }
+function mzLines(el){ const r=document.createRange(); r.selectNodeContents(el); const tops=[]; for(const x of r.getClientRects()){ if(x.width<1) continue; if(!tops.some(t=>Math.abs(t-x.top)<x.height*.5)) tops.push(x.top); } return tops.length; }
+function fitMz(root){ for(const el of (root||document).querySelectorAll(".mz-split")){ if(!el.getClientRects().length) continue;
+  const segs=[...el.querySelectorAll(".mz-seg")], force=el.hasAttribute("data-two");
+  for(let f=100;f>=64;f-=4){ el.style.setProperty("--fit",f+"%");
+    if(!force){ el.classList.remove("two"); const t0=segs[0].getBoundingClientRect().top; if(segs.every(x=>Math.abs(x.getBoundingClientRect().top-t0)<2)&&segs.every(x=>mzLines(x)<=1)) break; el.classList.add("two"); }
+    if(segs.every(x=>mzLines(x)<=1)) break; } } }
+{ let q=false; const run=()=>{ q=false; fitMz(document); };
+  new MutationObserver(()=>{ if(!q){ q=true; requestAnimationFrame(run); } }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+  addEventListener("resize",()=>{ if(!q){ q=true; requestAnimationFrame(run); } });
+  if(document.fonts) document.fonts.ready.then(()=>fitMz(document)); }
 function pageHTML(o){
   const I=o.info||infoOfShow(), cls=MAG_CLS[I.mag]||"p-note", cen=cls==="p-button"||cls==="p-bouton";
   const mast=`<div class="mz-mast"><span class="mz-name">${escH(I.mag)}</span>`+(cen?`<span class="mz-sub">`:"")+`<span class="mz-season">${I.season}号</span><span class="mz-issue">No.${I.no||1}</span>`+(cen?`</span>`:"")+`<span class="mz-theme"><small>特集</small><b>${I.theme}</b></span></div>`;
   // 見出し：完成なら2行（CUFFLINK は2行目を年代の後で折る）。編集中は押せる欄
-  let head;
-  if(o.head){ const [l1,l2r]=o.head.split("<br>"); const l2=cls==="p-cuff"?l2r.replace(/(年代風|古典|最旬)/,"$1<br>"):l2r;
-    head=`<h3 class="mz-headline"><span class="mz-l1">${l1}</span><span class="mz-l2">${l2}</span></h3>`+(o.copy?`<p class="mz-copy1">${escH(o.copy[0])}</p>`:""); }
+  let head, cuffCopy="";
+  if(o.head){ const [l1,l2r]=o.head.split("<br>"); const l2=l2r.replace(/(年代風|古典|最旬)/,"$1\u0001").split("\u0001").map(t=>`<span class="mz-seg">${t}</span>`).join("");
+    head=`<h3 class="mz-headline"><span class="mz-l1">${l1}</span><span class="mz-l2 mz-split${cls==="p-cuff"?" two":""}"${cls==="p-cuff"?" data-two":""}>${l2}</span></h3>`;
+    // CUFFLINK は左の欄が細く、1文目が欄に入れると小さな字になりすぎた → 写真の段の下に全幅で置く（2026-12-17）
+    if(o.copy){ const c1=`<p class="mz-copy1 mz-split">${mzSegs(o.copy[0])}</p>`; if(cls==="p-cuff") cuffCopy=c1; else head+=c1; } }
   else head=`<button class="mz-slot mz-slot-headline${o.headActive?" blink":""}" id="hSlot"${o.headActive?"":" disabled"}><span><span class="mz-plus">＋</span> 見出しをつける</span></button>`;
   // 写真
   const deco=cls==="p-note"?'<span class="mz-tape" aria-hidden="true"></span>':cls==="p-couture"?["top:-.35em;left:-.2em","top:-.35em;right:-.2em","bottom:-.55em;left:-.2em","bottom:-.55em;right:-.2em"].map(st=>`<span class="mz-chalk" style="${st}" aria-hidden="true">✕</span>`).join(""):"";
@@ -7320,7 +7370,7 @@ function pageHTML(o){
     const sc=typeof SCENES!=="undefined"&&SCENES[I.theme];
     const DARK_SC=["都市の夜","晩餐","反逆","秘密","月夜"];   // 人物の後ろを明るくする背景（背景の明るさを測って決めた）
     inner=(sc?`<div class="mz-bg${DARK_SC.includes(I.theme)?" dark":""}" aria-hidden="true">${sc}</div>`:"")+(sc?o.svg.replace(/(<svg[^>]*>)/,'$1<defs><radialGradient id="mzsh"><stop offset="0" stop-color="#1a1410" stop-opacity=".42"/><stop offset=".65" stop-color="#1a1410" stop-opacity=".22"/><stop offset="1" stop-color="#1a1410" stop-opacity="0"/></radialGradient></defs><ellipse cx="543" cy="1408" rx="190" ry="26" fill="url(#mzsh)"/>'):o.svg)+(v?`<p class="mz-copy2" style="margin:0">${(one?[cap]:segs).map(escH).join("<br>")}</p>`:"");
-    if(cap&&!v) below=`<p class="mz-copy2h">${escH(cap)}</p>`; }
+    if(cap&&!v) below=`<p class="mz-copy2h mz-split">${mzSegs(cap)}</p>`; }
   else if(o.shot) inner=`<button class="mz-slot picked" id="pSlot"><span>選択済み</span><small>服を選び直す</small></button>`;
   else inner=`<button class="mz-slot blink" id="pSlot"><span><span class="mz-plus">＋</span> 服を選ぶ</span></button>`;
   const photo=`<div class="mz-photo${o.dev?" dev":""}"><div class="mz-fw">${deco}<div class="mz-frame">${inner}</div></div>${below}</div>`;   // テープ・チョークの印は枠（mz-fw）に付ける（下に横書きのコピーが来ても枠の角に残る）
@@ -7332,7 +7382,7 @@ function pageHTML(o){
   const credit=`<div class="mz-credit mz-run"><h3>CREDIT</h3>${items?`<p>${items}</p>`:'<p class="mz-empty"><i></i><i></i></p>'}</div>`, more="";
   const folio=`<div class="mz-folio"><span class="mz-season-word">${I.word||""}</span><span>p.${I.no||1}</span></div>`;
   let body, extra="";
-  if(cls==="p-cuff") body=mast+`<div class="mz-row">${photo}<div class="mz-leftcol">${head}</div></div>`+credit+folio;
+  if(cls==="p-cuff") body=mast+`<div class="mz-row">${photo}<div class="mz-leftcol">${head}</div></div>`+cuffCopy+credit+folio;
   else if(cls==="p-ourlet") body=`<div class="mz-band">${mast}</div><div class="mz-body">${head}${photo}${credit}</div>`+folio;
   else { if(cls==="p-note") extra='<span class="mz-holes" aria-hidden="true"></span>';
     if(cls==="p-couture") extra='<span class="mz-tape-measure" aria-hidden="true">'+[10,30,50,70,90].map((n,i)=>`<span style="top:${12+i*19}%">${n}</span>`).join("")+'</span>';
