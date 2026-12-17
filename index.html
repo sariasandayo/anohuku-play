@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ja" class="boot"><head><link rel="icon" href="data:,"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>あの日見た服の名前を僕達はまだ知らない。</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -616,7 +616,19 @@
   .zcol span.no{color:var(--muted)}
   .zcol i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
   .zcol span.no i{border-style:dashed;border-color:#c8baa8}
+  /* 読み込み中（2026-12-17）：書体と仕掛けがそろうまで画面を伏せ、定規の目盛りだけ見せる。
+     遅い回線では、端末の書体で出たタイトルが数秒後に別の書体へ変わり、その間は押しても反応しなかった */
+  .boot body>*:not(#bootL){visibility:hidden}
+  .boot *{transition:none!important;animation-play-state:paused!important}
+  #bootL{display:none}
+  .boot #bootL{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;background:var(--paper)}
+  .boot #bootL *{animation-play-state:running!important}
+  #bootL i{position:relative;width:120px;height:9px;border-bottom:1.5px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 12px) bottom/100% 5px no-repeat}
+  #bootL i::after{content:"";position:absolute;left:0;bottom:-2px;width:2px;height:13px;background:var(--accent);animation:bootm 1.4s ease-in-out infinite alternate}
+  @keyframes bootm{to{left:118px}}
+  @media (prefers-reduced-motion:reduce){#bootL i::after{animation:none;left:59px}}
 </style></head><body>
+<div id="bootL" aria-label="読み込み中" role="progressbar"><i></i></div>
 
 <section class="scr on" id="title">
   <div class="tv"><div id="titleModel"></div><h1 class="serif">あの日見た<br>服の名前を<br>僕達はまだ<br>知らない。</h1></div>
@@ -7613,4 +7625,6 @@ $("goZukan").onclick=()=>{
   h+=`<div class="zc">スタイル</div>`+COMBOS.map(c=>ach[c.name]?`<div class="zi"><span>${c.name}</span><small>${ach[c.name]}回</small></div>`:`<div class="zi no"><span>？？？</span><small></small></div>`).join("");
   $("zlist").innerHTML=h; go("zukan");
 };
+// 読み込みが終わったら画面を出す（書体を待つのは最大6秒）
+Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,6000))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.remove("boot"))));
 </script></body></html>
