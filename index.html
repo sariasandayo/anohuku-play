@@ -1019,9 +1019,6 @@ function texTorso(i,silD,tex,cx,R,y0,h,id,op){
 }
 // 身頃に袖と同じ向き・同じ位置の質感をかぶせる（DEF の texFlat）。身頃と袖の質感の模様がそろい、肩で境目が見えない（2026-12-13：パファー）
 let TEXN=0;   // 質感の id に付ける通し番号（同じ腕・袖を2回描いても id が重ならないように：2026-12-16）
-// 長いコートの下に、腰から大きく広がるワンピースを着たとき、コートを裾へ向かって横に広げる（ボールガウンの上にまっすぐなコートが張り付いて見えた：2026-12-17 利用者の希望）。
-// 下の表は、y=450 から 25 ごとに測った体の中心から外形までの幅（ワンピースの sil、コートの osil）
-const WARP_Y0=450, SKIRT_HW={"シフトドレス":[69,78,87,84,81,81,87,99,111,117,123,129,132,135,138,141,144,147,150,132,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"サンドレス":[69,78,84,90,96,99,102,108,114,120,126,132,138,144,150,156,162,168,177,183,189,195,201,207,213,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"セータードレス":[81,84,90,84,81,87,102,114,120,126,129,132,132,132,135,132,129,126,123,117,117,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"サックドレス":[72,78,84,90,99,105,117,123,132,135,138,138,138,135,135,135,132,129,126,123,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ベビードールドレス":[72,78,84,90,99,108,120,129,135,141,147,153,159,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ドッキングワンピース":[81,84,90,84,81,84,93,102,108,114,120,126,129,132,132,135,135,138,138,141,141,144,144,147,147,150,135,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"スモックワンピース":[84,87,93,99,105,111,114,120,123,126,132,135,138,141,144,150,153,156,159,162,165,168,171,174,177,180,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"フラッパードレス":[69,75,87,87,81,81,90,99,111,120,126,129,129,132,132,132,135,135,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"スリップドレス":[0,0,84,81,75,75,87,99,111,120,126,129,129,132,132,135,138,138,141,141,144,147,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ボディコンドレス":[69,75,84,81,75,75,81,93,105,111,120,126,129,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"シャツドレス":[81,81,90,84,81,81,93,102,108,117,126,135,141,150,159,168,174,180,183,189,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ラップドレス":[78,81,87,84,78,78,87,93,108,114,120,126,129,132,132,132,138,141,123,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"プレーリードレス":[81,84,90,84,81,81,90,96,105,114,120,126,129,132,135,129,135,138,141,147,150,153,159,162,165,168,171,171,174,177,177,180,183,0,0,0,0,0,0,0,0],"浴衣":[81,84,90,87,81,81,87,102,108,114,117,126,132,132,132,126,129,129,132,135,135,138,141,141,144,147,147,150,153,156,159,159,162,165,0,0,0,0,0,0,0],"振袖":[81,84,90,87,81,81,87,102,108,114,117,126,132,132,132,126,129,129,132,135,135,138,141,141,144,147,147,150,153,156,159,159,162,165,0,0,0,0,0,0,0],"エンパイアドレス":[78,81,87,96,102,111,117,123,129,132,135,138,138,141,141,141,141,144,144,144,144,147,147,147,150,153,153,156,159,162,165,168,171,174,0,0,0,0,0,0,0],"ボールガウン":[0,78,84,78,75,72,87,120,144,165,183,198,213,222,231,237,246,252,255,261,267,270,273,276,279,282,282,285,288,288,288,288,288,288,291,0,0,0,0,0,0]}, COAT_HW={"チェスターコート":[90,90,93,87,81,84,96,105,114,126,132,135,135,138,138,141,141,144,144,147,147,147,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ガウンコート":[90,96,102,108,111,108,108,111,123,129,135,138,141,141,144,147,147,150,150,153,153,156,156,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"トレンチコート":[90,90,96,90,81,87,96,105,114,123,132,141,150,159,168,177,186,195,204,213,222,231,240,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ダッフルコート":[90,90,99,96,90,96,102,108,114,123,129,135,144,150,156,162,171,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]};
 function texFlat(i,silD,tex,id,op){
   id=id+"n"+(++TEXN);
   return `<defs><clipPath id="${id}c${i}">${silD}</clipPath><pattern id="${id}p${i}" patternUnits="userSpaceOnUse" width="150" height="150"><image href="${tex}" width="150" height="150"/></pattern></defs><g clip-path="url(#${id}c${i})" opacity="${op||1}"><rect x="150" y="250" width="800" height="900" fill="url(#${id}p${i})"/></g>`;
@@ -1316,27 +1313,15 @@ function render(m,i){
   const longCoat=!!(OUT&&OUT.osil&&(OUT.clipAll||(OUT.armsl&&OUT.clipIn>=860)));
   const hemHW=()=>{ if(OUT.hemW) return OUT.hemW; const nums=(L[OUT.osil].match(/-?[\d.]+/g)||[]).map(Number); let hw=0;
     for(let k=0;k+1<nums.length;k+=2){ const x=nums[k],y=nums[k+1]; if(y>OUT.clipIn-40&&y<OUT.clipIn+20) hw=Math.max(hw,Math.abs(x-543)); } return hw||170; };
-  // コートを広げる倍率：ワンピースの幅＋ゆとり14 がコートの幅を超える所で広げ、下へ行くほど狭めない（裾まで同じかそれ以上）
-  const coatWarp=(()=>{ if(!longCoat||!DR) return null; const dp=SKIRT_HW[W["ワンピース"]], cp=COAT_HW[W["アウター"]]; if(!dp||!cp) return null;
-    const yEnd=OUT.clipIn-10, sv=[]; let mx=1;
-    for(let k=0;k<cp.length;k++){ const y=WARP_Y0+25*k; if(y<500){ sv.push(1); continue; } if(y<=yEnd&&cp[k]>0&&dp[k]>0) mx=Math.max(mx,Math.min(1.9,(dp[k]+14)/cp[k])); sv.push(mx); }
-    if(mx<1.03) return null;
-    const sm=sv.map((v,k)=>(sv[Math.max(0,k-1)]+v*2+sv[Math.min(sv.length-1,k+1)])/4);   // なめらかに
-    const at=y=>{ const t=(y-WARP_Y0)/25, k=Math.max(0,Math.min(sm.length-2,Math.floor(t))), f=Math.max(0,Math.min(1,t-k)); return sm[k]*(1-f)+sm[k+1]*f; };
-    let ys=500; while(ys<yEnd&&at(ys)<1.005) ys+=4;
-    return {at,ys:Math.max(480,ys-40),hem:at(yEnd)}; })();
-  const warpCoat=str=>{ if(!coatWarp) return str; const id=`wc${i}`; let out=`<defs><g id="${id}">${str}</g><clipPath id="${id}t"><rect x="0" y="0" width="1086" height="${coatWarp.ys+1}"/></clipPath>`, us="";
-    //  細い帯に分けて、帯ごとに横へ伸ばす。帯の境目は縮小表示で筋になるので、帯の切り口はぼかさず（crispEdges）、帯の中身は一枚の絵として切る（opacity .999：輪郭の下地と色が別々に切られて境目に黒い筋が出た）。念のため半分ずらした帯を下にも敷く
-    const band=(y0,tag)=>{ let u=""; for(let y=y0;y<1448;y+=4){ const sc=coatWarp.at(y+2).toFixed(4); out+=`<clipPath id="${id}${tag}${y}"><rect shape-rendering="crispEdges" x="0" y="${y}" width="1086" height="${Math.min(4,1448-y)}"/></clipPath>`;
-      u+=`<g clip-path="url(#${id}${tag}${y})"><use opacity=".999" href="#${id}" transform="translate(543 0) scale(${sc} 1) translate(-543 0)"/></g>`; } return u; };
-    const under=band(coatWarp.ys+2,"b"); us=band(coatWarp.ys,"s");
-    return out+`</defs>`+under+`<g clip-path="url(#${id}t)"><use href="#${id}"/></g>`+us; };
-  let ccN=0; const coatClip=(str,topH,legs)=>{ if(!longCoat) return str; const k=`${i}_${++ccN}`, hw=hemHW()*(coatWarp?coatWarp.hem:1)-14, y0=OUT.clipIn-4, d=legs?0:(1448-y0)*HEM_FLARE;
+  let ccN=0; const coatClip=(str,topH,legs)=>{ if(!longCoat) return str; const k=`${i}_${++ccN}`, hw=hemHW()-14, y0=OUT.clipIn-4, d=legs?0:(1448-y0)*HEM_FLARE;
     // パンツ（legs）は、裾の角から外へ急な斜め（LEG_FLARE）で広げて切る。細いパンツはこの中に収まるので切れない。
     //  ガウチョのように裾の幅より広いパンツは、コートの裾の角から斜めにのぞく（以前は裾の高さで水平に切れ、コートの横に四角くはみ出した：2026-12-16 利用者の報告）
     const LEG_FLARE=0.28, dl=(1448-y0)*LEG_FLARE;
-    const trap=legs?`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+dl} 1448L${543-hw-dl} 1448Z`:`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+d} 1448L${543-hw-d} 1448Z`,
-      cut=legs?`M${543-hw} ${y0}L${543-hw-dl} 1448M${543+hw} ${y0}L${543+hw+dl} 1448`:`M${543-hw} ${y0}L${543-hw-d} 1448M${543+hw} ${y0}L${543+hw+d} 1448`;
+    // スカート（legs でない）：裾の角から、斜めに出て、下ほど緩やかに広がる丸い線（d×(1-(1-t)²)：裾の角で水平な棚にならない）。コートに押さえられていた布が裾から出てふくらむ形（2026-12-17 利用者の希望：まっすぐな台形は不自然）
+    const bell=sd=>{ const pts=[]; for(let k=0;k<=12;k++){ const t=k/12; pts.push([543+sd*(hw+d*(1-(1-t)*(1-t))),y0+(1448-y0)*t]); } return pts; };
+    const bR=bell(1), bL=bell(-1), P=p=>`${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+    const trap=legs?`M${543-hw} ${y0}L${543+hw} ${y0}L${543+hw+dl} 1448L${543-hw-dl} 1448Z`:"M"+bL.map(P).join("L")+"L"+bR.slice().reverse().map(P).join("L")+"Z",
+      cut=legs?`M${543-hw} ${y0}L${543-hw-dl} 1448M${543+hw} ${y0}L${543+hw+dl} 1448`:"M"+bL.map(P).join("L")+"M"+bR.map(P).join("L");
     return `<defs><clipPath id="cc${k}">${L[OUT.osil]}${topH?`<rect x="0" y="0" width="1086" height="${topH}"/>`:""}<path d="${trap}"/></clipPath><mask id="ccm${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="1086" height="1448"><g class="mkg">${str.replace(/ id="/g,' id="q'+k).replace(/url\(#/g,"url(#q"+k)}</g></mask></defs><g clip-path="url(#cc${k})">${str}</g><g mask="url(#ccm${k})"><path d="${cut}" stroke="${LINE}" stroke-width="7" fill="none"/></g>`; };
   // コルセットのように腰を絞るトップス（DEF の clipB）：下に穿いたボトムスは、トップスの下の端より上ではトップスの外へ出さない
   //  切り口（裾の脇から斜め下へ）には、ボトムスがある所だけ外形の線を引く
@@ -1368,7 +1353,7 @@ function render(m,i){
     // トップスの襟やケープはアウターの下（首まわりの筒だけは頭より手前のまま）
     if(TP&&TP.over&&!TP.overNeck) parts+=it(TP.over,tMap);
     // ケープのように肩から広がる部分は、アウターの下に収まる（描かない）
-    parts+=warpCoat((OUT.afterBT?it(OUT.afterBT,outMap):"")+(OUT.osil?((OUT.texFlat||OUT.armsl)?texFlat(i,L[OUT.osil],L.tex[omat],"bo",texOp(m.outer||m.top)):texTorso(i,L[OUT.osil],L.tex[omat],543,(OUT.texR||150),380,700,"bo",texOp(m.outer||m.top))):""));
+    parts+=((OUT.afterBT?it(OUT.afterBT,outMap):"")+(OUT.osil?((OUT.texFlat||OUT.armsl)?texFlat(i,L[OUT.osil],L.tex[omat],"bo",texOp(m.outer||m.top)):texTorso(i,L[OUT.osil],L.tex[omat],543,(OUT.texR||150),380,700,"bo",texOp(m.outer||m.top))):""));
   }
   parts+=accDraw("torso")+accDraw("neck");
   parts+=`<g transform="${T}">`+skinFill(L.head,sk)+(H?skinFill(getL("it_"+H.shadow),sk):"")+mkFace(mkOf(m),m.ey||0)+eyes(m.iris,i,m.eye,m)+mouth(m.mouth,m)+blush(m.blush&&!mkOf(m))+accDraw("face")+accDraw("ear")+`</g>`;   // 顔の小物（サングラス）と耳の小物は、前髪・顔の横の髪より奥
